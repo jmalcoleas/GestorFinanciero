@@ -1,7 +1,8 @@
 using System;
-using System.Data.Common;
 using System.Drawing;
 using System.Windows.Forms;
+using GestorFinancieroApp.Data;
+using GestorFinancieroApp.Logic;
 
 namespace GestorFinancieroApp.UI
 {
@@ -174,7 +175,7 @@ namespace GestorFinancieroApp.UI
             MessageBox.Show(owner, message, "Revisa los datos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
 
-        /// <summary>Ejecuta una acción de base de datos mostrando el error en vez de cerrar la aplicación.</summary>
+        /// <summary>Ejecuta una acción mostrando un aviso claro si falla, en vez de cerrar la aplicación.</summary>
         public static bool Guard(IWin32Window owner, Action action)
         {
             try
@@ -182,12 +183,22 @@ namespace GestorFinancieroApp.UI
                 action();
                 return true;
             }
-            catch (DbException ex)
+            catch (UserException ex)
             {
-                MessageBox.Show(owner, "Error de base de datos:\n" + ex.Message, "Gestor Financiero",
-                    MessageBoxButtons.OK, MessageBoxIcon.Error);
+                Warn(owner, ex.Message);
                 return false;
             }
+            catch (Exception ex)
+            {
+                AppLog.Error("Acción de pantalla", ex);
+                ShowError(owner, ex);
+                return false;
+            }
+        }
+
+        public static void ShowError(IWin32Window owner, Exception ex)
+        {
+            MessageBox.Show(owner, ErrorMessages.For(ex), "Gestor Financiero", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
     }
 

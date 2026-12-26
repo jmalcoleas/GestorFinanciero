@@ -47,12 +47,20 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="Data\AppLog.cs" />
+    <Compile Include="Data\Backups.cs" />
     <Compile Include="Data\Db.cs" />
+    <Compile Include="Data\ErrorMessages.cs" />
     <Compile Include="Data\Migrations.cs" />
     <Compile Include="Data\Models.cs" />
     <Compile Include="Data\Repository.cs" />
     <Compile Include="Logic\Indicator.cs" />
+    <Compile Include="Logic\Validation.cs" />
+    <Compile Include="Security\LoginThrottle.cs" />
     <Compile Include="Security\PasswordHasher.cs" />
+    <Compile Include="UI\BackupDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="UI\BalancesDialog.cs">
       <SubType>Form</SubType>
     </Compile>

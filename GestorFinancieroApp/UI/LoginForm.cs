@@ -1,6 +1,5 @@
 using System;
 using System.Drawing;
-using System.Text.RegularExpressions;
 using System.Windows.Forms;
 using GestorFinancieroApp.Data;
 using GestorFinancieroApp.Logic;
@@ -10,8 +9,8 @@ namespace GestorFinancieroApp.UI
 {
     internal sealed class LoginForm : Form
     {
-        private readonly TextBox _name = new TextBox { MaxLength = 100 };
-        private readonly TextBox _email = new TextBox { MaxLength = 150 };
+        private readonly TextBox _name = new TextBox { MaxLength = Validation.MaxName };
+        private readonly TextBox _email = new TextBox { MaxLength = Validation.MaxEmail };
         private readonly TextBox _pass = new TextBox { UseSystemPasswordChar = true, MaxLength = 100 };
         private readonly TextBox _pass2 = new TextBox { UseSystemPasswordChar = true, MaxLength = 100 };
         private readonly TextBox _balance = new TextBox { Text = "0" };
@@ -89,7 +88,7 @@ namespace GestorFinancieroApp.UI
             string email = _email.Text.Trim().ToLowerInvariant();
             string pass = _pass.Text;
 
-            if (!Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+            if (!Validation.IsEmail(email))
             {
                 Ui.Warn(this, "Escribe un correo válido.");
                 return;
@@ -101,21 +100,65 @@ namespace GestorFinancieroApp.UI
 
         private void Login(string email, string pass)
         {
-            User found = null;
-            if (!Ui.Guard(this, () => found = Repository.FindUserByEmail(email))) return;
-
-            // Mismo mensaje si falla el correo o la contraseña, para no revelar qué cuentas existen.
-            if (found == null || !PasswordHasher.Verify(pass, found.PasswordHash))
+            LoginThrottle throttle = LoginThrottle.Current;
+            if (throttle.Remaining > TimeSpan.Zero)
             {
-                MessageBox.Show(this, "Correo o contraseña incorrectos.", "No se pudo entrar",
-                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                _pass.Clear();
+                LoginFailed("Demasiados intentos seguidos. Espera " + LoginThrottle.WaitText(throttle.Remaining) + " y vuelve a probar.");
                 return;
             }
 
+            User found = null;
+            bool valid = false;
+            Cursor.Current = Cursors.WaitCursor;
+            bool ok = Ui.Guard(this, () =>
+            {
+                found = Repository.FindUserByEmail(email);
+                // Si el correo no existe se comprueba igual contra una de relleno, para que tarde lo mismo.
+                valid = PasswordHasher.Verify(pass, found == null ? PasswordHasher.Dummy : found.PasswordHash) && found != null;
+            });
+            Cursor.Current = Cursors.Default;
+            if (!ok) return;
+
+            // Mismo mensaje si falla el correo o la contraseña, para no revelar cuál de los dos es.
+            if (!valid)
+            {
+                throttle.Failed();
+                bool locked = throttle.Remaining > TimeSpan.Zero;
+                if (locked) AppLog.Info("Espera activada por varias contraseñas incorrectas");
+                LoginFailed("Correo o contraseña incorrectos." +
+                    (locked ? "\n\nPor seguridad, espera " + LoginThrottle.WaitText(throttle.Remaining) + " antes de volver a probar." : ""));
+                return;
+            }
+
+            throttle.Succeeded();
+            UpgradePassword(found, pass);
             found.PasswordHash = null;
             User = found;
             DialogResult = DialogResult.OK;
+        }
+
+        private void LoginFailed(string message)
+        {
+            MessageBox.Show(this, message, "No se pudo entrar", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            _pass.Clear();
+            _pass.Focus();
+        }
+
+        /// <summary>
+        /// Las cuentas creadas con una protección más débil se renuevan al entrar, con la misma contraseña.
+        /// Si no se puede guardar, se entra igualmente y se intentará la próxima vez.
+        /// </summary>
+        private static void UpgradePassword(User user, string pass)
+        {
+            if (!PasswordHasher.NeedsUpgrade(user.PasswordHash)) return;
+            try
+            {
+                Repository.UpdatePasswordHash(user.Id, PasswordHasher.Hash(pass));
+            }
+            catch (Exception ex)
+            {
+                AppLog.Error("Renovar la protección de la contraseña", ex);
+            }
         }
 
         private void Register(string email, string pass)
@@ -134,14 +177,11 @@ namespace GestorFinancieroApp.UI
             }
 
             User created = null;
-            bool exists = false;
+            Cursor.Current = Cursors.WaitCursor;
             bool ok = Ui.Guard(this, () =>
-            {
-                exists = Repository.EmailExists(email);
-                if (!exists) created = Repository.CreateUser(name, email, PasswordHasher.Hash(pass), balance, savings);
-            });
+                created = Repository.CreateUser(name, email, PasswordHasher.Hash(pass), balance, savings));
+            Cursor.Current = Cursors.Default;
             if (!ok) return;
-            if (exists) { Ui.Warn(this, "Ya existe una cuenta con ese correo."); return; }
 
             User = created;
             DialogResult = DialogResult.OK;

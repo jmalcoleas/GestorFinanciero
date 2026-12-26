@@ -2,10 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Data.SQLite;
 using System.Globalization;
+using GestorFinancieroApp.Logic;
 
 namespace GestorFinancieroApp.Data
 {
-    /// <summary>Acceso a datos. Todas las consultas están parametrizadas y limitadas al usuario.</summary>
+    /// <summary>
+    /// Acceso a datos. Todas las consultas están parametrizadas y limitadas al usuario, y todo lo que se guarda
+    /// se comprueba antes aquí, aunque la pantalla ya lo haya hecho.
+    /// </summary>
     internal static class Repository
     {
         private static readonly string[] DefaultExpense =
@@ -54,6 +58,26 @@ namespace GestorFinancieroApp.Data
                 return Convert.ToInt64(cmd.ExecuteScalar());
         }
 
+        /// <summary>Comprueba que la categoría existe y es de este usuario. Devuelve su tipo.</summary>
+        private static string RequireCategory(SQLiteConnection cn, int userId, int categoryId)
+        {
+            using (var cmd = Cmd(cn, "SELECT type FROM categories WHERE id = @c AND user_id = @u", "@c", categoryId, "@u", userId))
+            {
+                var type = cmd.ExecuteScalar() as string;
+                if (type == null) throw new UserException("Esa categoría no existe en tu cuenta.");
+                return type;
+            }
+        }
+
+        private static void ValidateTransaction(SQLiteConnection cn, int userId, int categoryId, DateTime date,
+            decimal amount, decimal savings, string description)
+        {
+            Validation.Amount(amount);
+            Validation.Date(date);
+            Validation.Description(description);
+            Validation.Savings(savings, amount, RequireCategory(cn, userId, categoryId) == "income");
+        }
+
         // ------------------------------------------------------------ Usuarios
 
         public static bool EmailExists(string email)
@@ -86,6 +110,13 @@ namespace GestorFinancieroApp.Data
 
         public static User CreateUser(string name, string email, string passwordHash, decimal initialBalance, decimal initialSavings)
         {
+            Validation.Name(name, "El nombre");
+            Validation.Email(email);
+            Validation.Balance(initialBalance);
+            Validation.Balance(initialSavings);
+            if (string.IsNullOrEmpty(passwordHash)) throw new ArgumentException("Falta la contraseña protegida.", "passwordHash");
+            if (EmailExists(email)) throw new UserException("Ya existe una cuenta con ese correo.");
+
             using (var cn = Open())
             using (var tx = cn.BeginTransaction())
             {
@@ -121,8 +152,20 @@ namespace GestorFinancieroApp.Data
                 }
         }
 
+        /// <summary>Renueva la protección de la contraseña de un usuario que acaba de entrar.</summary>
+        public static void UpdatePasswordHash(int userId, string passwordHash)
+        {
+            if (string.IsNullOrEmpty(passwordHash)) throw new ArgumentException("Falta la contraseña protegida.", "passwordHash");
+            using (var cn = Open())
+            using (var cmd = Cmd(cn, "UPDATE users SET password_hash = @p, updated_at = CURRENT_TIMESTAMP WHERE id = @u",
+                "@p", passwordHash, "@u", userId))
+                cmd.ExecuteNonQuery();
+        }
+
         public static void UpdateInitialBalances(int userId, decimal initialBalance, decimal initialSavings)
         {
+            Validation.Balance(initialBalance);
+            Validation.Balance(initialSavings);
             using (var cn = Open())
             using (var cmd = Cmd(cn,
                 "UPDATE users SET initial_balance = @b, initial_savings = @s, updated_at = CURRENT_TIMESTAMP WHERE id = @u",
@@ -192,6 +235,8 @@ GROUP BY u.id", "@u", userId))
         /// <summary>Devuelve la categoría con ese nombre y tipo; si no existe, la crea (o la reactiva).</summary>
         public static int GetOrCreateCategory(int userId, string name, string type)
         {
+            Validation.Name(name, "La categoría");
+            if (type != "income" && type != "expense") throw new ArgumentException("Tipo de categoría desconocido.", "type");
             name = name.Trim();
             using (var cn = Open())
             {
@@ -256,22 +301,28 @@ ORDER BY t.date DESC, t.id DESC",
         public static void AddTransaction(int userId, int categoryId, DateTime date, decimal amount, decimal savings, string description)
         {
             using (var cn = Open())
-            using (var cmd = Cmd(cn,
-                "INSERT INTO transactions (amount, savings_amount, date, description, category_id, user_id) " +
-                "VALUES (@a, @sv, @d, @desc, @c, @u)",
-                "@a", amount, "@sv", savings, "@d", date.Date, "@desc", NullIfEmpty(description), "@c", categoryId, "@u", userId))
-                cmd.ExecuteNonQuery();
+            {
+                ValidateTransaction(cn, userId, categoryId, date, amount, savings, description);
+                using (var cmd = Cmd(cn,
+                    "INSERT INTO transactions (amount, savings_amount, date, description, category_id, user_id) " +
+                    "VALUES (@a, @sv, @d, @desc, @c, @u)",
+                    "@a", amount, "@sv", savings, "@d", date.Date, "@desc", NullIfEmpty(description), "@c", categoryId, "@u", userId))
+                    cmd.ExecuteNonQuery();
+            }
         }
 
         public static void UpdateTransaction(int userId, int id, int categoryId, DateTime date, decimal amount, decimal savings, string description)
         {
             using (var cn = Open())
-            using (var cmd = Cmd(cn, @"
+            {
+                ValidateTransaction(cn, userId, categoryId, date, amount, savings, description);
+                using (var cmd = Cmd(cn, @"
 UPDATE transactions
 SET amount = @a, savings_amount = @sv, date = @d, description = @desc, category_id = @c, updated_at = CURRENT_TIMESTAMP
 WHERE id = @id AND user_id = @u AND is_active = 1",
                 "@a", amount, "@sv", savings, "@d", date.Date, "@desc", NullIfEmpty(description), "@c", categoryId, "@id", id, "@u", userId))
-                cmd.ExecuteNonQuery();
+                    if (cmd.ExecuteNonQuery() == 0) throw new UserException("Ese movimiento ya no existe.");
+            }
         }
 
         /// <summary>Borrado lógico: la fila se conserva con is_active = 0.</summary>
@@ -345,9 +396,15 @@ ORDER BY c.name COLLATE NOCASE",
 INSERT INTO budgets (user_id, category_id, [year], [month], amount) VALUES (@u, @c, @y, @m, @a)
 ON CONFLICT (user_id, category_id, [year], [month])
 DO UPDATE SET amount = excluded.amount, updated_at = CURRENT_TIMESTAMP";
+            Validation.Amount(amount);
+            Validation.Month(year, month);
             using (var cn = Open())
-            using (var cmd = Cmd(cn, sql, "@a", amount, "@u", userId, "@c", categoryId, "@y", year, "@m", month))
-                cmd.ExecuteNonQuery();
+            {
+                if (RequireCategory(cn, userId, categoryId) != "expense")
+                    throw new UserException("Los presupuestos solo pueden ser de categorías de gasto.");
+                using (var cmd = Cmd(cn, sql, "@a", amount, "@u", userId, "@c", categoryId, "@y", year, "@m", month))
+                    cmd.ExecuteNonQuery();
+            }
         }
 
         public static void DeleteBudget(int userId, int id)

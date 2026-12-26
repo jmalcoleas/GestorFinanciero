@@ -4,6 +4,7 @@ using System.Data.SQLite;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using GestorFinancieroApp.Logic;
 
 namespace GestorFinancieroApp.Data
 {
@@ -48,10 +49,7 @@ namespace GestorFinancieroApp.Data
             int latest = ordered.Count == 0 ? 0 : ordered.Last().Version;
 
             int current = ReadVersion(connectionString);
-            if (current > latest)
-                throw new InvalidOperationException(
-                    "Estos datos se crearon con una versión más nueva de la aplicación.\n" +
-                    "Actualiza el programa antes de abrirlos.");
+            RequireSupported(current, latest);
             if (current == latest) return null;
 
             // La copia se hace con la conexión cerrada, para que el archivo esté completo.
@@ -75,7 +73,7 @@ namespace GestorFinancieroApp.Data
                     }
                     catch (Exception ex)
                     {
-                        throw new InvalidOperationException(
+                        throw new UserException(
                             "No se pudieron actualizar los datos a la versión " + migration.Version + ". " +
                             "No se ha perdido nada." +
                             (backup == null ? "" : "\nHay una copia de seguridad en:\n" + backup), ex);
@@ -83,6 +81,19 @@ namespace GestorFinancieroApp.Data
                 }
             }
             return backup;
+        }
+
+        internal static void RequireSupported(int version)
+        {
+            RequireSupported(version, LatestVersion);
+        }
+
+        private static void RequireSupported(int version, int latest)
+        {
+            if (version > latest)
+                throw new UserException(
+                    "Estos datos se crearon con una versión más nueva de la aplicación.\n" +
+                    "Actualiza el programa antes de abrirlos.");
         }
 
         internal static int ReadVersion(string connectionString)

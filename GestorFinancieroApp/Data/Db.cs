@@ -2,6 +2,7 @@ using System;
 using System.Data.SQLite;
 using System.IO;
 using System.Reflection;
+using GestorFinancieroApp.Logic;
 
 namespace GestorFinancieroApp.Data
 {
@@ -24,26 +25,38 @@ namespace GestorFinancieroApp.Data
             }
             catch (Exception ex)
             {
-                throw new InvalidOperationException(
+                throw new UserException(
                     "No se puede escribir en la carpeta de la aplicación.\n" +
                     "Si abriste el programa desde dentro del .zip, extráelo primero a una carpeta normal.", ex);
             }
 
             DatabasePath = Path.Combine(dir, "gestor.db");
             bool isNewDatabase = !File.Exists(DatabasePath);
-            ConnectionString = new SQLiteConnectionStringBuilder
+            ConnectionString = BuildConnectionString(DatabasePath);
+            Prepare(DatabasePath, isNewDatabase);
+        }
+
+        internal static string BuildConnectionString(string path)
+        {
+            return new SQLiteConnectionStringBuilder
             {
-                DataSource = DatabasePath,
+                DataSource = path,
                 ForeignKeys = true,
                 Pooling = false,           // evita que el archivo quede bloqueado al copiarlo
                 JournalMode = SQLiteJournalModeEnum.Delete
             }.ToString();
-
-            ApplySchema();
-            Migrations.Run(ConnectionString, DatabasePath, isNewDatabase);
         }
 
-        private static void ApplySchema()
+        /// <summary>Crea lo que falte y actualiza el archivo a la versión que espera la aplicación.</summary>
+        /// <param name="skipBackup">Para archivos nuevos o duplicados, que no necesitan copia previa.</param>
+        internal static void Prepare(string path, bool skipBackup)
+        {
+            string connectionString = BuildConnectionString(path);
+            ApplySchema(connectionString);
+            Migrations.Run(connectionString, path, skipBackup);
+        }
+
+        private static void ApplySchema(string connectionString)
         {
             string script;
             using (Stream s = Assembly.GetExecutingAssembly().GetManifestResourceStream("schema.sql"))
@@ -52,7 +65,7 @@ namespace GestorFinancieroApp.Data
                 using (var reader = new StreamReader(s)) script = reader.ReadToEnd();
             }
 
-            using (var cn = new SQLiteConnection(ConnectionString))
+            using (var cn = new SQLiteConnection(connectionString))
             {
                 cn.Open();
                 using (var cmd = new SQLiteCommand(script, cn)) cmd.ExecuteNonQuery();

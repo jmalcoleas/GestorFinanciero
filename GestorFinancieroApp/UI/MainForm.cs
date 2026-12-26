@@ -90,8 +90,10 @@ namespace GestorFinancieroApp.UI
             _navSavings.Click += (s, e) => ShowPage(_savingsPage, "Ahorros", _navSavings);
 
             var balances = SidebarButton("Saldos de partida");
+            var backups = SidebarButton("Copias de seguridad");
             var logout = SidebarButton("Cerrar sesión");
-            balances.Dock = logout.Dock = DockStyle.Bottom;
+            balances.Dock = backups.Dock = logout.Dock = DockStyle.Bottom;
+            backups.Click += (s, e) => OpenBackups();
             balances.Click += (s, e) => EditInitialBalances();
             logout.Click += (s, e) => { LoggedOut = true; Close(); };
 
@@ -100,6 +102,7 @@ namespace GestorFinancieroApp.UI
             bar.Controls.Add(_navIncome);
             bar.Controls.Add(hello);
             bar.Controls.Add(balances);
+            bar.Controls.Add(backups);
             bar.Controls.Add(logout);
             return bar;
         }
@@ -223,6 +226,18 @@ namespace GestorFinancieroApp.UI
                     _user.InitialSavings = dlg.InitialSavings;
                     RefreshAll();
                 }
+        }
+
+        private void OpenBackups()
+        {
+            using (var dlg = new BackupDialog())
+            {
+                dlg.ShowDialog(this);
+                if (!dlg.Restored) return;
+            }
+            // Los datos ya son otros: hay que volver a entrar con una cuenta de la copia.
+            LoggedOut = true;
+            Close();
         }
 
         private void CheckCelebrations()

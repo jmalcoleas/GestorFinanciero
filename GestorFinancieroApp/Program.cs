@@ -24,17 +24,20 @@ namespace GestorFinancieroApp
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            try
+            // Última red: un error no previsto se apunta y se explica, sin cerrar la aplicación si es posible.
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+            Application.ThreadException += (s, e) =>
             {
-                Db.Initialize();
-            }
-            catch (Exception ex)
+                AppLog.Error("Error no previsto", e.Exception);
+                Ui.ShowError(null, e.Exception);
+            };
+            AppDomain.CurrentDomain.UnhandledException += (s, e) =>
             {
-                MessageBox.Show("No se pudo preparar la base de datos:\n\n" + ex.Message +
-                                (ex.InnerException != null ? "\n\n" + ex.InnerException.Message : ""),
-                    "Gestor Financiero", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
+                var ex = e.ExceptionObject as Exception;
+                if (ex != null) AppLog.Error("Error no previsto que cierra la aplicación", ex);
+            };
+
+            if (!PrepareData()) return;
 
             // Bucle sesión: login -> ventana principal -> (cerrar sesión) -> login.
             while (true)
@@ -50,6 +53,34 @@ namespace GestorFinancieroApp
                 {
                     Application.Run(main);
                     if (!main.LoggedOut) return;
+                }
+            }
+        }
+
+        /// <summary>Abre los datos. Si el archivo está dañado, ofrece recuperar una copia de seguridad.</summary>
+        private static bool PrepareData()
+        {
+            while (true)
+            {
+                try
+                {
+                    Db.Initialize();
+                    return true;
+                }
+                catch (Exception ex)
+                {
+                    AppLog.Error("Preparar los datos", ex);
+                    if (!ErrorMessages.IsDamagedFile(ex))
+                    {
+                        Ui.ShowError(null, ex);
+                        return false;
+                    }
+                    if (MessageBox.Show("El archivo de datos está dañado y no se puede abrir.\n\n" +
+                                        "¿Quieres recuperar una copia de seguridad? El archivo actual no se borrará: " +
+                                        "se guardará en datos\\copias.",
+                            "Gestor Financiero", MessageBoxButtons.YesNo, MessageBoxIcon.Error) != DialogResult.Yes)
+                        return false;
+                    if (!BackupDialog.ChooseAndRestore(null)) return false;
                 }
             }
         }
