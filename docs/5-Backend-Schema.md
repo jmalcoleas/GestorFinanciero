@@ -140,6 +140,6 @@ Las metas no se guardan una a una: se calculan con la fórmula del [plan](6-Plan
 
 ## Mejoras propuestas 💡
 
-- Rechazar en la base de datos los movimientos con importe 0 o negativo. Hoy solo lo impide la pantalla.
+- Rechazar en la base de datos los movimientos con importe 0 o negativo. Hoy lo impiden la pantalla y la comprobación al guardar.
 
-La comprobación de que la categoría es del mismo usuario se hará al guardar, en la [fase Seguridad](6-Plan-Implementacion.md#seguridad), sin cambiar las tablas.
+Que la categoría sea del mismo usuario se comprueba al guardar, en `Repository`. Las tablas no lo impiden por sí solas.

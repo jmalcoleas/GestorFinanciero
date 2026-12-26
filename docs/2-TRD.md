@@ -33,7 +33,7 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | Plataforma | .NET Framework 4.7.2 | Viene con Windows 10 y 11 actualizados: no hay que instalar nada |
 | Pantallas | Windows Forms, creadas por código | Sencillo y sin archivos de diseñador |
 | Base de datos | SQLite (`System.Data.SQLite.Core` 1.0.119) | Un solo archivo, sin servidor |
-| Pruebas | MSTest 3.6.3 | Se integra con Visual Studio |
+| Pruebas | MSTest 4.5.3 | Se integra con Visual Studio |
 | Gráficos 🕓 | `System.Windows.Forms.DataVisualization` | Incluido en .NET Framework |
 
 ## Dónde está cada cosa
@@ -42,13 +42,18 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 |---|---|
 | `Program.cs` | Arranca, prepara los datos y repite: login → ventana → cerrar sesión |
 | **Data** | |
+| `AppLog.cs` | Registro local de errores, sin datos personales |
+| `Backups.cs` | Hace, comprueba y recupera copias de seguridad |
 | `Db.cs` | Localiza, abre o crea la base de datos |
+| `ErrorMessages.cs` | Convierte los errores en avisos sencillos |
 | `Migrations.cs` | Actualiza la base de datos por versiones, con copia previa |
 | `Models.cs` | Usuario, categoría, movimiento y presupuesto |
 | `Repository.cs` | Todas las consultas |
 | **Logic** | |
 | `Indicator.cs` | Semáforo (`Indicator`) y formato del dinero (`Money`) |
+| `Validation.cs` | Reglas que cumplen los datos antes de guardarse, y `UserException`, el error con mensaje para el usuario |
 | **Security** | |
+| `LoginThrottle.cs` | Espera tras varias contraseñas incorrectas |
 | `PasswordHasher.cs` | Protección de contraseñas |
 | **UI** | |
 | `LoginForm.cs` | Entrar y crear cuenta |
@@ -58,6 +63,7 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | `TransactionDialog.cs` | Añadir y editar movimientos, e ingreso principal |
 | `BudgetDialog.cs` | Añadir y editar presupuestos |
 | `BalancesDialog.cs` | Saldos de partida |
+| `BackupDialog.cs` | Hacer y recuperar copias de seguridad |
 | `CelebrationForm.cs` | Felicitación por mes cumplido |
 | `Ui.cs` | Colores, botones, tarjetas, tablas y avisos comunes |
 | **database** | |
@@ -76,6 +82,12 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 **Consultas**
 - Los valores van siempre como parámetros, nunca pegados al texto del SQL.
 - Las consultas de datos personales filtran por usuario.
+- Todo lo que se guarda pasa antes por `Validation`, aunque la pantalla ya lo haya comprobado.
+
+**Errores**
+- Los errores previstos usan `UserException`, con un mensaje escrito para el usuario.
+- Los demás pasan por `Ui.Guard`, que los apunta en el registro y muestra un aviso sin detalles técnicos.
+- Nunca se apuntan en el registro datos escritos por el usuario.
 
 **Base de datos**
 - `schema.sql` no se toca. Cada cambio es una migración nueva en `Migrations.cs`, con su prueba.
@@ -99,19 +111,25 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 
 ## Seguridad
 
-| Tema | Hoy | Fase Seguridad 🕓 |
-|---|---|---|
-| Contraseñas | ✅ PBKDF2-SHA256, 100.000 iteraciones y una sal distinta por usuario | Subir a 600.000, actualizando las existentes al entrar |
-| Inyección SQL | ✅ Consultas con parámetros | |
-| Mensaje al fallar el login | ✅ No revela si el correo existe | |
-| Intentos de login | Sin límite | Espera tras 5 fallos |
-| Validación de datos | En las pantallas y, en parte, en la base de datos | También en `Repository` |
-| Categoría de cada movimiento | No se comprueba que sea del usuario | Comprobarlo al guardar |
-| Errores | Muestran el texto técnico, y uno inesperado puede cerrar la app | Mensaje claro y captura general |
-| Registro de errores | No hay | Archivo local, sin importes ni datos personales |
-| Copias | Solo antes de actualizar la base de datos | Botones para copiar y restaurar |
-| Cambiar el correo o la contraseña | No se puede | Se hará en Nuevo diseño, pidiendo antes la contraseña actual |
-| Dependencias | Se revisan a mano | Avisos automáticos con Dependabot |
+| Tema | Cómo funciona |
+|---|---|
+| Contraseñas | PBKDF2-SHA256, 600.000 iteraciones y una sal distinta por usuario. Las guardadas con menos iteraciones se renuevan al entrar, sin cambiar la contraseña |
+| Intentos de login | Tras 5 fallos seguidos hay que esperar 30 segundos. Cada fallo posterior dobla la espera, hasta 15 minutos. Cuenta todos los correos juntos |
+| Mensaje al fallar el login | No revela si el correo existe, y tarda lo mismo en los dos casos |
+| Inyección SQL | Consultas con parámetros |
+| Validación de datos | En las pantallas y otra vez en `Repository`, antes de guardar: importes, fechas, textos, correo y tipo |
+| Separación entre cuentas | Las consultas filtran por usuario. Al guardar se comprueba que la categoría y el movimiento son suyos |
+| Errores | Aviso claro, sin texto técnico. Una captura general evita que la app se cierre de golpe |
+| Registro | `datos/registro.log`: fecha, tipo de error y parte del programa. Sin importes, nombres, correos, rutas ni el texto original del error. Máximo 256 KB, más el archivo anterior |
+| Copias a mano | Se comprueban al crearlas y al recuperarlas. Recuperar trabaja sobre un duplicado, guarda antes los datos actuales y, si falla, deja lo que había |
+| Datos dañados | Si `gestor.db` no se puede abrir, la app ofrece recuperar una copia |
+| Dependencias | Avisos con Dependabot cuando `.github/dependabot.yml` llegue a `master`, la rama que lee GitHub |
+| Cambiar el correo o la contraseña 🕓 | Se hará en Nuevo diseño, pidiendo antes la contraseña actual |
+
+**Límites de estas medidas**
+- La espera del login vive en memoria: cerrar y abrir la app la reinicia. Frena a quien prueba a mano, no a quien tenga el archivo.
+- Las copias no van cifradas. Quien tenga el archivo puede leerlo.
+- Las copias automáticas y las que se hacen al recuperar se acumulan en `datos/copias`. Se pueden borrar a mano.
 
 **Un límite que conviene conocer:** la contraseña protege la entrada a la app, no el archivo. Quien pueda copiar `gestor.db` puede leer su contenido con otro programa. La protección recomendada es la del sistema: cuenta de Windows con contraseña y cifrado de disco. Cifrar el archivo dentro de la app queda descartado por ahora, porque complicaría llevarla a otro ordenador o supondría perder los datos al olvidar la contraseña.
 
@@ -119,12 +137,16 @@ La app no se conecta a internet, así que no necesita cifrado de comunicaciones.
 
 ## Pruebas
 
-Hay 20 pruebas automáticas. Cubren:
+Hay 54 pruebas automáticas. Cubren:
 
 - Migraciones: base nueva, base existente, fallo a mitad, versión más nueva y segundo arranque.
 - Semáforo y mes cumplido.
 - Lectura de importes escritos por el usuario.
-- Contraseñas.
+- Contraseñas: comprobación, renovación de las antiguas y datos manipulados.
+- Espera tras varios fallos.
+- Validación al guardar y separación entre cuentas.
+- Copias: hacer, recuperar, deshacer, y rechazo de archivos dañados, ajenos, manipulados o de una versión más nueva.
+- Avisos y registro sin datos personales.
 - Un ejemplo completo de saldos.
 
 **Lo que no cubren:** los clics en las pantallas. Se revisan a mano al terminar cada fase.

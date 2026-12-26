@@ -202,7 +202,7 @@ Una sola página, sin apartados. De arriba abajo:
 - **Intro** guarda y **Escape** cancela.
 - El login usa una tarjeta centrada sobre el fondo, con el nombre de la app.
 - **Inicio de mes** (fase 5): tres pasos cortos, uno por pantalla: ingreso, parte a ahorros y recordatorio de la inversión.
-- **Copias de seguridad** (fase Seguridad): dos botones, hacer una copia y recuperarla. Recuperar avisa de que sustituye los datos actuales y guarda antes una copia de ellos.
+- **Copias de seguridad** (ya funciona con el aspecto actual): dos botones, hacer una copia y recuperarla. Recuperar avisa de que sustituye los datos actuales y guarda antes una copia de ellos.
 
 ## Tamaño
 
@@ -212,7 +212,7 @@ Ventana de 1120 × 720 al abrir, y de 1020 × 640 como mínimo. Todo debe caber 
 
 Hasta que se programe el nuevo diseño:
 
-- Barra lateral con Ingresos y gastos, Ahorros, Saldos de partida y Cerrar sesión.
+- Barra lateral con Ingresos y gastos, Ahorros, Saldos de partida, Copias de seguridad y Cerrar sesión.
 - Cinco tarjetas iguales: Cuenta, Ingresos, A ahorros, Gastos y Disponible.
 - Pestañas Movimientos y Presupuestos. El semáforo está en Presupuestos.
 - Ahorros, con dos tarjetas y dos pestañas provisionales.

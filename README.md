@@ -59,9 +59,11 @@ Not yet available in the download.
 - [x] Correct rounding of amounts to the nearest cent
 - [x] Sidebar with separate pages for *Income and expenses* and *Savings*
 - [x] Traffic-light summary moved to the *Budgets* tab for a cleaner main page
+- [x] Manual backup and restore, checked before replacing any data
+- [x] Stronger password protection and a waiting time after repeated failed logins
+- [x] Clearer error messages, stricter data checks and a local error log without personal data
 
 **Planned, in this order**
-- [ ] Security: manual backup and restore, clearer error messages and stronger password protection
 - [ ] New minimalist design with an optional dark mode
 - [ ] Settings page: profile with an optional photo, appearance, password and starting balances
 - [ ] Charts: income versus expenses, and spending by category
@@ -99,9 +101,9 @@ Example: you start with 1,000 € in the account and 700 € saved. In October y
 ```
 GestorFinanciero.sln          Solution: open this file in Visual Studio
 GestorFinancieroApp/          The application
-├── Data/                     Database access (connection, repository, models)
-├── Logic/                    Business rules: traffic-light indicator, money formatting
-├── Security/                 Password hashing
+├── Data/                     Database access (connection, repository, backups, error log)
+├── Logic/                    Business rules: traffic-light indicator, money formatting, validation
+├── Security/                 Password hashing and login delay
 ├── UI/                       Windows, pages and dialogs
 ├── database/                 schema.sql (embedded SQLite schema) and the original SQL Server prototype
 └── Program.cs                Entry point
@@ -122,7 +124,7 @@ This section is for developers. To simply use the app, see [Download](#download)
 
 ## Your data
 
-Everything is stored locally in `datos/gestor.db` next to the executable. To back up your data, copy that file. To move to another PC, copy the whole folder. Nothing is sent over the network.
+Everything is stored locally in `datos/gestor.db` next to the executable. To back up your data, copy that file; version 2 adds a *Backups* window to do it from the app. Backups are not encrypted, so keep them somewhere safe. To move to another PC, copy the whole folder. Nothing is sent over the network.
 
 ## Future ideas
 

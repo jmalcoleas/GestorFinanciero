@@ -14,10 +14,15 @@ GitHub muestra los diagramas dibujados. En un editor de texto se ven como códig
 flowchart TD
     A[Abrir la app] --> B[Preparar los datos]
     B -->|Falla| X[Aviso y se cierra]
+    B -->|Archivo dañado| R[Ofrece recuperar una copia]
+    R -->|Sí| B
+    R -->|No| X
     B -->|Bien| C{¿Tienes cuenta?}
     C -->|Sí| D[Correo y contraseña]
     C -->|No| E[Crear cuenta con saldos de partida]
     D -->|Incorrectos| D
+    D -->|5 fallos seguidos| W[Espera de 30 segundos o más]
+    W --> D
     D -->|Correctos| F[Ventana principal]
     E --> F
     F -->|Cerrar sesión| C
@@ -25,7 +30,7 @@ flowchart TD
 ```
 
 1. La app abre `gestor.db`, o lo crea si no existe. Si los datos son de una versión anterior, hace una copia y los actualiza.
-2. **Con cuenta:** correo y contraseña. Si algo falla, el aviso no dice cuál de los dos es incorrecto.
+2. **Con cuenta:** correo y contraseña. Si algo falla, el aviso no dice cuál de los dos es incorrecto. Tras 5 fallos seguidos hay que esperar 30 segundos, y cada fallo más dobla la espera, hasta 15 minutos.
 3. **Sin cuenta:** nombre, correo, contraseña de 8 caracteres o más, dinero en la cuenta y dinero ahorrado. Se crean 9 categorías iniciales y se entra directamente.
 4. Al cerrar sesión se vuelve al login.
 
@@ -99,11 +104,13 @@ La app empieza en modo claro.
 5. **Saldos de partida:** se corrigen igual que ahora.
 6. **Cerrar sesión:** vuelve al login.
 
-## Hacer y recuperar una copia de seguridad 🕓 Seguridad
+## Hacer y recuperar una copia de seguridad ✅
 
-1. **Hacer una copia:** eliges dónde guardarla. Conviene que sea fuera del ordenador, por ejemplo en un USB.
+Se abre con **Copias de seguridad**, en la barra lateral.
+
+1. **Hacer una copia:** eliges dónde guardarla. La app comprueba que ha quedado bien. Conviene que sea fuera del ordenador, por ejemplo en un USB.
 2. **Recuperar una copia:** eliges el archivo. La app comprueba que es válido y avisa de que sustituirá los datos actuales de todas las cuentas.
-3. Si aceptas, guarda antes una copia de los datos actuales, recupera la elegida y vuelve al login.
+3. Si aceptas, guarda antes una copia de los datos actuales, recupera la elegida y vuelve al login. Hay que entrar con el correo y la contraseña que había en esa copia.
 4. Si algo falla, se conservan los datos que había.
 
 ## 5. Intereses de los ahorros 🕓 Fase 3

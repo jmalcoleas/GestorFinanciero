@@ -12,8 +12,8 @@
 |---|---|---|
 | 0. Base segura | Copias automáticas, versiones de la base de datos y pruebas | ✅ |
 | 1. Dos páginas | Barra lateral, Ingresos y gastos, y Ahorros | ✅ |
-| Seguridad | Copias a mano, errores claros y contraseñas más fuertes | 🕓 **Siguiente** |
-| Nuevo diseño | Mi mes, Ahorros, Ajustes y modo oscuro | 🕓 Después de Seguridad |
+| Seguridad | Copias a mano, errores claros y contraseñas más fuertes | ✅ |
+| Nuevo diseño | Mi mes, Ahorros, Ajustes y modo oscuro | 🕓 **Siguiente** |
 | 2. Gráficos | Ingresos y gastos, y gastos por categoría | 🕓 |
 | 3. Ahorros e intereses | Intereses, aportaciones y retiradas | 🕓 |
 | 4. Inversiones | Aportación mensual y valor actual | 🕓 |
@@ -25,17 +25,17 @@
 
 ## Cómo se trabaja en cada fase
 
-1. Se explica qué se va a hacer y se aprueba.
-2. Se programa en la rama `version-2`, con sus pruebas.
+1. Se explica qué se va a hacer, dividido en cambios pequeños, y se aprueba.
+2. Se programa cada cambio en la rama `version-2`, con sus pruebas.
 3. Se prueba con copias o datos inventados, nunca con los datos reales.
-4. Se revisa en una versión de prueba.
-5. Se guarda en GitHub (commit y push).
+4. Se guarda en GitHub con su propio commit antes de empezar el siguiente. La app debe funcionar en cada commit.
+5. Al terminar la fase, se revisa todo en una versión de prueba.
 
 **Una fase está terminada cuando** la app compila sin errores, pasan todas las pruebas, los datos antiguos siguen cuadrando, se ha revisado a mano y estos documentos están al día.
 
-## Seguridad
+## Seguridad ✅
 
-Es la siguiente fase. El detalle de cada punto está en el [TRD](2-TRD.md#seguridad).
+Terminada, sin cambios en las tablas. El detalle de cada punto está en el [TRD](2-TRD.md#seguridad).
 
 - Botones para hacer y recuperar una copia de seguridad, con pruebas de que la recuperación funciona.
 - Mensajes de error claros y captura general, para que la app no se cierre de golpe.
@@ -43,9 +43,9 @@ Es la siguiente fase. El detalle de cada punto está en el [TRD](2-TRD.md#seguri
 - Espera tras 5 contraseñas incorrectas.
 - Contraseñas con 600.000 iteraciones, actualizando las existentes al entrar.
 - Registro local de errores, sin importes ni datos personales.
-- Paquetes de pruebas actualizados y avisos de Dependabot.
+- Paquetes de pruebas actualizados y archivo de Dependabot. Los avisos empiezan cuando el archivo llegue a `master`, en la fase 7.
 
-Los botones de copia estarán en un cuadro propio, que se abrirá desde la barra lateral. Cuando exista la página Ajustes, se abrirá desde allí.
+Los botones de copia están en un cuadro propio, que se abre desde la barra lateral. Cuando exista la página Ajustes, se abrirá desde allí.
 
 El bloqueo por inactividad y el cifrado del archivo quedan fuera por ahora.
 

@@ -39,7 +39,7 @@ En un mismo ordenador puede haber varias cuentas de usuario, y cada una solo ve 
 | U1 | Crear una cuenta con nombre, correo, contraseña y saldos de partida | ✅ |
 | U2 | Entrar y cerrar sesión | ✅ |
 | U3 | Corregir los saldos de partida | ✅ |
-| U4 | Esperar un poco tras varios intentos fallidos de contraseña | 🕓 Seguridad |
+| U4 | Esperar un poco tras varios intentos fallidos de contraseña | ✅ |
 | U5 | Cambiar el nombre, el correo y la contraseña | 🕓 Nuevo diseño |
 | U6 | Poner una foto de perfil, opcional | 🕓 Nuevo diseño |
 
@@ -91,7 +91,7 @@ En un mismo ordenador puede haber varias cuentas de usuario, y cada una solo ve 
 |---|---|---|
 | D1 | Guardar todo en un archivo local, sin instalar nada | ✅ |
 | D2 | Copia automática antes de actualizar la base de datos | ✅ |
-| D3 | Botones para hacer y recuperar una copia de seguridad | 🕓 Seguridad |
+| D3 | Botones para hacer y recuperar una copia de seguridad | ✅ |
 
 ## Reglas del dinero
 
