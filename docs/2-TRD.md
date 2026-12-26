@@ -137,7 +137,7 @@ La app no se conecta a internet, así que no necesita cifrado de comunicaciones.
 
 ## Pruebas
 
-Hay 54 pruebas automáticas. Cubren:
+Hay 55 pruebas automáticas. Cubren:
 
 - Migraciones: base nueva, base existente, fallo a mitad, versión más nueva y segundo arranque.
 - Semáforo y mes cumplido.

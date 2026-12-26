@@ -30,7 +30,7 @@ flowchart TD
 ```
 
 1. La app abre `gestor.db`, o lo crea si no existe. Si los datos son de una versión anterior, hace una copia y los actualiza.
-2. **Con cuenta:** correo y contraseña. Si algo falla, el aviso no dice cuál de los dos es incorrecto. Tras 5 fallos seguidos hay que esperar 30 segundos, y cada fallo más dobla la espera, hasta 15 minutos.
+2. **Con cuenta:** correo y contraseña. Si algo falla, el aviso sale en rojo en la misma pantalla y no dice cuál de los dos es incorrecto. Tras 5 fallos seguidos hay que esperar 30 segundos, y cada fallo más dobla la espera, hasta 15 minutos. Una cuenta atrás muestra lo que falta.
 3. **Sin cuenta:** nombre, correo, contraseña de 8 caracteres o más, dinero en la cuenta y dinero ahorrado. Se crean 9 categorías iniciales y se entra directamente.
 4. Al cerrar sesión se vuelve al login.
 

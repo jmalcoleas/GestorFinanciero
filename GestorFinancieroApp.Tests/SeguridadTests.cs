@@ -98,13 +98,14 @@ namespace GestorFinancieroApp.Tests
         }
 
         [TestMethod]
-        [DataRow(1, "1 segundo")]
-        [DataRow(30, "30 segundos")]
-        [DataRow(60, "1 minuto")]
-        [DataRow(61, "2 minutos")]
-        public void LaEsperaSeExplicaConPalabras(int segundos, string esperado)
+        [DataRow(0.2, "0:01")]
+        [DataRow(30, "0:30")]
+        [DataRow(60, "1:00")]
+        [DataRow(125, "2:05")]
+        [DataRow(900, "15:00")]
+        public void LaCuentaAtras_SeMuestraEnMinutosYSegundos(double segundos, string esperado)
         {
-            Assert.AreEqual(esperado, LoginThrottle.WaitText(TimeSpan.FromSeconds(segundos)));
+            Assert.AreEqual(esperado, LoginThrottle.CountdownText(TimeSpan.FromSeconds(segundos)));
         }
     }
 

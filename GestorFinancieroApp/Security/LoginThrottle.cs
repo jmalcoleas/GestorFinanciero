@@ -56,13 +56,11 @@ namespace GestorFinancieroApp.Security
             _lockedUntil = TimeSpan.Zero;
         }
 
-        /// <summary>La espera en palabras: "30 segundos", "2 minutos".</summary>
-        public static string WaitText(TimeSpan wait)
+        /// <summary>Lo que falta en minutos y segundos, para la cuenta atrás: "0:30", "2:05".</summary>
+        public static string CountdownText(TimeSpan left)
         {
-            int seconds = (int)Math.Ceiling(wait.TotalSeconds);
-            if (seconds < 60) return seconds == 1 ? "1 segundo" : seconds + " segundos";
-            int minutes = (int)Math.Ceiling(seconds / 60.0);
-            return minutes == 1 ? "1 minuto" : minutes + " minutos";
+            int seconds = (int)Math.Ceiling(left.TotalSeconds);
+            return (seconds / 60) + ":" + (seconds % 60).ToString("00");
         }
     }
 }

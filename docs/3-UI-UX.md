@@ -200,7 +200,7 @@ Una sola página, sin apartados. De arriba abajo:
 - Todos los cuadros tienen el mismo aspecto: título, campos, ayuda corta y los botones abajo a la derecha.
 - Los avisos de la app siguen el tema, en lugar de usar los cuadros estándar de Windows.
 - **Intro** guarda y **Escape** cancela.
-- El login usa una tarjeta centrada sobre el fondo, con el nombre de la app.
+- El login usa una tarjeta centrada sobre el fondo, con el nombre de la app. Los avisos salen en rojo debajo de los campos, sin abrir otra ventana ✅.
 - **Inicio de mes** (fase 5): tres pasos cortos, uno por pantalla: ingreso, parte a ahorros y recordatorio de la inversión.
 - **Copias de seguridad** (ya funciona con el aspecto actual): dos botones, hacer una copia y recuperarla. Recuperar avisa de que sustituye los datos actuales y guarda antes una copia de ellos.
 
