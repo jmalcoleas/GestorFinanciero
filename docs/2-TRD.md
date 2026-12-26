@@ -55,6 +55,7 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | **Security** | |
 | `LoginThrottle.cs` | Espera tras varias contraseñas incorrectas |
 | `PasswordHasher.cs` | Protección de contraseñas |
+| `RecoveryCode.cs` | Crea y lee los códigos de recuperación |
 | **UI** | |
 | `LoginForm.cs` | Entrar y crear cuenta |
 | `MainForm.cs` | Marco: barra lateral, selector de mes y avisos al abrir |
@@ -116,6 +117,7 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | Contraseñas | PBKDF2-SHA256, 600.000 iteraciones y una sal distinta por usuario. Las guardadas con menos iteraciones se renuevan al entrar, sin cambiar la contraseña |
 | Intentos de login | Tras 5 fallos seguidos hay que esperar 30 segundos. Cada fallo posterior dobla la espera, hasta 15 minutos. Cuenta todos los correos juntos |
 | Mensaje al fallar el login | No revela si el correo existe, y tarda lo mismo en los dos casos |
+| Código de recuperación 🕓 | 20 caracteres al azar. Los 4 primeros dicen de qué cuenta es y se guardan legibles. Los otros 16 son el secreto (80 bits) y se guardan protegidos como la contraseña. Así se comprueba una sola cuenta, sin necesitar el correo. Crear otro anula el anterior. El guardado ya funciona; faltan las pantallas |
 | Inyección SQL | Consultas con parámetros |
 | Validación de datos | En las pantallas y otra vez en `Repository`, antes de guardar: importes, fechas, textos, correo y tipo |
 | Separación entre cuentas | Las consultas filtran por usuario. Al guardar se comprueba que la categoría y el movimiento son suyos |
@@ -137,12 +139,13 @@ La app no se conecta a internet, así que no necesita cifrado de comunicaciones.
 
 ## Pruebas
 
-Hay 55 pruebas automáticas. Cubren:
+Hay 75 pruebas automáticas. Cubren:
 
 - Migraciones: base nueva, base existente, fallo a mitad, versión más nueva y segundo arranque.
 - Semáforo y mes cumplido.
 - Lectura de importes escritos por el usuario.
 - Contraseñas: comprobación, renovación de las antiguas y datos manipulados.
+- Código de recuperación: formato, código incorrecto, sustitución por otro, guardado protegido y actualización de datos anteriores.
 - Espera tras varios fallos.
 - Validación al guardar y separación entre cuentas.
 - Copias: hacer, recuperar, deshacer, y rechazo de archivos dañados, ajenos, manipulados o de una versión más nueva.

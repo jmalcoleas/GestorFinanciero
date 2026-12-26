@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Data.SQLite;
 using System.Globalization;
 using GestorFinancieroApp.Logic;
+using GestorFinancieroApp.Security;
 
 namespace GestorFinancieroApp.Data
 {
@@ -87,25 +88,27 @@ namespace GestorFinancieroApp.Data
                 return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
         }
 
+        private const string UserColumns = "id, name, email, password_hash, initial_balance, initial_savings";
+
         public static User FindUserByEmail(string email)
         {
             using (var cn = Open())
-            using (var cmd = Cmd(cn,
-                "SELECT id, name, email, password_hash, initial_balance, initial_savings FROM users WHERE email = @e AND is_active = 1",
-                "@e", email))
+            using (var cmd = Cmd(cn, "SELECT " + UserColumns + " FROM users WHERE email = @e AND is_active = 1", "@e", email))
             using (var r = cmd.ExecuteReader())
+                return r.Read() ? ReadUser(r) : null;
+        }
+
+        private static User ReadUser(SQLiteDataReader r)
+        {
+            return new User
             {
-                if (!r.Read()) return null;
-                return new User
-                {
-                    Id = r.GetInt32(0),
-                    Name = r.GetString(1),
-                    Email = r.GetString(2),
-                    PasswordHash = r.GetString(3),
-                    InitialBalance = Dec(r, 4),
-                    InitialSavings = Dec(r, 5)
-                };
-            }
+                Id = r.GetInt32(0),
+                Name = r.GetString(1),
+                Email = r.GetString(2),
+                PasswordHash = r.GetString(3),
+                InitialBalance = Dec(r, 4),
+                InitialSavings = Dec(r, 5)
+            };
         }
 
         public static User CreateUser(string name, string email, string passwordHash, decimal initialBalance, decimal initialSavings)
@@ -160,6 +163,63 @@ namespace GestorFinancieroApp.Data
             using (var cmd = Cmd(cn, "UPDATE users SET password_hash = @p, updated_at = CURRENT_TIMESTAMP WHERE id = @u",
                 "@p", passwordHash, "@u", userId))
                 cmd.ExecuteNonQuery();
+        }
+
+        /// <summary>Crea un código de recuperación para el usuario. Si ya tenía uno, deja de servir.</summary>
+        /// <returns>El código, para mostrarlo una sola vez: solo se guarda protegido.</returns>
+        public static string CreateRecoveryCode(int userId)
+        {
+            return CreateRecoveryCode(userId, RecoveryCode.Generate);
+        }
+
+        internal static string CreateRecoveryCode(int userId, Func<string> generate)
+        {
+            using (var cn = Open())
+            {
+                string code, id, secret;
+                do
+                {
+                    code = generate();
+                    if (!RecoveryCode.TryParse(code, out id, out secret))
+                        throw new InvalidOperationException("Código de recuperación mal formado.");
+                }
+                while (RecoveryIdExists(cn, id)); // el identificador no se puede repetir entre cuentas
+
+                using (var cmd = Cmd(cn,
+                    "UPDATE users SET recovery_id = @i, recovery_hash = @h, updated_at = CURRENT_TIMESTAMP WHERE id = @u",
+                    "@i", id, "@h", PasswordHasher.Hash(secret), "@u", userId))
+                    if (cmd.ExecuteNonQuery() == 0) throw new UserException("Esa cuenta ya no existe.");
+                return code;
+            }
+        }
+
+        private static bool RecoveryIdExists(SQLiteConnection cn, string id)
+        {
+            using (var cmd = Cmd(cn, "SELECT COUNT(*) FROM users WHERE recovery_id = @i", "@i", id))
+                return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
+        }
+
+        /// <summary>Busca la cuenta de un código de recuperación. No lo gasta.</summary>
+        /// <returns>El usuario, o null si el código no es correcto.</returns>
+        public static User FindUserByRecoveryCode(string code)
+        {
+            string id, secret;
+            if (!RecoveryCode.TryParse(code, out id, out secret)) return null;
+
+            User found = null;
+            string stored = null;
+            using (var cn = Open())
+            using (var cmd = Cmd(cn,
+                "SELECT " + UserColumns + ", recovery_hash FROM users WHERE recovery_id = @i AND is_active = 1", "@i", id))
+            using (var r = cmd.ExecuteReader())
+                if (r.Read())
+                {
+                    found = ReadUser(r);
+                    stored = r.IsDBNull(6) ? null : r.GetString(6);
+                }
+
+            // Si no hay ninguna cuenta se comprueba igual contra una de relleno, para que tarde lo mismo.
+            return PasswordHasher.Verify(secret, stored ?? PasswordHasher.Dummy) ? found : null;
         }
 
         public static void UpdateInitialBalances(int userId, decimal initialBalance, decimal initialSavings)

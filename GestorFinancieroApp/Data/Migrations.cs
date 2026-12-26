@@ -31,8 +31,23 @@ namespace GestorFinancieroApp.Data
     {
         private static readonly Migration[] All =
         {
-            new Migration(1, (cn, tx) => { }) // Versión base: la que crea schema.sql.
+            new Migration(1, (cn, tx) => { }), // Versión base: la que crea schema.sql.
+            new Migration(2, AddRecoveryCode)
         };
+
+        // Código de recuperación: qué cuenta es (legible) y su secreto protegido. Las cuentas que ya existen
+        // quedan sin código hasta que se les cree uno.
+        private static void AddRecoveryCode(SQLiteConnection cn, SQLiteTransaction tx)
+        {
+            Execute(cn, tx, "ALTER TABLE users ADD COLUMN recovery_id TEXT");
+            Execute(cn, tx, "ALTER TABLE users ADD COLUMN recovery_hash TEXT");
+            Execute(cn, tx, "CREATE UNIQUE INDEX ux_users_recovery_id ON users (recovery_id)");
+        }
+
+        private static void Execute(SQLiteConnection cn, SQLiteTransaction tx, string sql)
+        {
+            using (var cmd = new SQLiteCommand(sql, cn, tx)) cmd.ExecuteNonQuery();
+        }
 
         public static int LatestVersion { get { return All.Max(m => m.Version); } }
 

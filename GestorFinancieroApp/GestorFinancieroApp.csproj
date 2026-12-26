@@ -58,6 +58,7 @@
     <Compile Include="Logic\Validation.cs" />
     <Compile Include="Security\LoginThrottle.cs" />
     <Compile Include="Security\PasswordHasher.cs" />
+    <Compile Include="Security\RecoveryCode.cs" />
     <Compile Include="UI\BackupDialog.cs">
       <SubType>Form</SubType>
     </Compile>

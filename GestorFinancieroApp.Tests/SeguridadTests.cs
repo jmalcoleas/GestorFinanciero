@@ -304,7 +304,9 @@ namespace GestorFinancieroApp.Tests
         public void CopiaDeLaVersion1_SeActualizaAlRecuperarla()
         {
             Backups.Create(Copia);
-            Sql(Copia, "PRAGMA user_version = 0");
+            // Las tablas de la versión 1 no tenían el código de recuperación.
+            Sql(Copia, "DROP INDEX ux_users_recovery_id; ALTER TABLE users DROP COLUMN recovery_id; " +
+                       "ALTER TABLE users DROP COLUMN recovery_hash; PRAGMA user_version = 0");
 
             Backups.Restore(Copia);
             Assert.AreEqual(Migrations.LatestVersion, Migrations.ReadVersion(Db.ConnectionString));

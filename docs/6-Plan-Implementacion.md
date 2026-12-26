@@ -13,7 +13,8 @@
 | 0. Base segura | Copias automáticas, versiones de la base de datos y pruebas | ✅ |
 | 1. Dos páginas | Barra lateral, Ingresos y gastos, y Ahorros | ✅ |
 | Seguridad | Copias a mano, errores claros y contraseñas más fuertes | ✅ |
-| Nuevo diseño | Mi mes, Ahorros, Ajustes y modo oscuro | 🕓 **Siguiente** |
+| Código de recuperación | Volver a entrar sin el correo o la contraseña | 🕓 **En curso** |
+| Nuevo diseño | Mi mes, Ahorros, Ajustes y modo oscuro | 🕓 |
 | 2. Gráficos | Ingresos y gastos, y gastos por categoría | 🕓 |
 | 3. Ahorros e intereses | Intereses, aportaciones y retiradas | 🕓 |
 | 4. Inversiones | Aportación mensual y valor actual | 🕓 |
@@ -48,6 +49,16 @@ Terminada, sin cambios en las tablas. El detalle de cada punto está en el [TRD]
 Los botones de copia están en un cuadro propio, que se abre desde la barra lateral. Cuando exista la página Ajustes, se abrirá desde allí.
 
 El bloqueo por inactividad y el cifrado del archivo quedan fuera por ahora.
+
+## Código de recuperación
+
+Para quien olvide su correo o su contraseña. La app funciona sin internet, así que no puede enviar un correo. Se hace en tres cambios:
+
+1. ✅ **Guardarlo.** Código al azar, guardado protegido, con cambio en la base de datos y copia previa.
+2. 🕓 **Mostrarlo.** Una sola vez, al crear la cuenta. Las cuentas que ya existen lo reciben la próxima vez que entren. La app pide guardarlo fuera del ordenador y avisa de que, sin la contraseña y sin el código, la cuenta no se puede recuperar.
+3. 🕓 **Usarlo.** Botón «He olvidado mi correo o mi contraseña» en el login: con el código se ve el correo y se pone una contraseña nueva. El código queda gastado y la app da otro. Comparte la espera tras 5 fallos. Desde dentro se puede crear otro código con la contraseña actual.
+
+Recuperar una copia de seguridad antigua recupera también la contraseña y el código que había entonces.
 
 ## Nuevo diseño
 

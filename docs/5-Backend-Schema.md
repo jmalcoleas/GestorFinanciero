@@ -8,7 +8,7 @@
 
 La app no tiene servidor. Su "backend" es el archivo `datos/gestor.db`, junto al programa. Una **tabla** es como una hoja de cálculo: cada fila es un dato y cada columna, un detalle de ese dato.
 
-## Tablas actuales (versión 1) ✅
+## Tablas actuales (versión 2) ✅
 
 ```mermaid
 erDiagram
@@ -27,6 +27,8 @@ erDiagram
         TEXT password_hash
         REAL initial_balance
         REAL initial_savings
+        TEXT recovery_id UK
+        TEXT recovery_hash
     }
     categories {
         INTEGER id PK
@@ -65,7 +67,7 @@ erDiagram
 
 | Tabla | Qué guarda | Reglas que impone la base de datos |
 |---|---|---|
-| `users` | Personas con cuenta y sus saldos de partida | El correo no se repite, sin distinguir mayúsculas |
+| `users` | Personas con cuenta, sus saldos de partida y su código de recuperación protegido | El correo no se repite, sin distinguir mayúsculas. `recovery_id` tampoco |
 | `categories` | Nombres como "Alimentación" o "Salario" | Solo de tipo `income` o `expense` |
 | `transactions` | Cada ingreso o gasto | La parte a ahorros está entre 0 y el importe |
 | `budgets` | Límite por categoría y mes | Mayor que 0, y uno por categoría y mes |
@@ -75,6 +77,7 @@ erDiagram
 **Detalles**
 - `users`, `categories` y `transactions` tienen además `is_active`. Al eliminar un movimiento se pone a 0 en lugar de borrarlo.
 - `users`, `categories`, `transactions` y `budgets` guardan también la fecha de creación y la de modificación.
+- `recovery_id` son los 4 primeros caracteres del código de recuperación y dice de qué cuenta es. `recovery_hash` es el resto, protegido como la contraseña. Las dos están vacías si la cuenta aún no tiene código.
 - Un movimiento es ingreso o gasto según el tipo de su categoría.
 - Los totales no se guardan: se calculan a partir de los movimientos.
 - Hay un índice por usuario y fecha para que la lista del mes cargue rápido.
@@ -86,6 +89,11 @@ El archivo lleva un número de versión. Al abrir la app:
 1. Si el número es menor que el que espera la app, se guarda una copia en `datos/copias`.
 2. Se aplican los cambios que faltan, en orden. Si uno falla, se deshace entero.
 3. Si el número es mayor, la app avisa y no abre los datos.
+
+| Versión | Qué cambió |
+|---|---|
+| 1 | Las 6 tablas, creadas por `schema.sql` |
+| 2 | `users` gana `recovery_id` y `recovery_hash` |
 
 Cada fase que cambie tablas usa **el siguiente número libre**. Por eso aquí no se asignan números a las fases futuras.
 
