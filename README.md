@@ -21,6 +21,7 @@ Requires Windows 10 or 11. Nothing else to install. Windows may warn that the ap
 | Use the app | [Releases](https://github.com/jmalcoleas/GestorFinanciero/releases/latest) |
 | Read the code of the published version | Branch `master` |
 | See the work in progress | Branch [`version-2`](https://github.com/jmalcoleas/GestorFinanciero/tree/version-2) |
+| Read the project documents (in Spanish) | [`docs`](https://github.com/jmalcoleas/GestorFinanciero/tree/version-2/docs): requirements, design, flows, data and plan |
 | See the history of changes | [Commits](https://github.com/jmalcoleas/GestorFinanciero/commits/version-2) |
 | Build the project myself | [Build from source](#build-from-source) |
 
@@ -59,13 +60,16 @@ Not yet available in the download.
 - [x] Sidebar with separate pages for *Income and expenses* and *Savings*
 - [x] Traffic-light summary moved to the *Budgets* tab for a cleaner main page
 
-**Planned**
+**Planned, in this order**
+- [ ] Security: manual backup and restore, clearer error messages and stronger password protection
+- [ ] New minimalist design with an optional dark mode
+- [ ] Settings page: profile with an optional photo, appearance, password and starting balances
 - [ ] Charts: income versus expenses, and spending by category
 - [ ] Savings account with interest accrued daily and paid monthly
 - [ ] Moving money from savings back to the account for emergencies
 - [ ] Investment tracking with recurring monthly contributions
 - [ ] Guided start of the month
-- [ ] New original icon
+- [ ] Savings goals with an original dog mascot, also used as the app icon
 
 ## How the money works
 
@@ -102,6 +106,7 @@ GestorFinancieroApp/          The application
 ├── database/                 schema.sql (embedded SQLite schema) and the original SQL Server prototype
 └── Program.cs                Entry point
 GestorFinancieroApp.Tests/    Automated tests (version-2 branch)
+docs/                         Project documents, in Spanish (version-2 branch)
 ```
 
 ## Build from source

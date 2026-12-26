@@ -1,0 +1,145 @@
+# 5. Backend Schema: qué datos se guardan
+
+> **En una frase:** todo está en un archivo con 6 tablas, y casi todas cuelgan del usuario.
+
+Última actualización: 2026-12-26 · Documentos: [PRD](1-PRD.md) · [TRD](2-TRD.md) · [UI/UX](3-UI-UX.md) · [AppFlow](4-AppFlow.md) · **Backend Schema** · [Plan](6-Plan-Implementacion.md)
+
+**Estados:** ✅ funciona · 🕓 planeado · 💡 propuesta o idea, sin aprobar
+
+La app no tiene servidor. Su "backend" es el archivo `datos/gestor.db`, junto al programa. Una **tabla** es como una hoja de cálculo: cada fila es un dato y cada columna, un detalle de ese dato.
+
+## Tablas actuales (versión 1) ✅
+
+```mermaid
+erDiagram
+    users ||--o{ categories : tiene
+    users ||--o{ transactions : apunta
+    users ||--o{ budgets : fija
+    users ||--o{ month_celebrations : recibe
+    users ||--o{ income_prompt_skips : omite
+    categories ||--o{ transactions : clasifica
+    categories ||--o{ budgets : limita
+
+    users {
+        INTEGER id PK
+        TEXT name
+        TEXT email UK
+        TEXT password_hash
+        REAL initial_balance
+        REAL initial_savings
+    }
+    categories {
+        INTEGER id PK
+        TEXT name
+        TEXT type
+        INTEGER user_id FK
+    }
+    transactions {
+        INTEGER id PK
+        REAL amount
+        REAL savings_amount
+        TEXT date
+        TEXT description
+        INTEGER category_id FK
+        INTEGER user_id FK
+    }
+    budgets {
+        INTEGER id PK
+        INTEGER user_id FK
+        INTEGER category_id FK
+        INTEGER year
+        INTEGER month
+        REAL amount
+    }
+    month_celebrations {
+        INTEGER user_id PK
+        INTEGER year PK
+        INTEGER month PK
+    }
+    income_prompt_skips {
+        INTEGER user_id PK
+        INTEGER year PK
+        INTEGER month PK
+    }
+```
+
+| Tabla | Qué guarda | Reglas que impone la base de datos |
+|---|---|---|
+| `users` | Personas con cuenta y sus saldos de partida | El correo no se repite, sin distinguir mayúsculas |
+| `categories` | Nombres como "Alimentación" o "Salario" | Solo de tipo `income` o `expense` |
+| `transactions` | Cada ingreso o gasto | La parte a ahorros está entre 0 y el importe |
+| `budgets` | Límite por categoría y mes | Mayor que 0, y uno por categoría y mes |
+| `month_celebrations` | Meses ya felicitados | Uno por usuario y mes |
+| `income_prompt_skips` | Meses en los que se omitió el ingreso | Uno por usuario y mes |
+
+**Detalles**
+- `users`, `categories` y `transactions` tienen además `is_active`. Al eliminar un movimiento se pone a 0 en lugar de borrarlo.
+- `users`, `categories`, `transactions` y `budgets` guardan también la fecha de creación y la de modificación.
+- Un movimiento es ingreso o gasto según el tipo de su categoría.
+- Los totales no se guardan: se calculan a partir de los movimientos.
+- Hay un índice por usuario y fecha para que la lista del mes cargue rápido.
+
+## Cómo cambia la base de datos
+
+El archivo lleva un número de versión. Al abrir la app:
+
+1. Si el número es menor que el que espera la app, se guarda una copia en `datos/copias`.
+2. Se aplican los cambios que faltan, en orden. Si uno falla, se deshace entero.
+3. Si el número es mayor, la app avisa y no abre los datos.
+
+Cada fase que cambie tablas usa **el siguiente número libre**. Por eso aquí no se asignan números a las fases futuras.
+
+## Tablas planeadas 🕓
+
+Los nombres y columnas pueden ajustarse al programar cada fase.
+
+### Nuevo diseño
+
+| Tabla | Qué guardará |
+|---|---|
+| `app_settings` | Ajustes de la app, como el tema: nombre del ajuste y valor |
+
+Es un ajuste de la app y no de cada usuario, porque el login ya debe salir con el tema elegido antes de saber quién entra.
+
+- `users` gana la columna `photo`, con una copia reducida de la foto de perfil. Queda vacía si no hay foto.
+- El nombre, el correo y la contraseña usan las columnas que ya existen.
+
+### Fase 3: ahorros
+
+| Tabla | Qué guardará |
+|---|---|
+| `savings_movements` | Usuario, fecha, tipo (`deposit`, `withdrawal`, `interest`, `investment`), importe, interés bruto y retención, ingreso de origen, descripción e `is_active` |
+| `savings_rates` | Usuario, fecha de inicio, tipo anual, retención, límite de saldo y tipo por encima del límite |
+
+- Cada `savings_amount` mayor que 0 se convierte en un `deposit` enlazado a su ingreso. Después, esa columna deja de usarse.
+- Editar o eliminar un ingreso actualiza su aportación.
+- Los totales deben ser idénticos antes y después.
+
+### Fase 4: inversiones
+
+| Tabla | Qué guardará |
+|---|---|
+| `investment_plans` | Usuario, importe, día del mes, fecha de inicio y si está activo |
+| `investment_valuations` | Usuario, fecha y valor anotado a mano |
+| `investment_skips` | Meses en los que el usuario ha saltado la inversión |
+
+Cada aportación será una fila de tipo `investment` en `savings_movements`. Si el usuario elimina una aportación automática, no debe volver a crearse sola ese mes.
+
+### Fase 5: inicio de mes
+
+- `transactions` gana la marca `is_main`, para distinguir el ingreso principal de los demás.
+
+### Fase 6: recorrido
+
+| Tabla | Qué guardará |
+|---|---|
+| `savings_goal_settings` | Usuario, objetivo final y mascota elegida |
+| `savings_goal_reached` | Usuario, importe de la meta, fecha y si ya se celebró |
+
+Las metas no se guardan una a una: se calculan con la fórmula del [plan](6-Plan-Implementacion.md#fase-6-mascota-y-recorrido).
+
+## Mejoras propuestas 💡
+
+- Rechazar en la base de datos los movimientos con importe 0 o negativo. Hoy solo lo impide la pantalla.
+
+La comprobación de que la categoría es del mismo usuario se hará al guardar, en la [fase Seguridad](6-Plan-Implementacion.md#seguridad), sin cambiar las tablas.

@@ -1,0 +1,155 @@
+# 6. Plan de implementación: en qué orden se hace
+
+> **En una frase:** una fase cada vez, y no se pasa a la siguiente hasta revisar la anterior.
+
+Última actualización: 2026-12-26 · Documentos: [PRD](1-PRD.md) · [TRD](2-TRD.md) · [UI/UX](3-UI-UX.md) · [AppFlow](4-AppFlow.md) · [Backend Schema](5-Backend-Schema.md) · **Plan**
+
+**Estados:** ✅ terminado · 🕓 planeado · 💡 propuesta, sin aprobar
+
+## Resumen
+
+| Fase | Qué aporta | Estado |
+|---|---|---|
+| 0. Base segura | Copias automáticas, versiones de la base de datos y pruebas | ✅ |
+| 1. Dos páginas | Barra lateral, Ingresos y gastos, y Ahorros | ✅ |
+| Seguridad | Copias a mano, errores claros y contraseñas más fuertes | 🕓 **Siguiente** |
+| Nuevo diseño | Mi mes, Ahorros, Ajustes y modo oscuro | 🕓 Después de Seguridad |
+| 2. Gráficos | Ingresos y gastos, y gastos por categoría | 🕓 |
+| 3. Ahorros e intereses | Intereses, aportaciones y retiradas | 🕓 |
+| 4. Inversiones | Aportación mensual y valor actual | 🕓 |
+| 5. Inicio de mes | Asistente guiado | 🕓 |
+| 6. Mascota y recorrido | Icono nuevo, metas y celebraciones | 🕓 |
+| 7. Cierre | Licencia, manual y versión 2.0.0 | 🕓 |
+
+**Qué depende de qué:** la fase 4 necesita la 3, porque la inversión sale de los ahorros. La 5 necesita la 3 y la 4. La 6 necesita la 3 y la 4, porque el recorrido usa el saldo de ahorros. El nuevo diseño va antes de la fase 2 para no dibujar los gráficos dos veces.
+
+## Cómo se trabaja en cada fase
+
+1. Se explica qué se va a hacer y se aprueba.
+2. Se programa en la rama `version-2`, con sus pruebas.
+3. Se prueba con copias o datos inventados, nunca con los datos reales.
+4. Se revisa en una versión de prueba.
+5. Se guarda en GitHub (commit y push).
+
+**Una fase está terminada cuando** la app compila sin errores, pasan todas las pruebas, los datos antiguos siguen cuadrando, se ha revisado a mano y estos documentos están al día.
+
+## Seguridad
+
+Es la siguiente fase. El detalle de cada punto está en el [TRD](2-TRD.md#seguridad).
+
+- Botones para hacer y recuperar una copia de seguridad, con pruebas de que la recuperación funciona.
+- Mensajes de error claros y captura general, para que la app no se cierre de golpe.
+- Validación de los datos también al guardar, incluida la categoría del usuario.
+- Espera tras 5 contraseñas incorrectas.
+- Contraseñas con 600.000 iteraciones, actualizando las existentes al entrar.
+- Registro local de errores, sin importes ni datos personales.
+- Paquetes de pruebas actualizados y avisos de Dependabot.
+
+Los botones de copia estarán en un cuadro propio, que se abrirá desde la barra lateral. Cuando exista la página Ajustes, se abrirá desde allí.
+
+El bloqueo por inactividad y el cifrado del archivo quedan fuera por ahora.
+
+## Nuevo diseño
+
+El aspecto está definido en la [guía de estilo](3-UI-UX.md). Se hace en cuatro pasos, y cada uno se revisa por separado:
+
+1. **Colores y piezas.** `UI\Theme.cs` con los dos temas, y botones, tarjetas, campos, tablas y avisos nuevos en `Ui.cs`. Todas las pantallas dejan de usar colores escritos a mano.
+2. **Mi mes, Ahorros y Ajustes.** Tarjeta destacada, resumen con presupuestos y los selectores de cada página. Ajustes empieza con los saldos de partida, las copias de seguridad y cerrar sesión. No se pierde ninguna función actual.
+3. **Modo oscuro.** Interruptor en Ajustes, tema recordado y adaptación de las piezas que Windows dibuja en claro.
+4. **Perfil.** Foto y cambio de nombre, correo y contraseña. Necesita un cambio en la base de datos, con copia previa.
+
+**Pruebas:** que los dos temas tengan todos los colores, que cumplan el contraste mínimo que el tema se recuerde, que no se cambie el correo ni la contraseña sin la contraseña actual, que no se repita un correo y que una foto no válida se rechace. A mano: todas las pantallas y cuadros en los dos temas, con la ventana al tamaño mínimo.
+
+## Fase 2: gráficos
+
+- Añadir la referencia `System.Windows.Forms.DataVisualization`.
+- **Gráfico 1:** ingresos y gastos de los 6 meses que terminan en el mes elegido.
+- **Gráfico 2:** gastos por categoría del mes elegido, de mayor a menor.
+- Ingresos en color Bien y gastos en color Mal, en los dos temas. El gráfico 1 va en el Resumen de Mi mes.
+- Mensaje cuando no haya datos.
+- **Pruebas:** meses sin datos y movimientos eliminados, que no deben contar.
+
+## Fase 3: ahorros e intereses
+
+**Cálculo** (`Logic\SavingsInterest.cs`, sin base de datos ni pantallas)
+- Interés del día = saldo del día × tipo anual ÷ 365. Una aportación cuenta desde su mismo día.
+- Al cerrar el mes: sumar los días, redondear el bruto, calcular la retención y restarla.
+- Aplicar el tipo vigente en cada día, y otro tipo distinto a la parte del saldo que supere el límite.
+- Fechar el abono el día 1 del mes siguiente. Calcular los meses pendientes sin duplicar ninguno.
+- El tipo, la retención y el límite se pueden cambiar. Un abono se puede corregir a mano.
+
+**Reglas**
+- No se puede retirar más de lo ahorrado.
+- Una retirada suma a la cuenta y al disponible, pero no es un ingreso en el gráfico.
+
+**Datos:** convertir las aportaciones actuales en movimientos de ahorro. Ver [Backend Schema](5-Backend-Schema.md#fase-3-ahorros).
+
+**Pruebas:** un mes con saldo constante, un mes con una aportación a mitad, cambio de tipo, saldo por encima del límite, varios meses pendientes y totales idénticos tras la migración.
+
+## Fase 4: inversiones
+
+- Plan mensual con importe y día elegidos por el usuario, que se puede editar o pausar.
+- La aportación se apunta sola al abrir la app, también con retraso, y una sola vez por mes.
+- El usuario puede saltarla un mes concreto.
+- Si no hay ahorros suficientes, se avisa y no se apunta.
+- Reduce el saldo que genera intereses desde su fecha.
+- Valor actual anotado a mano, con la ganancia o pérdida calculada.
+- Aportación puntual, aparte del plan.
+- **Pruebas:** retrasos, meses saltados, ahorros insuficientes y que no se duplique.
+
+## Fase 5: inicio de mes
+
+- Asistente nuevo, `UI\MonthStartWizard.cs`, que sustituye el modo especial de `TransactionDialog`.
+- Aparece si el mes no tiene **ingreso principal**. Hoy basta con cualquier ingreso para que no aparezca.
+- Pasos: ingreso, parte a ahorros y recordatorio de la inversión.
+- Se mantiene la opción de omitir el mes.
+
+## Fase 6: mascota y recorrido
+
+**Mascota e icono**
+- El diseño del perro ya está elegido: cuerpo entero para el recorrido y cabeza para el icono. Hay que pasar las imágenes a PNG, porque .NET Framework no abre WebP.
+- Se puede elegir otra mascota en Ajustes cuando haya más de una. Se programa de forma que añadir una sea añadir sus dos imágenes.
+- El mismo personaje es el icono de la app y sustituye al actual.
+
+**Fórmula de las metas** (`Logic`, con pruebas)
+1. Si el objetivo es de 1.000 € o menos, la única meta es el objetivo.
+2. Si es mayor, la primera meta es 1.000 €.
+3. El salto es (objetivo − 1.000) ÷ 9, redondeado hacia arriba a múltiplos de 250. Mínimo, 250 €.
+4. Se suman saltos mientras no se llegue al objetivo, que siempre es la última meta.
+5. Si la penúltima meta queda a menos de medio salto del objetivo, se quita.
+
+| Objetivo | Metas | Salto |
+|---|---|---|
+| 600 € | 1 | |
+| 5.000 € | 9 | 500 € |
+| 10.000 € | 10 | 1.000 € |
+| 25.000 € | 10 | 2.750 € |
+
+Nunca hay más de 10 metas.
+
+**Recorrido**
+- En el Resumen de Ahorros, dibujado sin librerías añadidas.
+- El primer tramo va de 0 € a la primera meta. En cada tramo, la mascota avanza en proporción a lo ahorrado.
+- Solo cuentan los ahorros, no lo invertido.
+
+**Celebraciones**
+- Cada meta se celebra una sola vez. Si baja el saldo, la mascota retrocede, pero la meta sigue conseguida.
+- Al fijar o cambiar el objetivo, las metas ya superadas quedan conseguidas sin mensaje.
+- Si se superan varias a la vez, hay una sola celebración conjunta.
+
+## Fase 7: cierre
+
+1. Elegir la licencia y añadirla.
+2. Poner la versión 2.0.0.
+3. Actualizar el README y enlazar estos documentos.
+4. Actualizar el manual de usuario.
+5. Hacer una revisión de seguridad final.
+6. Crear el zip sin datos y probarlo en otra carpeta.
+7. Probar la actualización con una copia de datos existentes.
+8. Unir `version-2` a `master` y publicar la versión `v2.0.0`.
+
+## Después de la versión 2 💡
+
+- Versión para móvil.
+- Exportar informes a Excel.
+- Buscar y filtrar movimientos por fechas.
