@@ -55,7 +55,7 @@ El bloqueo por inactividad y el cifrado del archivo quedan fuera por ahora.
 Para quien olvide su correo o su contraseña. La app funciona sin internet, así que no puede enviar un correo. Se hace en tres cambios:
 
 1. ✅ **Guardarlo.** Código al azar, guardado protegido, con cambio en la base de datos y copia previa.
-2. 🕓 **Mostrarlo.** Una sola vez, al crear la cuenta. Las cuentas que ya existen lo reciben la próxima vez que entren. La app pide guardarlo fuera del ordenador y avisa de que, sin la contraseña y sin el código, la cuenta no se puede recuperar.
+2. ✅ **Mostrarlo.** Una sola vez, al crear la cuenta. Las cuentas que ya existen lo reciben la próxima vez que entren. Se guarda cuando el usuario confirma que lo ha apuntado; si lo deja para más tarde, la próxima vez sale otro. La app pide guardarlo fuera del ordenador y avisa de que, sin la contraseña y sin el código, la cuenta no se puede recuperar.
 3. 🕓 **Usarlo.** Botón «He olvidado mi correo o mi contraseña» en el login: con el código se ve el correo y se pone una contraseña nueva. El código queda gastado y la app da otro. Comparte la espera tras 5 fallos. Desde dentro se puede crear otro código con la contraseña actual.
 
 Recuperar una copia de seguridad antigua recupera también la contraseña y el código que había entonces.

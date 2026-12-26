@@ -39,7 +39,12 @@ flowchart TD
 ```mermaid
 flowchart TD
     A[Entrar] --> B[Mostrar el mes actual]
-    B --> C{¿Hay algún ingreso este mes?}
+    B --> K{¿Tienes código de recuperación?}
+    K -->|Sí| C
+    K -->|No| L[Mostrar un código nuevo]
+    L -->|Ya lo he guardado| M[Guardarlo protegido]
+    L -->|Más tarde| C
+    M --> C{¿Hay algún ingreso este mes?}
     C -->|Sí| F
     C -->|No, y ya se omitió| F
     C -->|No| D[Pedir el ingreso principal]
@@ -53,8 +58,9 @@ flowchart TD
 ```
 
 1. Se muestra el mes actual.
-2. Si no hay ningún ingreso este mes y no lo has omitido antes, la app lo pide. Cerrar ese cuadro cuenta como omitirlo.
-3. Se revisan los 3 meses anteriores. Si alguno tenía presupuestos y no te pasaste en ninguno, te felicita una sola vez.
+2. Si la cuenta no tiene código de recuperación, porque es nueva o de una versión anterior, la app muestra uno para que lo guardes fuera del ordenador. Solo vale si pulsas **Ya lo he guardado**. Con **Más tarde**, la próxima vez que entres saldrá otro distinto.
+3. Si no hay ningún ingreso este mes y no lo has omitido antes, la app lo pide. Cerrar ese cuadro cuenta como omitirlo.
+4. Se revisan los 3 meses anteriores. Si alguno tenía presupuestos y no te pasaste en ninguno, te felicita una sola vez.
 
 ## 3. Apuntar un gasto o un ingreso ✅
 
@@ -161,7 +167,7 @@ flowchart TD
 
 ## 8. Inicio de mes guiado 🕓 Fase 5
 
-Sustituirá al cuadro del paso 2:
+Sustituirá al cuadro que pide el ingreso principal al entrar:
 
 1. Ingreso principal del mes.
 2. Cuánto va a ahorros.

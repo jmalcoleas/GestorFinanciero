@@ -42,6 +42,8 @@ En un mismo ordenador puede haber varias cuentas de usuario, y cada una solo ve 
 | U4 | Esperar un poco tras varios intentos fallidos de contraseña | ✅ |
 | U5 | Cambiar el nombre, el correo y la contraseña | 🕓 Nuevo diseño |
 | U6 | Poner una foto de perfil, opcional | 🕓 Nuevo diseño |
+| U7 | Recibir un código de recuperación al crear la cuenta o, si ya existía, al entrar | ✅ |
+| U8 | Volver a entrar con ese código si se olvida el correo o la contraseña | 🕓 En curso |
 
 ### Ingresos y gastos
 

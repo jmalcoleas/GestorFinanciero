@@ -62,6 +62,7 @@ namespace GestorFinancieroApp.UI
             Shown += (s, e) =>
             {
                 RefreshAll();
+                OfferRecoveryCode();
                 PromptMonthlyIncome();
                 CheckCelebrations();
             };
@@ -185,6 +186,15 @@ namespace GestorFinancieroApp.UI
             _lblMonth.Text = Money.MonthName(_month);
             _incomePage.ShowMonth(_month);
             _savingsPage.ShowMonth(_month);
+        }
+
+        /// <summary>Muestra un código de recuperación a las cuentas que aún no tienen uno, sean nuevas o antiguas.</summary>
+        private void OfferRecoveryCode()
+        {
+            string code = null;
+            if (!Ui.Guard(this, () => { if (!Repository.HasRecoveryCode(_user.Id)) code = Repository.NewRecoveryCode(); }) ||
+                code == null) return;
+            using (var dlg = new RecoveryCodeDialog(_user.Id, code)) dlg.ShowDialog(this);
         }
 
         /// <summary>

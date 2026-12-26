@@ -202,6 +202,7 @@ Una sola página, sin apartados. De arriba abajo:
 - **Intro** guarda y **Escape** cancela.
 - El login usa una tarjeta centrada sobre el fondo, con el nombre de la app. Los avisos salen en rojo debajo de los campos, sin abrir otra ventana ✅.
 - **Inicio de mes** (fase 5): tres pasos cortos, uno por pantalla: ingreso, parte a ahorros y recordatorio de la inversión.
+- **Tu código de recuperación** (ya funciona con el aspecto actual): el código en grande, con Copiar debajo, y tres avisos cortos. Botones: Ya lo he guardado y Más tarde. Aquí Intro no confirma, para que nadie acepte sin leer.
 - **Copias de seguridad** (ya funciona con el aspecto actual): dos botones, hacer una copia y recuperarla. Recuperar avisa de que sustituye los datos actuales y guarda antes una copia de ellos.
 
 ## Tamaño

@@ -66,11 +66,60 @@ namespace GestorFinancieroApp.Tests
             }
         }
 
+        private static string DarCodigo(User user)
+        {
+            string codigo = Repository.NewRecoveryCode();
+            Assert.IsTrue(Repository.SaveRecoveryCode(user.Id, codigo, true));
+            return codigo;
+        }
+
+        [TestMethod]
+        public void MostrarUnCodigo_NoLoActivaHastaGuardarlo()
+        {
+            User ana = NuevoUsuario("ana@test.local");
+            string codigo = Repository.NewRecoveryCode();
+            Assert.IsFalse(Repository.HasRecoveryCode(ana.Id));
+            Assert.IsNull(Repository.FindUserByRecoveryCode(codigo));
+
+            Assert.IsTrue(Repository.SaveRecoveryCode(ana.Id, codigo, false));
+            Assert.IsTrue(Repository.HasRecoveryCode(ana.Id));
+            Assert.AreEqual(ana.Id, Repository.FindUserByRecoveryCode(codigo).Id);
+        }
+
+        [TestMethod]
+        public void ConDosVentanasAbiertas_ValeElPrimerCodigoConfirmado()
+        {
+            User ana = NuevoUsuario("ana@test.local");
+            string primero = Repository.NewRecoveryCode(), segundo = Repository.NewRecoveryCode();
+
+            Assert.IsTrue(Repository.SaveRecoveryCode(ana.Id, primero, false));
+            Assert.IsFalse(Repository.SaveRecoveryCode(ana.Id, segundo, false));
+            Assert.AreEqual(ana.Id, Repository.FindUserByRecoveryCode(primero).Id);
+            Assert.IsNull(Repository.FindUserByRecoveryCode(segundo));
+        }
+
+        [TestMethod]
+        public void UnCodigoMalFormado_NoSeGuarda()
+        {
+            User ana = NuevoUsuario("ana@test.local");
+            Assert.Throws<ArgumentException>(() => Repository.SaveRecoveryCode(ana.Id, "K7QF", true));
+            Assert.IsFalse(Repository.HasRecoveryCode(ana.Id));
+        }
+
+        [TestMethod]
+        public void TenerCodigo_EsDeCadaCuenta()
+        {
+            User ana = NuevoUsuario("ana@test.local"), luis = NuevoUsuario("luis@test.local");
+            DarCodigo(ana);
+            Assert.IsTrue(Repository.HasRecoveryCode(ana.Id));
+            Assert.IsFalse(Repository.HasRecoveryCode(luis.Id));
+        }
+
         [TestMethod]
         public void ElCodigo_EncuentraSuCuentaYSoloSuCuenta()
         {
             User ana = NuevoUsuario("ana@test.local"), luis = NuevoUsuario("luis@test.local");
-            string deAna = Repository.CreateRecoveryCode(ana.Id), deLuis = Repository.CreateRecoveryCode(luis.Id);
+            string deAna = DarCodigo(ana), deLuis = DarCodigo(luis);
 
             User encontrada = Repository.FindUserByRecoveryCode(deAna.ToLowerInvariant());
             Assert.AreEqual(ana.Id, encontrada.Id);
@@ -85,7 +134,7 @@ namespace GestorFinancieroApp.Tests
         public void UnCodigoIncorrecto_NoSirve()
         {
             User ana = NuevoUsuario("ana@test.local");
-            string codigo = Repository.CreateRecoveryCode(ana.Id);
+            string codigo = DarCodigo(ana);
             string cambiado = codigo.Substring(0, codigo.Length - 1) + (codigo.EndsWith("2") ? "3" : "2");
 
             Assert.IsNull(Repository.FindUserByRecoveryCode(cambiado));
@@ -105,8 +154,8 @@ namespace GestorFinancieroApp.Tests
         public void CrearOtroCodigo_AnulaElAnterior()
         {
             User ana = NuevoUsuario("ana@test.local");
-            string primero = Repository.CreateRecoveryCode(ana.Id);
-            string segundo = Repository.CreateRecoveryCode(ana.Id);
+            string primero = DarCodigo(ana);
+            string segundo = DarCodigo(ana);
 
             Assert.IsNull(Repository.FindUserByRecoveryCode(primero));
             Assert.AreEqual(ana.Id, Repository.FindUserByRecoveryCode(segundo).Id);
@@ -116,7 +165,7 @@ namespace GestorFinancieroApp.Tests
         public void ElSecreto_SeGuardaProtegidoComoLaContrasena()
         {
             User ana = NuevoUsuario("ana@test.local");
-            string codigo = Repository.CreateRecoveryCode(ana.Id);
+            string codigo = DarCodigo(ana);
             string id, secreto;
             RecoveryCode.TryParse(codigo, out id, out secreto);
 
@@ -132,17 +181,17 @@ namespace GestorFinancieroApp.Tests
         [TestMethod]
         public void SiElIdentificadorYaExiste_SeGeneraOtro()
         {
-            User ana = NuevoUsuario("ana@test.local"), luis = NuevoUsuario("luis@test.local");
-            Repository.CreateRecoveryCode(ana.Id, () => "K7QF-9M2X-4TRB-W8HN-3PCD");
+            User ana = NuevoUsuario("ana@test.local");
+            Repository.SaveRecoveryCode(ana.Id, "K7QF-9M2X-4TRB-W8HN-3PCD", false);
 
             var salen = new Queue<string>(new[] { "K7QF-2222-2222-2222-2222", "ABCD-2222-2222-2222-2222" });
-            Assert.AreEqual("ABCD-2222-2222-2222-2222", Repository.CreateRecoveryCode(luis.Id, salen.Dequeue));
+            Assert.AreEqual("ABCD-2222-2222-2222-2222", Repository.NewRecoveryCode(salen.Dequeue));
         }
 
         [TestMethod]
         public void UnaCuentaQueNoExiste_NoRecibeCodigo()
         {
-            Assert.Throws<UserException>(() => Repository.CreateRecoveryCode(999));
+            Assert.Throws<UserException>(() => Repository.SaveRecoveryCode(999, "K7QF-9M2X-4TRB-W8HN-3PCD", false));
         }
 
         [TestMethod]

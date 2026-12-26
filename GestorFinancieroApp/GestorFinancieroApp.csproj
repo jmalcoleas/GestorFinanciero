@@ -83,6 +83,9 @@
     <Compile Include="UI\MainForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="UI\RecoveryCodeDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="UI\TransactionDialog.cs">
       <SubType>Form</SubType>
     </Compile>

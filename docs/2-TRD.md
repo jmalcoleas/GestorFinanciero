@@ -65,6 +65,7 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | `BudgetDialog.cs` | Añadir y editar presupuestos |
 | `BalancesDialog.cs` | Saldos de partida |
 | `BackupDialog.cs` | Hacer y recuperar copias de seguridad |
+| `RecoveryCodeDialog.cs` | Muestra un código de recuperación nuevo |
 | `CelebrationForm.cs` | Felicitación por mes cumplido |
 | `Ui.cs` | Colores, botones, tarjetas, tablas y avisos comunes |
 | **database** | |
@@ -117,7 +118,7 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | Contraseñas | PBKDF2-SHA256, 600.000 iteraciones y una sal distinta por usuario. Las guardadas con menos iteraciones se renuevan al entrar, sin cambiar la contraseña |
 | Intentos de login | Tras 5 fallos seguidos hay que esperar 30 segundos. Cada fallo posterior dobla la espera, hasta 15 minutos. Cuenta todos los correos juntos |
 | Mensaje al fallar el login | No revela si el correo existe, y tarda lo mismo en los dos casos |
-| Código de recuperación 🕓 | 20 caracteres al azar. Los 4 primeros dicen de qué cuenta es y se guardan legibles. Los otros 16 son el secreto (80 bits) y se guardan protegidos como la contraseña. Así se comprueba una sola cuenta, sin necesitar el correo. Crear otro anula el anterior. El guardado ya funciona; faltan las pantallas |
+| Código de recuperación 🕓 | 20 caracteres al azar. Los 4 primeros dicen de qué cuenta es y se guardan legibles. Los otros 16 son el secreto (80 bits) y se guardan protegidos como la contraseña. Así se comprueba una sola cuenta, sin necesitar el correo. Solo vale desde que el usuario confirma que lo ha apuntado, y crear otro anula el anterior. Al copiarlo se pide a Windows que no lo deje en el historial del portapapeles. Falta la pantalla para usarlo |
 | Inyección SQL | Consultas con parámetros |
 | Validación de datos | En las pantallas y otra vez en `Repository`, antes de guardar: importes, fechas, textos, correo y tipo |
 | Separación entre cuentas | Las consultas filtran por usuario. Al guardar se comprueba que la categoría y el movimiento son suyos |
@@ -130,7 +131,7 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 
 **Límites de estas medidas**
 - La espera del login vive en memoria: cerrar y abrir la app la reinicia. Frena a quien prueba a mano, no a quien tenga el archivo.
-- Las copias no van cifradas. Quien tenga el archivo puede leerlo.
+- Las copias no van cifradas. Quien tenga el archivo puede leerlo y también cambiarlo, por ejemplo para poner su propia contraseña o su propio código de recuperación. No conviene recuperar una copia que haya pasado por otras manos.
 - Las copias automáticas y las que se hacen al recuperar se acumulan en `datos/copias`. Se pueden borrar a mano.
 
 **Un límite que conviene conocer:** la contraseña protege la entrada a la app, no el archivo. Quien pueda copiar `gestor.db` puede leer su contenido con otro programa. La protección recomendada es la del sistema: cuenta de Windows con contraseña y cifrado de disco. Cifrar el archivo dentro de la app queda descartado por ahora, porque complicaría llevarla a otro ordenador o supondría perder los datos al olvidar la contraseña.
@@ -139,7 +140,7 @@ La app no se conecta a internet, así que no necesita cifrado de comunicaciones.
 
 ## Pruebas
 
-Hay 75 pruebas automáticas. Cubren:
+Hay 79 pruebas automáticas. Cubren:
 
 - Migraciones: base nueva, base existente, fallo a mitad, versión más nueva y segundo arranque.
 - Semáforo y mes cumplido.

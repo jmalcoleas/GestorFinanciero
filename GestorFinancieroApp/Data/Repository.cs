@@ -165,32 +165,50 @@ namespace GestorFinancieroApp.Data
                 cmd.ExecuteNonQuery();
         }
 
-        /// <summary>Crea un código de recuperación para el usuario. Si ya tenía uno, deja de servir.</summary>
-        /// <returns>El código, para mostrarlo una sola vez: solo se guarda protegido.</returns>
-        public static string CreateRecoveryCode(int userId)
-        {
-            return CreateRecoveryCode(userId, RecoveryCode.Generate);
-        }
-
-        internal static string CreateRecoveryCode(int userId, Func<string> generate)
+        public static bool HasRecoveryCode(int userId)
         {
             using (var cn = Open())
-            {
-                string code, id, secret;
-                do
-                {
-                    code = generate();
-                    if (!RecoveryCode.TryParse(code, out id, out secret))
-                        throw new InvalidOperationException("Código de recuperación mal formado.");
-                }
-                while (RecoveryIdExists(cn, id)); // el identificador no se puede repetir entre cuentas
+            using (var cmd = Cmd(cn, "SELECT COUNT(*) FROM users WHERE id = @u AND recovery_id IS NOT NULL", "@u", userId))
+                return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
+        }
 
-                using (var cmd = Cmd(cn,
-                    "UPDATE users SET recovery_id = @i, recovery_hash = @h, updated_at = CURRENT_TIMESTAMP WHERE id = @u",
-                    "@i", id, "@h", PasswordHasher.Hash(secret), "@u", userId))
-                    if (cmd.ExecuteNonQuery() == 0) throw new UserException("Esa cuenta ya no existe.");
-                return code;
-            }
+        /// <summary>Prepara un código de recuperación para mostrarlo. No vale hasta que se guarda.</summary>
+        public static string NewRecoveryCode()
+        {
+            return NewRecoveryCode(RecoveryCode.Generate);
+        }
+
+        internal static string NewRecoveryCode(Func<string> generate)
+        {
+            using (var cn = Open())
+                while (true)
+                {
+                    string code = generate(), id, secret;
+                    if (!RecoveryCode.TryParse(code, out id, out secret)) throw InvalidRecoveryCode();
+                    if (!RecoveryIdExists(cn, id)) return code; // el identificador no se puede repetir entre cuentas
+                }
+        }
+
+        /// <summary>Guarda protegido el código de recuperación del usuario.</summary>
+        /// <param name="replace">Si ya tenía otro: true lo anula y false lo conserva.</param>
+        /// <returns>false si ya tenía otro y se ha conservado.</returns>
+        public static bool SaveRecoveryCode(int userId, string code, bool replace)
+        {
+            string id, secret;
+            if (!RecoveryCode.TryParse(code, out id, out secret)) throw InvalidRecoveryCode();
+            using (var cn = Open())
+            using (var cmd = Cmd(cn,
+                "UPDATE users SET recovery_id = @i, recovery_hash = @h, updated_at = CURRENT_TIMESTAMP WHERE id = @u" +
+                (replace ? "" : " AND recovery_id IS NULL"),
+                "@i", id, "@h", PasswordHasher.Hash(secret), "@u", userId))
+                if (cmd.ExecuteNonQuery() > 0) return true;
+            if (HasRecoveryCode(userId)) return false;
+            throw new UserException("Esa cuenta ya no existe.");
+        }
+
+        private static ArgumentException InvalidRecoveryCode()
+        {
+            return new ArgumentException("Código de recuperación mal formado.");
         }
 
         private static bool RecoveryIdExists(SQLiteConnection cn, string id)
