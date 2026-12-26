@@ -1,0 +1,16 @@
+# Avisa con un Pull Request cuando hay una versión nueva de las librerías NuGet.
+# GitHub solo lee este archivo desde la rama por defecto (master).
+version: 2
+updates:
+  - package-ecosystem: "nuget"
+    directories:
+      - "/GestorFinancieroApp"
+      - "/GestorFinancieroApp.Tests"
+    schedule:
+      interval: "monthly"
+    open-pull-requests-limit: 3
+    groups:
+      pruebas:
+        patterns:
+          - "MSTest*"
+          - "Microsoft.NET.Test.Sdk"

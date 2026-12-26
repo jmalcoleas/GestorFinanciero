@@ -81,7 +81,7 @@ namespace GestorFinancieroApp.Tests
         {
             Execute("CREATE TABLE notas (texto TEXT); INSERT INTO notas VALUES ('dato');");
 
-            Assert.ThrowsException<InvalidOperationException>(() =>
+            Assert.Throws<InvalidOperationException>(() =>
                 Migrations.Run(Connection, DbPath, false, new[]
                 {
                     new Migration(1, (cn, tx) =>
@@ -100,7 +100,7 @@ namespace GestorFinancieroApp.Tests
         {
             Execute("PRAGMA user_version = 99");
 
-            Assert.ThrowsException<InvalidOperationException>(() =>
+            Assert.Throws<InvalidOperationException>(() =>
                 Migrations.Run(Connection, DbPath, false, new Migration[0]));
         }
 

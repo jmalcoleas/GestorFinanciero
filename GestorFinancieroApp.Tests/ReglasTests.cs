@@ -49,7 +49,7 @@ namespace GestorFinancieroApp.Tests
     [TestClass]
     public class MoneyTests
     {
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("55", 55.0)]
         [DataRow("55,5", 55.5)]
         [DataRow("55.5", 55.5)]
@@ -63,7 +63,7 @@ namespace GestorFinancieroApp.Tests
             Assert.AreEqual((decimal)esperado, valor);
         }
 
-        [DataTestMethod]
+        [TestMethod]
         [DataRow("")]
         [DataRow("abc")]
         [DataRow("-5")]
