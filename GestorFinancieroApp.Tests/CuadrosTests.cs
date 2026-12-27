@@ -97,6 +97,135 @@ namespace GestorFinancieroApp.Tests
             }
         }
 
+        private static SavingsPage AbrirAhorros(MainForm ventana)
+        {
+            Mostrar(ventana);
+            Boton(ventana, "Ahorros").PerformClick();
+            return Todos(ventana).OfType<SavingsPage>().Single();
+        }
+
+        private static string[] Textos(Control pagina)
+        {
+            return Todos(pagina).OfType<Label>().Where(l => l.Visible).Select(l => l.Text).ToArray();
+        }
+
+        [TestMethod]
+        public void Ahorros_MuestraElTotalYSoloLoAportadoEsteMes()
+        {
+            User ana = NuevoUsuario("ana@test.local"); // empieza con 700 € ahorrados
+            int salario = Repository.GetOrCreateCategory(ana.Id, "Salario", "income");
+            using (var ventana = new MainForm(ana))
+            {
+                SavingsPage pagina = AbrirAhorros(ventana);
+                CollectionAssert.AreEquivalent(new[] { "Ahorros", "Has ahorrado", Money.Format(700), "Este mes: " + Money.Format(0) }, Textos(pagina));
+
+                Repository.AddTransaction(ana.Id, salario, DateTime.Today.AddMonths(-1), 1000, 100, "");
+                Repository.AddTransaction(ana.Id, salario, DateTime.Today, 1000, 300, "");
+                pagina.Reload();
+                CollectionAssert.AreEquivalent(new[] { "Ahorros", "Has ahorrado", Money.Format(1100), "Este mes: +" + Money.Format(300) }, Textos(pagina));
+                Assert.AreEqual(0, Todos(pagina).OfType<Button>().Count(b => b.Visible));
+            }
+        }
+
+        [TestMethod]
+        public void SinAhorros_SaleUnaFraseConSuBotonHastaTenerlos()
+        {
+            User ana = NuevoUsuario("ana@test.local");
+            Repository.UpdateInitialBalances(ana.Id, 1000, 0);
+            using (var ventana = new MainForm(ana))
+            {
+                SavingsPage pagina = AbrirAhorros(ventana);
+                Assert.IsTrue(Todos(pagina).OfType<EmptyState>().Single().Visible);
+                Button apuntar = Boton(ventana, "Apuntar un ingreso");
+                Assert.IsTrue(apuntar.Visible);
+                apuntar.Select();
+
+                int salario = Repository.GetOrCreateCategory(ana.Id, "Salario", "income");
+                Repository.AddTransaction(ana.Id, salario, DateTime.Today, 1000, 1, "");
+                pagina.Reload();
+                Assert.IsFalse(apuntar.Visible);
+                Assert.AreSame(Boton(ventana, "Ahorros"), ventana.ActiveControl); // el foco no se queda en algo oculto
+            }
+        }
+
+        [TestMethod]
+        [DataRow("Ingreso", "300", 1, false)]
+        [DataRow("Ingreso", "0", 1, true)]
+        [DataRow("Gasto", "0", 1, true)]
+        [DataRow("Ingreso", null, 0, false)] // se cancela
+        public void ApuntarUnIngresoDesdeAhorros_GuardaUnaVezYAvisaSiNadaVaAAhorros(string tipo, string aAhorros, int guardados, bool avisa)
+        {
+            User ana = NuevoUsuario("ana@test.local");
+            Repository.UpdateInitialBalances(ana.Id, 1000, 0);
+            DateTime mesPasado = DateTime.Today.AddMonths(-1);
+            // La página sola: la ventana principal abriría sus avisos del inicio.
+            using (var ventana = new Form { Size = new Size(1000, 600) })
+            using (var pagina = new SavingsPage(ana))
+            using (var reloj = new Timer { Interval = 50 })
+            {
+                string aviso = null;
+                bool relleno = false;
+                Exception fallo = null;
+                reloj.Tick += (s, e) =>
+                {
+                    Form abierto = Application.OpenForms.Cast<Form>().LastOrDefault(f => f.Modal);
+                    if (abierto == null) return;
+                    // Pase lo que pase se cierra el cuadro: si siguiera abierto, la prueba no acabaría nunca.
+                    try
+                    {
+                        if (abierto is NoticeDialog) aviso = abierto.AccessibleDescription; // el mensaje
+                        if (abierto is NoticeDialog || relleno) { abierto.Close(); return; }
+                        relleno = true;
+                        if (aAhorros == null) { Boton(abierto, "Cancelar").PerformClick(); return; }
+                        ComboBox[] listas = Todos(abierto).OfType<ComboBox>().ToArray();
+                        Assert.AreEqual("Ingreso", listas.Single(l => l.AccessibleName == "Tipo").Text);
+                        listas.Single(l => l.AccessibleName == "Tipo").Text = tipo;
+                        listas.Single(l => l.AccessibleName == "Categoría").Text = "Varios";
+                        Todos(abierto).OfType<DateTimePicker>().Single().Value = mesPasado;
+                        Campo(abierto, "Importe (€)").Text = "1.200";
+                        Campo(abierto, "De ello a ahorros (€)").Text = aAhorros;
+                        Boton(abierto, "Guardar").PerformClick();
+                    }
+                    catch (Exception ex)
+                    {
+                        fallo = ex;
+                        abierto.Close();
+                    }
+                };
+                ventana.Controls.Add(pagina);
+                Mostrar(ventana);
+                Assert.IsFalse(Boton(pagina, "Apuntar un ingreso").Visible, "Antes de leer los datos no se dice que no hay ahorros");
+                pagina.Reload();
+                reloj.Start();
+                Boton(pagina, "Apuntar un ingreso").PerformClick();
+                reloj.Stop();
+
+                Assert.IsNull(fallo, Convert.ToString(fallo));
+                Assert.AreEqual(guardados, Repository.GetTransactions(ana.Id, mesPasado.Year, mesPasado.Month).Count);
+                Assert.AreEqual(avisa, aviso != null);
+                if (avisa) StringAssert.Contains(aviso, Money.MonthName(mesPasado).ToLower(Money.Es));
+                Assert.AreEqual(aAhorros != "300", Boton(pagina, "Apuntar un ingreso").Visible);
+            }
+        }
+
+        [TestMethod]
+        public void Ahorros_MuestraLosImportesMasGrandesEnteros()
+        {
+            User ana = NuevoUsuario("ana@test.local");
+            Repository.UpdateInitialBalances(ana.Id, 0, Money.Max);
+            int salario = Repository.GetOrCreateCategory(ana.Id, "Salario", "income");
+            Repository.AddTransaction(ana.Id, salario, DateTime.Today, Money.Max, Money.Max, "");
+            using (var ventana = new MainForm(ana))
+            {
+                SavingsPage pagina = AbrirAhorros(ventana);
+                ventana.Size = ventana.MinimumSize;
+                Label[] importes = Todos(pagina).OfType<Label>().Where(l => l.Visible && l.Text.Contains("€")).ToArray();
+                Assert.AreEqual(2, importes.Length);
+                foreach (Label l in importes)
+                    Assert.IsTrue(l.PreferredWidth <= l.Width && l.Right <= l.Parent.ClientSize.Width, l.Text + ": " + l.Bounds);
+            }
+        }
+
         private static MainForm AbrirMiMes(User user, string apartado)
         {
             var ventana = new MainForm(user);

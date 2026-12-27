@@ -88,6 +88,8 @@ flowchart TD
 3. Si la categoría no existe, se crea.
 4. Se guarda y se actualiza todo. Si la fecha es de otro mes, la app salta a ese mes.
 
+**Desde Ahorros:** si aún no tienes ahorros, **Apuntar un ingreso** abre el mismo cuadro, pero la app se queda en Ahorros. Si lo guardado no lleva nada a ahorros, un aviso dice en qué mes de Mi mes está.
+
 **Editar:** elige una fila y pulsa Editar, haz doble clic o pulsa Intro.
 **Eliminar:** elige una fila y pulsa Eliminar o la tecla Supr. Pide confirmación. El movimiento deja de contar, pero queda guardado como inactivo.
 

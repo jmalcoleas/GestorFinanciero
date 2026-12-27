@@ -6,7 +6,7 @@
 
 **Estados:** ✅ funciona · 🕓 planeado · 💡 propuesta o idea, sin aprobar
 
-El estilo de este documento está aprobado y se está programando en la fase [Nuevo diseño](6-Plan-Implementacion.md#nuevo-diseño). Ya están los colores, los botones, las tarjetas, los campos de texto, las tablas, los avisos, los errores debajo de cada campo, el login, la barra lateral, la página Ajustes y Mi mes ✅. El resto, todavía no 🕓. La app actual se describe [al final](#cómo-es-la-app-ahora-).
+El estilo de este documento está aprobado y se está programando en la fase [Nuevo diseño](6-Plan-Implementacion.md#nuevo-diseño). Ya están los colores, los botones, las tarjetas, los campos de texto, las tablas, los avisos, los errores debajo de cada campo, el login, la barra lateral, la página Ajustes, Mi mes y la tarjeta de Ahorros ✅. El resto, todavía no 🕓. La app actual se describe [al final](#cómo-es-la-app-ahora-).
 
 # Parte 1. Guía de estilo
 
@@ -184,6 +184,8 @@ La posición de las listas y los botones se ajustará al verlo funcionando.
 
 Se divide en **Resumen**, **Cuenta de ahorro** e **Inversiones**. Cada tarjeta, apartado y botón aparece cuando exista su función. Hasta la fase 3 solo está el Resumen, sin selector.
 
+De momento está la tarjeta destacada, a todo el ancho ✅. Pasará a su sitio del dibujo cuando lleguen las demás. Si aún no hay ahorros, debajo sale una frase que explica cómo empezar, con el botón **Apuntar un ingreso** ✅.
+
 - **Resumen:** tarjeta destacada con el total ahorrado y lo aportado este mes, cuatro tarjetas y el recorrido.
 - **Cuenta de ahorro** (fase 3): interés estimado del mes, intereses acumulados, tipo de interés e historial. Botón principal: Aportar. Secundarios: Retirar y Cambiar el tipo.
 - **Inversiones** (fase 4): total invertido, valor actual, ganancia o pérdida y aportaciones. Botón principal: Anotar valor. Secundarios: Aportación puntual y Editar el plan.
@@ -228,6 +230,6 @@ Hasta que se termine el nuevo diseño:
 - Barra lateral con Mi mes, Ahorros y, abajo, Ajustes.
 - Ajustes, con el perfil, los saldos de partida, el código de recuperación, las copias de seguridad y cerrar sesión.
 - Mi mes, con Resumen, Movimientos y Presupuestos, como se describe arriba. Faltan los gráficos.
-- Ahorros, con dos tarjetas del mes actual y dos pestañas provisionales.
+- Ahorros, con el total ahorrado y lo aportado este mes.
 - Colores del tema Ciruela, todavía sin modo oscuro.
-- Las listas desplegables, la fecha y las pestañas de Ahorros aún tienen el aspecto de Windows.
+- Las listas desplegables y la fecha aún tienen el aspecto de Windows.

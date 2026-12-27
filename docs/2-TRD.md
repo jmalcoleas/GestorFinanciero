@@ -60,7 +60,7 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | `LoginForm.cs` | Entrar y crear cuenta |
 | `MainForm.cs` | Marco: barra lateral y avisos al abrir |
 | `IncomeExpensesPage.cs` | Mi mes: selector de mes, resumen, movimientos, presupuestos y semáforo |
-| `SavingsPage.cs` | Tarjetas de ahorro y dos pestañas provisionales |
+| `SavingsPage.cs` | Ahorros: el total ahorrado y lo aportado este mes |
 | `SettingsPage.cs` | Ajustes: perfil, saldos de partida, código de recuperación, copias y cerrar sesión |
 | `TransactionDialog.cs` | Añadir y editar movimientos, e ingreso principal |
 | `BudgetDialog.cs` | Añadir y editar presupuestos |
@@ -156,7 +156,7 @@ La app no se conecta a internet, así que no necesita cifrado de comunicaciones.
 
 ## Pruebas
 
-Hay 190 pruebas automáticas. Cubren:
+Hay 197 pruebas automáticas. Cubren:
 
 - Migraciones: base nueva, base existente, fallo a mitad, versión más nueva y segundo arranque.
 - Semáforo, con palabras y con el orden del resumen, y mes cumplido.
@@ -164,6 +164,7 @@ Hay 190 pruebas automáticas. Cubren:
 - Piezas: botones, contornos, campos que se ocultan, errores debajo del campo, avisos y barra de progreso.
 - Navegación: la barra lateral abre una sola página, y Ajustes muestra el perfil y cierra la sesión.
 - Mi mes: un solo botón principal, Editar y Eliminar solo con una fila elegida, frase cuando no hay datos, importes grandes sin cortar, teclas Intro y Supr, y fila elegida y foco después de cada cambio.
+- Ahorros: el total y lo aportado este mes, frase cuando no hay ahorros, apuntar desde ella un ingreso e importes grandes sin cortar.
 - Lectura de importes escritos por el usuario, con miles y decimales.
 - Contraseñas: comprobación, renovación de las antiguas y datos manipulados.
 - Código de recuperación: formato, código incorrecto, guardado protegido y actualización de datos anteriores.

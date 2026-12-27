@@ -34,6 +34,7 @@ namespace GestorFinancieroApp.UI
 
             _incomePage = new IncomeExpensesPage(user);
             _savingsPage = new SavingsPage(user);
+            _savingsPage.FocusReleased += () => _navSavings.Select();
             _settingsPage = new SettingsPage(user);
             _settingsPage.SessionEnded += () => { LoggedOut = true; Close(); };
 
