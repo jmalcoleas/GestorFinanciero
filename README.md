@@ -58,7 +58,7 @@ Not yet available in the download.
 - [x] Automated tests for the business rules
 - [x] Correct rounding of amounts to the nearest cent
 - [x] Sidebar with separate pages for *My month*, *Savings* and *Settings*
-- [x] Traffic-light summary moved to the *Budgets* tab for a cleaner main page
+- [x] *My month* page with a summary, the list of movements and the budgets with their traffic light
 - [x] Manual backup and restore, checked before replacing any data
 - [x] Stronger password protection and a waiting time after repeated failed logins
 - [x] Recovery code to get back into an account when the email or password is forgotten, without internet

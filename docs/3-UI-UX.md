@@ -6,7 +6,7 @@
 
 **Estados:** ✅ funciona · 🕓 planeado · 💡 propuesta o idea, sin aprobar
 
-El estilo de este documento está aprobado y se está programando en la fase [Nuevo diseño](6-Plan-Implementacion.md#nuevo-diseño). Ya están los colores, los botones, las tarjetas, los campos de texto, las tablas, los avisos, los errores debajo de cada campo, el login, la barra lateral y la página Ajustes ✅. El resto, todavía no 🕓. La app actual se describe [al final](#cómo-es-la-app-ahora-).
+El estilo de este documento está aprobado y se está programando en la fase [Nuevo diseño](6-Plan-Implementacion.md#nuevo-diseño). Ya están los colores, los botones, las tarjetas, los campos de texto, las tablas, los avisos, los errores debajo de cada campo, el login, la barra lateral, la página Ajustes y Mi mes ✅. El resto, todavía no 🕓. La app actual se describe [al final](#cómo-es-la-app-ahora-).
 
 # Parte 1. Guía de estilo
 
@@ -61,6 +61,7 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 | Cifras de las tarjetas | 13 pt | Seminegrita |
 | Texto, botones y campos | 10 pt | Normal |
 | Saludo de la barra lateral | 10 pt | Seminegrita |
+| Textos de la tarjeta destacada | 10 pt | Normal |
 | Etiquetas y ayudas | 9 pt | Normal |
 
 - Mayúscula solo en la primera palabra: "Nuevo gasto", no "Nuevo Gasto" ni "NUEVO GASTO".
@@ -92,6 +93,7 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 | **Opción de la barra lateral** | Texto lateral sobre Lateral. La página abierta, en Destacado; con el ratón encima, en Lateral al pasar |
 | **Inicial del perfil** | Círculo Destacado con la primera letra del nombre |
 | **Selector** | Resumen, Movimientos, Presupuestos: la opción activa, en seminegrita y subrayada en Principal |
+| **Etiqueta de estado en tablas** | 22 píxeles de alto y el mismo ancho en todas |
 | **Sin datos** | Una frase que explica qué hacer y un botón. Nunca una tabla o un gráfico vacíos |
 
 **Botones en columna:** cuando van uno debajo de otro, como en Ajustes, todos tienen el ancho del más largo.
@@ -132,7 +134,7 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 
 ```
 ┌──────────────┬────────────────────────────────────────────────────┐
-│ Hola, Ana    │ ◀ Diciembre 2026 ▶   Hoy     Nuevo ingreso [Gasto] │
+│ Hola, Ana    │ ‹ Diciembre 2026 ›   Hoy     Nuevo ingreso [Gasto] │
 │              │ Resumen   Movimientos   Presupuestos               │
 │ ▌Mi mes      │ ┌──────────────────┐ ┌────────────┐ ┌────────────┐ │
 │  Ahorros     │ │ Te quedan        │ │ Ingresos   │ │ Gastos     │ │
@@ -146,15 +148,17 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 └──────────────┴────────────────────────────────────────────────────┘
 ```
 
+Todo funciona ya, menos los gráficos ✅.
+
 **Resumen** es lo que se ve al abrir:
-- Tarjeta destacada: "Te quedan este mes" y, debajo, el total de la cuenta.
+- Tarjeta destacada: "Te quedan este mes", o "Te has pasado este mes" si es negativo, y, debajo, el total de la cuenta.
 - Cuatro tarjetas: Ingresos, Gastos, A ahorros y Tu ritmo (el semáforo del mes, con palabras).
-- Los presupuestos del mes con su barra. Primero, los que están peor.
-- Los gráficos, desde la fase 2. Hasta entonces, los presupuestos ocupan todo el ancho.
+- Los presupuestos del mes con su barra. Primero, los que están peor. **Ver todos** lleva a Presupuestos.
+- Los gráficos, desde la fase 2 🕓. Hasta entonces, los presupuestos ocupan todo el ancho.
 
-**Movimientos:** la lista completa del mes, con Editar y Eliminar al elegir una fila.
+**Movimientos:** la lista completa del mes, con Editar y Eliminar al elegir una fila. Con el teclado, Intro edita y Supr elimina. Después de cada cambio se conservan la fila elegida y el sitio en la lista.
 
-**Presupuestos:** el semáforo del mes con su detalle y la lista completa, con Editar, Eliminar, Apuntar gasto y Copiar del mes anterior.
+**Presupuestos:** el semáforo del mes con su detalle y la lista completa, con Editar, Eliminar, Apuntar gasto y Copiar del mes anterior. Se usa igual que la lista de Movimientos.
 
 **Nuevo gasto** es el botón principal, porque es lo que más se usa. **Nuevo ingreso** va al lado, como secundario. En Presupuestos, el botón principal pasa a ser **Nuevo presupuesto**.
 
@@ -223,8 +227,7 @@ Hasta que se termine el nuevo diseño:
 
 - Barra lateral con Mi mes, Ahorros y, abajo, Ajustes.
 - Ajustes, con el perfil, los saldos de partida, el código de recuperación, las copias de seguridad y cerrar sesión.
-- Cinco tarjetas iguales: Cuenta, Ingresos, A ahorros, Gastos y Disponible.
-- Pestañas Movimientos y Presupuestos. El semáforo está en Presupuestos.
-- Ahorros, con dos tarjetas y dos pestañas provisionales.
+- Mi mes, con Resumen, Movimientos y Presupuestos, como se describe arriba. Faltan los gráficos.
+- Ahorros, con dos tarjetas del mes actual y dos pestañas provisionales.
 - Colores del tema Ciruela, todavía sin modo oscuro.
-- Las listas desplegables, la fecha y las pestañas aún tienen el aspecto de Windows.
+- Las listas desplegables, la fecha y las pestañas de Ahorros aún tienen el aspecto de Windows.

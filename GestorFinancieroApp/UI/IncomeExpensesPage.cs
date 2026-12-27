@@ -8,180 +8,389 @@ using GestorFinancieroApp.Logic;
 
 namespace GestorFinancieroApp.UI
 {
-    /// <summary>Página de ingresos y gastos: cifras del mes, movimientos y presupuestos.</summary>
+    /// <summary>Página Mi mes: el selector de mes y tres apartados, Resumen, Movimientos y Presupuestos.</summary>
     internal sealed class IncomeExpensesPage : UserControl
     {
-        private readonly User _user;
-        private DateTime _month;
+        private const int Gap = 12;
 
+        private readonly User _user;
+        private DateTime _month = FirstDay(DateTime.Today);
+        private DateTime _loaded; // el mes que muestran las listas
+
+        private readonly Label _lblMonth = new Label { Font = Ui.Title, AutoSize = false, Size = new Size(190, 34), TextAlign = ContentAlignment.MiddleCenter };
+        private readonly SelectorOption _tabSummary = new SelectorOption("Resumen") { Checked = true };
+        private readonly SelectorOption _tabTransactions = new SelectorOption("Movimientos");
+        private readonly SelectorOption _tabBudgets = new SelectorOption("Presupuestos");
+        private readonly Button _addExpense = Ui.PrimaryButton("Nuevo gasto");
+        private readonly Button _addBudget = Ui.PrimaryButton("Nuevo presupuesto");
+
+        // Resumen
+        private readonly Label _lblAvailableCaption = new Label();
+        private readonly Label _lblAvailable = new Label();
         private readonly Label _lblAccount = new Label();
         private readonly Label _lblIncome = new Label();
-        private readonly Label _lblMonthSavings = new Label();
         private readonly Label _lblExpenses = new Label();
-        private readonly Label _lblAvailable = new Label();
+        private readonly Label _lblMonthSavings = new Label();
+        private readonly Label _lblPace = new Label();
+        private readonly DataGridView _gridSummary = Ui.NewGrid();
+        private readonly Button _seeAll = Ui.TextButton("Ver todos");
+        private readonly EmptyState _emptySummary;
+
+        // Movimientos
+        private readonly DataGridView _gridTx = Ui.NewGrid();
+        private readonly Button _editTx = Ui.SecondaryButton("Editar");
+        private readonly Button _deleteTx = Ui.DangerButton("Eliminar");
+        private readonly EmptyState _emptyTx;
+        private Control _toolbarTx;
+
+        // Presupuestos
         private readonly Label _lblStatusTitle = new Label();
         private readonly Label _lblStatusDetail = new Label();
         private readonly ColorBar _bar = new ColorBar();
         private readonly DataGridView _gridBudgets = Ui.NewGrid();
-        private readonly DataGridView _gridTx = Ui.NewGrid();
-
-        /// <summary>Se lanza al guardar un movimiento de otro mes, para que el marco salte a ese mes.</summary>
-        public event Action<DateTime> MonthRequested;
+        private readonly Button _editBudget = Ui.SecondaryButton("Editar");
+        private readonly Button _deleteBudget = Ui.DangerButton("Eliminar");
+        private readonly EmptyState _emptyBudgets;
+        private Control _toolbarBudgets, _statusPanel;
 
         public IncomeExpensesPage(User user)
         {
             _user = user;
             Dock = DockStyle.Fill;
 
-            var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 92));
+            _emptySummary = new EmptyState("No hay presupuestos en este mes. Crea uno, por ejemplo «Cenas: 55\u00A0€», " +
+                "y aquí verás cómo van tus gastos.", ActionButton("Crear presupuesto", AddBudget));
+            _emptyTx = new EmptyState("No hay movimientos en este mes. Apunta un gasto o un ingreso y saldrá aquí.",
+                ActionButton("Apuntar un gasto", () => AddTransaction(false, null)));
+            _emptyBudgets = new EmptyState("No hay presupuestos en este mes. Crea uno nuevo o copia los del mes anterior.",
+                ActionButton("Copiar los del mes anterior", CopyBudgets));
+
+            var summary = BuildSummary();
+            var transactions = BuildTransactions();
+            var budgets = BuildBudgets();
+            var host = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0, Gap, 0, 0) };
+            host.Controls.AddRange(new[] { summary, transactions, budgets });
+
+            var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3 };
+            root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, Selector.BarHeight));
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            root.Controls.Add(BuildCards(), 0, 0);
-            root.Controls.Add(BuildTabs(), 0, 1);
+            root.Controls.Add(BuildHeader(), 0, 0);
+            root.Controls.Add(new Selector(_tabSummary, _tabTransactions, _tabBudgets), 0, 1);
+            root.Controls.Add(host, 0, 2);
             Controls.Add(root);
+
+            EventHandler show = (s, e) =>
+            {
+                summary.Visible = _tabSummary.Checked;
+                transactions.Visible = _tabTransactions.Checked;
+                budgets.Visible = _tabBudgets.Checked;
+                // Un solo botón principal: en Presupuestos es Nuevo presupuesto.
+                _addBudget.Visible = _tabBudgets.Checked;
+                _addExpense.Visible = !_tabBudgets.Checked;
+            };
+            _tabSummary.CheckedChanged += show;
+            _tabTransactions.CheckedChanged += show;
+            _tabBudgets.CheckedChanged += show;
+            show(this, EventArgs.Empty);
         }
 
         public void ShowMonth(DateTime month)
         {
-            _month = month;
+            _month = FirstDay(month);
             Reload();
+        }
+
+        private static DateTime FirstDay(DateTime date)
+        {
+            return new DateTime(date.Year, date.Month, 1);
         }
 
         // ------------------------------------------------------------------ Construcción de la interfaz
 
-        private Control BuildCards()
+        private static Button ActionButton(string text, Action action)
         {
-            // La primera tarjeta acumula todos los meses; las demás son del mes que estás viendo.
-            var t = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 5, RowCount = 1 };
-            t.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            for (int i = 0; i < 5; i++) t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / 5));
-            t.Controls.Add(Ui.Card("Cuenta (total)", _lblAccount, Theme.Current.Text), 0, 0);
-            t.Controls.Add(Ui.Card("Ingresos del mes", _lblIncome, Theme.Current.Good), 1, 0);
-            t.Controls.Add(Ui.Card("A ahorros este mes", _lblMonthSavings, Theme.Current.Savings), 2, 0);
-            t.Controls.Add(Ui.Card("Gastos del mes", _lblExpenses, Theme.Current.Bad), 3, 0);
-            t.Controls.Add(Ui.Card("Disponible del mes", _lblAvailable, Theme.Current.Text), 4, 0);
-            return t;
+            Button b = Ui.SecondaryButton(text);
+            b.Click += (s, e) => action();
+            return b;
+        }
+
+        private Control BuildHeader()
+        {
+            Button prev = ActionButton("‹", () => ShowMonth(_month.AddMonths(-1)));
+            Button next = ActionButton("›", () => ShowMonth(_month.AddMonths(1)));
+            Button today = ActionButton("Hoy", () => ShowMonth(DateTime.Today));
+            prev.AccessibleName = "Mes anterior";
+            next.AccessibleName = "Mes siguiente";
+
+            var nav = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false };
+            nav.Controls.AddRange(new Control[] { prev, _lblMonth, next, today });
+            foreach (Control part in nav.Controls) part.Margin = new Padding(0, 0, 8, 0);
+
+            _addExpense.Click += (s, e) => AddTransaction(false, null);
+            _addBudget.Click += (s, e) => AddBudget();
+            return Ui.Header(nav, ActionButton("Nuevo ingreso", () => AddTransaction(true, null)), _addExpense, _addBudget);
+        }
+
+        private Control BuildSummary()
+        {
+            // Las columnas 1 y 3 son el hueco entre tarjetas: así las cuatro pequeñas miden lo mismo.
+            var cards = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 5, RowCount = 2, Margin = Padding.Empty };
+            cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40));
+            cards.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Gap));
+            cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30));
+            cards.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, Gap));
+            cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30));
+            cards.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+            cards.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+            Control main = Ui.HighlightCard(_lblAvailableCaption, _lblAvailable, _lblAccount);
+            AddCard(cards, main, 0, 0);
+            cards.SetRowSpan(main, 2);
+            AddCard(cards, Ui.Card("Ingresos", _lblIncome, Theme.Current.Good), 2, 0);
+            AddCard(cards, Ui.Card("Gastos", _lblExpenses, Theme.Current.Bad), 4, 0);
+            AddCard(cards, Ui.Card("A ahorros", _lblMonthSavings, Theme.Current.Savings), 2, 1);
+            AddCard(cards, Ui.Card("Tu ritmo", _lblPace, Theme.Current.Text), 4, 1);
+
+            _gridSummary.ColumnHeadersVisible = false;
+            _gridSummary.TabStop = false; // con el teclado se va a Ver todos, que tiene la lista completa
+            _gridSummary.RowTemplate.Height = 44;
+            _gridSummary.DefaultCellStyle.SelectionBackColor = Theme.Current.Card; // aquí no se elige nada
+            Ui.AddGridColumns(_gridSummary, "Destino", "Uso", "Gastado", "Estado");
+            _gridSummary.Columns[1].FillWeight = 130;
+            _gridSummary.Columns[1].MinimumWidth = 140;
+            _gridSummary.Columns[2].MinimumWidth = Ui.MoneyWidth * 2;
+            _seeAll.AccessibleName = "Ver todos los presupuestos";
+            _seeAll.Click += (s, e) => KeepFocus(() => _tabBudgets.Checked = true);
+
+            var card = NewCard();
+            card.Controls.Add(_gridSummary);
+            card.Controls.Add(_emptySummary);
+            card.Controls.Add(Ui.Header(new Label { Text = "Presupuestos", Font = Ui.CardFigure, AutoSize = true }, _seeAll));
+
+            var view = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
+            view.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            view.RowStyles.Add(new RowStyle(SizeType.Absolute, 168));
+            view.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            view.Controls.Add(cards, 0, 0);
+            view.Controls.Add(card, 0, 1);
+            return view;
+        }
+
+        private static void AddCard(TableLayoutPanel cards, Control card, int column, int row)
+        {
+            card.Margin = new Padding(0, 0, 0, Gap);
+            cards.Controls.Add(card, column, row);
+        }
+
+        private static CardPanel NewCard()
+        {
+            return new CardPanel { Dock = DockStyle.Fill, Margin = Padding.Empty, Padding = new Padding(16, 8, 16, 12) };
+        }
+
+        private Control BuildTransactions()
+        {
+            _editTx.Click += (s, e) => EditTransaction();
+            _deleteTx.Click += (s, e) => DeleteTransaction();
+            SetUpList(_gridTx, EditTransaction, DeleteTransaction, _editTx, _deleteTx);
+            Ui.AddGridColumns(_gridTx, "Fecha", "Descripción", "Categoría", "Tipo", "A ahorros", "Importe");
+
+            var card = NewCard();
+            _toolbarTx = Ui.Toolbar(_editTx, _deleteTx);
+            card.Controls.Add(_gridTx);
+            card.Controls.Add(_emptyTx);
+            card.Controls.Add(_toolbarTx);
+            return card;
+        }
+
+        private Control BuildBudgets()
+        {
+            _editBudget.Click += (s, e) => EditBudget();
+            _deleteBudget.Click += (s, e) => DeleteBudget();
+            SetUpList(_gridBudgets, EditBudget, DeleteBudget, _editBudget, _deleteBudget);
+            Ui.AddGridColumns(_gridBudgets, "Destino", "Presupuesto", "Gastado", "Restante", "Uso", "Estado");
+
+            var card = NewCard();
+            _toolbarBudgets = Ui.Toolbar(_editBudget, _deleteBudget,
+                ActionButton("Apuntar gasto", () => AddTransaction(false, SelectedBudget())),
+                ActionButton("Copiar del mes anterior", CopyBudgets));
+            card.Controls.Add(_gridBudgets);
+            card.Controls.Add(_emptyBudgets);
+            card.Controls.Add(_toolbarBudgets);
+
+            _statusPanel = BuildStatusPanel();
+            var view = new Panel { Dock = DockStyle.Fill };
+            view.Controls.Add(card);
+            view.Controls.Add(_statusPanel);
+            return view;
+        }
+
+        /// <summary>Editar y Eliminar solo se activan con una fila elegida. En la tabla, Intro edita y Supr elimina.</summary>
+        private static void SetUpList(DataGridView grid, Action edit, Action delete, params Button[] forSelection)
+        {
+            EventHandler update = (s, e) => { foreach (Button b in forSelection) b.Enabled = grid.SelectedRows.Count > 0; };
+            grid.SelectionChanged += update;
+            update(grid, EventArgs.Empty);
+            grid.Enter += (s, e) =>
+            {
+                // Al llegar con el teclado se elige una fila que esté a la vista. Con el ratón, la elige el clic.
+                if (grid.SelectedRows.Count > 0 || grid.CurrentRow == null || MouseButtons != MouseButtons.None) return;
+                int top = grid.FirstDisplayedScrollingRowIndex;
+                SelectRow(grid, grid.CurrentRow.Displayed || top < 0 ? grid.CurrentRow.Index : top);
+            };
+            grid.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) edit(); };
+            grid.KeyDown += (s, e) =>
+            {
+                if (grid.SelectedRows.Count == 0 || e.Modifiers != Keys.None || (e.KeyCode != Keys.Enter && e.KeyCode != Keys.Delete)) return;
+                e.Handled = true;
+                if (e.KeyCode == Keys.Enter) edit(); else delete();
+            };
+        }
+
+        private static void SelectRow(DataGridView grid, int index)
+        {
+            grid.CurrentCell = grid.Rows[index].Cells[0];
+            grid.Rows[index].Selected = true;
+        }
+
+        /// <summary>
+        /// Vuelve a llenar una lista. Si es la del mismo mes, conserva la fila elegida, o la de al lado si se eliminó,
+        /// y el sitio por el que iba.
+        /// </summary>
+        private static void Refill(DataGridView grid, bool sameMonth, Func<object, int> idOf, Action fill)
+        {
+            int index = sameMonth && grid.SelectedRows.Count > 0 ? grid.SelectedRows[0].Index : -1;
+            int id = index < 0 ? 0 : idOf(grid.Rows[index].Tag);
+            int top = sameMonth && grid.DisplayedRowCount(false) > 0 ? grid.FirstDisplayedScrollingRowIndex : 0;
+
+            grid.Rows.Clear();
+            fill();
+            grid.ClearSelection();
+            if (grid.RowCount == 0) return;
+            if (top > 0) grid.FirstDisplayedScrollingRowIndex = Math.Min(top, grid.RowCount - 1);
+            if (index < 0) return;
+            DataGridViewRow same = grid.Rows.Cast<DataGridViewRow>().FirstOrDefault(r => idOf(r.Tag) == id);
+            SelectRow(grid, same == null ? Math.Min(index, grid.RowCount - 1) : same.Index);
+        }
+
+        /// <summary>
+        /// Hace un cambio en la página sin perder el foco. Si el control que lo tenía se oculta o se desactiva, pasa a la
+        /// lista o al botón que se ve; Windows lo llevaría a «Mes anterior» o lo dejaría en el control oculto.
+        /// </summary>
+        private void KeepFocus(Action change)
+        {
+            Form form = FindForm();
+            Control before = form != null && form.ActiveControl == this ? ActiveControl : null;
+            change();
+            if (before == null) return;
+            var options = new[] { before, _gridTx, _gridBudgets, _emptySummary.Button, _emptyTx.Button, _emptyBudgets.Button,
+                _tabSummary, _tabTransactions, _tabBudgets };
+            Control target = options.FirstOrDefault(c => c.Visible && c.Enabled);
+            if (target != null && target != ActiveControl) target.Select();
         }
 
         private Control BuildStatusPanel()
         {
-            var panel = new TableLayoutPanel
-            {
-                Dock = DockStyle.Top,
-                Height = 96,
-                BackColor = Theme.Current.Card,
-                ColumnCount = 1,
-                RowCount = 3,
-                Padding = new Padding(12, 6, 12, 6)
-            };
-            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 30));
-            panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
-            panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            var content = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3 };
+            content.RowStyles.Add(new RowStyle(SizeType.Absolute, 28));
+            content.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
+            content.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
             _lblStatusTitle.Font = Ui.CardFigure;
-            _lblStatusTitle.Dock = DockStyle.Fill;
-            _bar.Dock = DockStyle.Fill;
+            _lblStatusTitle.Dock = _bar.Dock = _lblStatusDetail.Dock = DockStyle.Fill;
+            _lblStatusTitle.Margin = _lblStatusDetail.Margin = Padding.Empty;
             _bar.Margin = new Padding(0, 3, 0, 3);
-            _lblStatusDetail.Dock = DockStyle.Fill;
             _lblStatusDetail.ForeColor = Theme.Current.MutedText;
+            content.Controls.Add(_lblStatusTitle, 0, 0);
+            content.Controls.Add(_bar, 0, 1);
+            content.Controls.Add(_lblStatusDetail, 0, 2);
 
-            panel.Controls.Add(_lblStatusTitle, 0, 0);
-            panel.Controls.Add(_bar, 0, 1);
-            panel.Controls.Add(_lblStatusDetail, 0, 2);
-            return panel;
-        }
-
-        private Control BuildTabs()
-        {
-            var tabs = new TabControl { Dock = DockStyle.Fill };
-
-            var txTab = new TabPage("Movimientos") { BackColor = Theme.Current.Card };
-            var addIncome = Ui.PrimaryButton("Nuevo ingreso");
-            var addExpense = Ui.PrimaryButton("Nuevo gasto");
-            var editTx = Ui.SecondaryButton("Editar");
-            var deleteTx = Ui.DangerButton("Eliminar");
-            addIncome.Click += (s, e) => AddTransaction(true, null);
-            addExpense.Click += (s, e) => AddTransaction(false, null);
-            editTx.Click += (s, e) => EditTransaction();
-            deleteTx.Click += (s, e) => DeleteTransaction();
-            _gridTx.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) EditTransaction(); };
-            Ui.AddGridColumns(_gridTx, "Fecha", "Descripción", "Categoría", "Tipo", "A ahorros", "Importe");
-            txTab.Controls.Add(_gridTx);
-            txTab.Controls.Add(Ui.Toolbar(addIncome, addExpense, editTx, deleteTx));
-
-            var budgetsTab = new TabPage("Presupuestos") { BackColor = Theme.Current.Card };
-            var addBudget = Ui.PrimaryButton("Nuevo presupuesto");
-            var editBudget = Ui.SecondaryButton("Editar");
-            var deleteBudget = Ui.DangerButton("Eliminar");
-            var spend = Ui.SecondaryButton("Apuntar gasto");
-            var copy = Ui.SecondaryButton("Copiar del mes anterior");
-            addBudget.Click += (s, e) => AddBudget();
-            editBudget.Click += (s, e) => EditBudget();
-            deleteBudget.Click += (s, e) => DeleteBudget();
-            spend.Click += (s, e) => AddTransaction(false, SelectedBudget());
-            copy.Click += (s, e) => CopyBudgets();
-            _gridBudgets.CellDoubleClick += (s, e) => { if (e.RowIndex >= 0) EditBudget(); };
-            Ui.AddGridColumns(_gridBudgets, "Destino", "Presupuesto", "Gastado", "Restante", "Uso", "Estado");
-            budgetsTab.Controls.Add(_gridBudgets);
-            budgetsTab.Controls.Add(Ui.Toolbar(addBudget, editBudget, deleteBudget, spend, copy));
-            budgetsTab.Controls.Add(BuildStatusPanel());
-
-            tabs.TabPages.Add(txTab);
-            tabs.TabPages.Add(budgetsTab);
-            return tabs;
+            var card = NewCard();
+            card.Controls.Add(content);
+            // Un panel alrededor deja el hueco hasta la tarjeta de debajo.
+            var space = new Panel { Dock = DockStyle.Top, Height = 100 + Gap, Padding = new Padding(0, 0, 0, Gap) };
+            space.Controls.Add(card);
+            return space;
         }
 
         // ------------------------------------------------------------------ Datos
 
-        private void Reload()
+        public void Reload()
         {
+            KeepFocus(LoadMonth);
+        }
+
+        private void LoadMonth()
+        {
+            _lblMonth.Text = Money.MonthName(_month);
             Ui.Guard(this, () =>
             {
                 int y = _month.Year, m = _month.Month;
 
-                decimal account, totalSavings;
+                decimal account, totalSavings, income, savings, expenses;
                 Repository.GetTotals(_user.Id, out account, out totalSavings);
-                _lblAccount.Text = Money.Format(account);
-                _lblAccount.ForeColor = account < 0 ? Theme.Current.Bad : Theme.Current.Text;
-
-                // Disponible del mes = ingresos - lo destinado a ahorros - gastos.
-                decimal income, savings, expenses;
                 Repository.GetSummary(_user.Id, y, m, out income, out savings, out expenses);
+                _lblAvailableCaption.Text = Indicator.AvailableCaption(income - savings - expenses, _month, DateTime.Today);
+                _lblAvailable.Text = Money.Format(income - savings - expenses);
+                _lblAccount.Text = "Total en la cuenta: " + Money.Format(account);
                 _lblIncome.Text = Money.Format(income);
-                _lblMonthSavings.Text = Money.Format(savings);
                 _lblExpenses.Text = Money.Format(expenses);
-                decimal available = income - savings - expenses;
-                _lblAvailable.Text = Money.Format(available);
-                _lblAvailable.ForeColor = available < 0 ? Theme.Current.Bad : Theme.Current.Text;
+                _lblMonthSavings.Text = Money.Format(savings);
 
                 var budgets = Repository.GetBudgets(_user.Id, y, m);
-                FillBudgets(budgets);
+                var items = Repository.GetTransactions(_user.Id, y, m);
+                bool sameMonth = _loaded == _month;
+                _loaded = _month;
+                FillSummary(budgets);
                 UpdateStatus(budgets);
-                FillTransactions(Repository.GetTransactions(_user.Id, y, m));
+                Refill(_gridBudgets, sameMonth, row => ((BudgetRow)row).CategoryId, () => FillBudgets(budgets));
+                Refill(_gridTx, sameMonth, row => ((TransactionRow)row).Id, () => FillTransactions(items));
+                _gridBudgets.Visible = _toolbarBudgets.Visible = _statusPanel.Visible = budgets.Count > 0;
+                _emptyBudgets.Visible = budgets.Count == 0;
+                _gridTx.Visible = _toolbarTx.Visible = items.Count > 0;
+                _emptyTx.Visible = items.Count == 0;
             });
+        }
+
+        private static string StatusText(Level level)
+        {
+            return level == Level.Over ? "Excedido" : level == Level.Warning ? "Casi agotado" : "Bien";
+        }
+
+        private void FillSummary(List<BudgetRow> budgets)
+        {
+            _gridSummary.Rows.Clear();
+            foreach (BudgetRow b in Indicator.WorstFirst(budgets))
+            {
+                Level level = Indicator.ForCategory(b.Amount, b.Spent);
+                DataGridViewRow row = _gridSummary.Rows[_gridSummary.Rows.Add(b.CategoryName, b.Ratio.ToString("P0", Money.Es),
+                    Money.Format(b.Spent) + " de " + Money.Format(b.Amount), StatusText(level))];
+                Ui.SetBar(row.Cells[1], b.Ratio, Theme.Current.OfLevel(level));
+                Ui.ColorText(row.Cells[2], Theme.Current.MutedText);
+                Ui.SetTag(row.Cells[3], Theme.Current.OfLevel(level));
+            }
+            _gridSummary.ClearSelection();
+            _gridSummary.Visible = _seeAll.Visible = budgets.Count > 0;
+            _emptySummary.Visible = budgets.Count == 0;
         }
 
         private void FillBudgets(List<BudgetRow> budgets)
         {
-            _gridBudgets.Rows.Clear();
             foreach (BudgetRow b in budgets)
             {
                 Level level = Indicator.ForCategory(b.Amount, b.Spent);
-                string status = level == Level.Over ? "Excedido" : level == Level.Warning ? "Casi agotado" : "Bien";
                 int i = _gridBudgets.Rows.Add(b.CategoryName, Money.Format(b.Amount), Money.Format(b.Spent),
-                    Money.Format(b.Remaining), b.Ratio.ToString("P0", Money.Es), status);
+                    Money.Format(b.Remaining), b.Ratio.ToString("P0", Money.Es), StatusText(level));
 
                 DataGridViewRow row = _gridBudgets.Rows[i];
                 row.Tag = b;
                 if (b.Remaining < 0) Ui.ColorText(row.Cells[3], Theme.Current.Bad);
                 Ui.SetTag(row.Cells[5], Theme.Current.OfLevel(level));
             }
-            _gridBudgets.ClearSelection();
         }
 
         private void FillTransactions(List<TransactionRow> items)
         {
-            _gridTx.Rows.Clear();
             foreach (TransactionRow t in items)
             {
                 int i = _gridTx.Rows.Add(t.Date.ToString("dd/MM/yyyy"), t.Description, t.CategoryName,
@@ -192,7 +401,6 @@ namespace GestorFinancieroApp.UI
                 row.Tag = t;
                 Ui.ColorText(row.Cells[5], t.IsIncome ? Theme.Current.Good : Theme.Current.Bad);
             }
-            _gridTx.ClearSelection();
         }
 
         private void UpdateStatus(List<BudgetRow> budgets)
@@ -205,27 +413,22 @@ namespace GestorFinancieroApp.UI
             bool closed = Indicator.IsClosed(_month, today);
             Color color = Theme.Current.OfLevel(level);
 
-            _lblStatusTitle.ForeColor = color;
-            if (level == Level.None)
-            {
-                _lblStatusTitle.Text = "Sin presupuestos este mes";
-                _lblStatusDetail.Text = "Crea un presupuesto (por ejemplo «Cenas con mi pareja: 55 €») " +
-                                        "y aquí verás si vas bien con tus gastos.";
-                _bar.Set(0, -1, color);
-                return;
-            }
+            _lblPace.Text = Indicator.PaceText(budgets, _month, today);
+            _lblPace.ForeColor = _lblStatusTitle.ForeColor = color;
+            if (level == Level.None) return; // sin presupuestos, el semáforo no se muestra
 
             if (level == Level.Good)
-                _lblStatusTitle.Text = closed && Indicator.MonthSuccess(budgets) ? "✔ Mes cumplido" : "● Vas bien con tus gastos";
+                _lblStatusTitle.Text = closed && Indicator.MonthSuccess(budgets) ? "Mes cumplido" : closed ? "En total, no te pasaste"
+                    : Indicator.IsFuture(_month, today) ? "Este mes aún no ha empezado" : "Vas bien con tus gastos";
             else if (level == Level.Warning)
-                _lblStatusTitle.Text = "● Ojo: vas algo por encima del ritmo del mes";
+                _lblStatusTitle.Text = "Ojo: vas algo por encima del ritmo del mes";
             else
-                _lblStatusTitle.Text = spent > totalBudget ? "● Te has pasado del presupuesto" : "● Estás gastando demasiado rápido";
+                _lblStatusTitle.Text = spent > totalBudget ? "Te has pasado del presupuesto" : "Estás gastando demasiado rápido";
 
             double ratio = (double)(spent / totalBudget);
             _bar.Set(ratio, closed ? -1 : expected, color);
 
-            string detail = string.Format("Has gastado {0} de {1} presupuestados ({2}). ",
+            string detail = string.Format("Has gastado {0} de {1} ({2}). ",
                 Money.Format(spent), Money.Format(totalBudget), ratio.ToString("P0", Money.Es));
             if (!closed)
                 detail += string.Format("Llevas {0} del mes{1}.", expected.ToString("P0", Money.Es),
@@ -237,25 +440,18 @@ namespace GestorFinancieroApp.UI
 
         private BudgetRow SelectedBudget()
         {
-            return _gridBudgets.CurrentRow == null ? null : _gridBudgets.CurrentRow.Tag as BudgetRow;
+            return _gridBudgets.SelectedRows.Count == 0 ? null : _gridBudgets.SelectedRows[0].Tag as BudgetRow;
         }
 
         private TransactionRow SelectedTransaction()
         {
-            return _gridTx.CurrentRow == null ? null : _gridTx.CurrentRow.Tag as TransactionRow;
+            return _gridTx.SelectedRows.Count == 0 ? null : _gridTx.SelectedRows[0].Tag as TransactionRow;
         }
 
         private DateTime DefaultDate()
         {
             DateTime today = DateTime.Today;
             return today.Year == _month.Year && today.Month == _month.Month ? today : _month;
-        }
-
-        // Si se guardó en otro mes, se salta a él para ver el movimiento; si no, basta con recargar.
-        private void ShowDate(DateTime date)
-        {
-            if (date.Year == _month.Year && date.Month == _month.Month) Reload();
-            else if (MonthRequested != null) MonthRequested(new DateTime(date.Year, date.Month, 1));
         }
 
         private void AddBudget()
@@ -269,7 +465,7 @@ namespace GestorFinancieroApp.UI
         private void EditBudget()
         {
             BudgetRow b = SelectedBudget();
-            if (b == null) { Ui.Warn(this, "Selecciona un presupuesto de la lista."); return; }
+            if (b == null) return;
             using (var dlg = new BudgetDialog(_user.Id, b, _month))
                 if (dlg.ShowDialog(this) == DialogResult.OK)
                     if (Ui.Guard(this, () => Repository.SaveBudget(_user.Id, b.CategoryId, _month.Year, _month.Month, dlg.Amount)))
@@ -279,7 +475,7 @@ namespace GestorFinancieroApp.UI
         private void DeleteBudget()
         {
             BudgetRow b = SelectedBudget();
-            if (b == null) { Ui.Warn(this, "Selecciona un presupuesto de la lista."); return; }
+            if (b == null) return;
             if (!Ui.Confirm(this, "Eliminar presupuesto", "¿Eliminar el presupuesto «" + b.CategoryName +
                     "»?\nLos gastos apuntados no se borran.", "Eliminar presupuesto", true)) return;
             if (Ui.Guard(this, () => Repository.DeleteBudget(_user.Id, b.Id))) Reload();
@@ -294,7 +490,7 @@ namespace GestorFinancieroApp.UI
             Ui.Inform(this, "Copiar presupuestos",
                 copied == 0
                     ? "No había presupuestos nuevos que copiar de " + Money.MonthName(prev) + "."
-                    : "Se copiaron " + copied + " presupuestos de " + Money.MonthName(prev) + ".");
+                    : (copied == 1 ? "Se copió 1 presupuesto de " : "Se copiaron " + copied + " presupuestos de ") + Money.MonthName(prev) + ".");
             Reload();
         }
 
@@ -304,23 +500,23 @@ namespace GestorFinancieroApp.UI
                 forBudget == null ? null : forBudget.CategoryName, DefaultDate()))
                 if (dlg.ShowDialog(this) == DialogResult.OK)
                     if (Ui.Guard(this, () => Repository.AddTransaction(_user.Id, dlg.CategoryId, dlg.Date, dlg.Amount, dlg.Savings, dlg.Description)))
-                        ShowDate(dlg.Date);
+                        ShowMonth(dlg.Date); // si se guardó en otro mes, se salta a él
         }
 
         private void EditTransaction()
         {
             TransactionRow t = SelectedTransaction();
-            if (t == null) { Ui.Warn(this, "Selecciona un movimiento de la lista."); return; }
+            if (t == null) return;
             using (var dlg = new TransactionDialog(_user.Id, t, t.IsIncome, null, t.Date))
                 if (dlg.ShowDialog(this) == DialogResult.OK)
                     if (Ui.Guard(this, () => Repository.UpdateTransaction(_user.Id, t.Id, dlg.CategoryId, dlg.Date, dlg.Amount, dlg.Savings, dlg.Description)))
-                        ShowDate(dlg.Date);
+                        ShowMonth(dlg.Date); // si se guardó en otro mes, se salta a él
         }
 
         private void DeleteTransaction()
         {
             TransactionRow t = SelectedTransaction();
-            if (t == null) { Ui.Warn(this, "Selecciona un movimiento de la lista."); return; }
+            if (t == null) return;
             string action = t.IsIncome ? "Eliminar ingreso" : "Eliminar gasto";
             if (!Ui.Confirm(this, action, "¿Eliminar «" + (string.IsNullOrEmpty(t.Description) ? t.CategoryName : t.Description) +
                     "» por " + Money.Format(t.Amount) + "?", action, true)) return;

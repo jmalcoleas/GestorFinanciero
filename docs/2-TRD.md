@@ -58,8 +58,8 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | `RecoveryCode.cs` | Crea y lee los códigos de recuperación |
 | **UI** | |
 | `LoginForm.cs` | Entrar y crear cuenta |
-| `MainForm.cs` | Marco: barra lateral, selector de mes y avisos al abrir |
-| `IncomeExpensesPage.cs` | Tarjetas, movimientos, presupuestos y semáforo |
+| `MainForm.cs` | Marco: barra lateral y avisos al abrir |
+| `IncomeExpensesPage.cs` | Mi mes: selector de mes, resumen, movimientos, presupuestos y semáforo |
 | `SavingsPage.cs` | Tarjetas de ahorro y dos pestañas provisionales |
 | `SettingsPage.cs` | Ajustes: perfil, saldos de partida, código de recuperación, copias y cerrar sesión |
 | `TransactionDialog.cs` | Añadir y editar movimientos, e ingreso principal |
@@ -73,7 +73,7 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | `NoticeDialog.cs` | Avisos y preguntas de la app |
 | `FormGrid.cs` | Filas de campos de los cuadros, con su error debajo |
 | `CelebrationForm.cs` | Felicitación por mes cumplido |
-| `Pieces.cs` | Piezas dibujadas por la app: botón, contorno de campo, tarjeta, barra de progreso, opción de la barra lateral e inicial del perfil |
+| `Pieces.cs` | Piezas dibujadas por la app: botón, contorno de campo, tarjeta, barra de progreso, opción de la barra lateral, selector de apartados, frase para las listas vacías e inicial del perfil |
 | `Theme.cs` | Los colores de los dos temas |
 | `Ui.cs` | Letras, cuadros, botones, tablas y formas de abrir un aviso |
 | **database** | |
@@ -155,13 +155,14 @@ La app no se conecta a internet, así que no necesita cifrado de comunicaciones.
 
 ## Pruebas
 
-Hay 144 pruebas automáticas. Cubren:
+Hay 179 pruebas automáticas. Cubren:
 
 - Migraciones: base nueva, base existente, fallo a mitad, versión más nueva y segundo arranque.
-- Semáforo y mes cumplido.
+- Semáforo, con palabras y con el orden del resumen, y mes cumplido.
 - Colores: los dos temas completos y con el contraste mínimo de la guía de estilo.
 - Piezas: botones, contornos, campos que se ocultan, errores debajo del campo, avisos y barra de progreso.
 - Navegación: la barra lateral abre una sola página, y Ajustes muestra el perfil y cierra la sesión.
+- Mi mes: un solo botón principal, Editar y Eliminar solo con una fila elegida, frase cuando no hay datos, importes grandes sin cortar, teclas Intro y Supr, y fila elegida y foco después de cada cambio.
 - Lectura de importes escritos por el usuario.
 - Contraseñas: comprobación, renovación de las antiguas y datos manipulados.
 - Código de recuperación: formato, código incorrecto, guardado protegido y actualización de datos anteriores.

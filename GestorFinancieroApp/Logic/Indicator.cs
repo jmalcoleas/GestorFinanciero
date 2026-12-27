@@ -33,6 +33,19 @@ namespace GestorFinancieroApp.Logic
             return today.Date >= new DateTime(month.Year, month.Month, 1).AddMonths(1);
         }
 
+        public static bool IsFuture(DateTime month, DateTime today)
+        {
+            return today.Date < new DateTime(month.Year, month.Month, 1);
+        }
+
+        /// <summary>Etiqueta de la cifra principal: lo que queda del mes, o que se ha gastado más de lo que había.</summary>
+        public static string AvailableCaption(decimal available, DateTime month, DateTime today)
+        {
+            if (IsClosed(month, today)) return available < 0 ? "Te pasaste ese mes" : "Te quedaron ese mes";
+            string when = IsFuture(month, today) ? " ese mes" : " este mes";
+            return (available < 0 ? "Te has pasado" : "Te quedan") + when;
+        }
+
         /// <summary>Global del mes: compara lo gastado con el ritmo esperado, y con el total presupuestado.</summary>
         public static Level Overall(decimal budget, decimal spent, DateTime month, DateTime today)
         {
@@ -42,6 +55,28 @@ namespace GestorFinancieroApp.Logic
             if (diff > 0.25) return Level.Over;
             if (diff > 0.10) return Level.Warning;
             return Level.Good;
+        }
+
+        /// <summary>El semáforo del mes en pocas palabras, para la tarjeta «Tu ritmo».</summary>
+        public static string PaceText(IList<BudgetRow> budgets, DateTime month, DateTime today)
+        {
+            decimal budget = budgets.Sum(b => b.Amount), spent = budgets.Sum(b => b.Spent);
+            switch (Overall(budget, spent, month, today))
+            {
+                case Level.Good:
+                    if (IsFuture(month, today)) return "Aún no ha empezado";
+                    if (!IsClosed(month, today)) return "Vas bien";
+                    return MonthSuccess(budgets) ? "Mes cumplido" : "Bien en total";
+                case Level.Warning: return "Vas algo rápido";
+                case Level.Over: return spent > budget ? "Te has pasado" : "Vas muy rápido";
+                default: return "Sin presupuestos";
+            }
+        }
+
+        /// <summary>Primero los presupuestos que están peor.</summary>
+        public static List<BudgetRow> WorstFirst(IEnumerable<BudgetRow> budgets)
+        {
+            return budgets.OrderByDescending(b => b.Ratio).ThenBy(b => b.CategoryName, StringComparer.CurrentCultureIgnoreCase).ToList();
         }
 
         /// <summary>El mes se cumple si hay presupuestos y ninguno se ha excedido.</summary>

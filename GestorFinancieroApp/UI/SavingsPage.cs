@@ -35,10 +35,12 @@ namespace GestorFinancieroApp.UI
             root.Controls.Add(cards, 0, 0);
             root.Controls.Add(tabs, 0, 1);
             Controls.Add(root);
+            Controls.Add(Ui.Header(Ui.PageTitle("Ahorros")));
         }
 
-        public void ShowMonth(DateTime month)
+        public void Reload()
         {
+            DateTime month = DateTime.Today;
             Ui.Guard(this, () =>
             {
                 decimal account, total, income, savings, expenses;

@@ -7,21 +7,16 @@ using GestorFinancieroApp.Logic;
 
 namespace GestorFinancieroApp.UI
 {
-    /// <summary>Marco de la aplicación: barra lateral, selector de mes y las páginas.</summary>
+    /// <summary>Marco de la aplicación: barra lateral y las páginas.</summary>
     internal sealed class MainForm : Form
     {
         private readonly User _user;
-        private DateTime _month = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-
-        private readonly Label _lblPage = new Label();
-        private readonly Label _lblMonth = new Label();
         private readonly IncomeExpensesPage _incomePage;
         private readonly SavingsPage _savingsPage;
         private readonly SettingsPage _settingsPage;
         private readonly SidebarButton _navIncome = new SidebarButton("Mi mes");
         private readonly SidebarButton _navSavings = new SidebarButton("Ahorros");
         private readonly SidebarButton _navSettings = new SidebarButton("Ajustes");
-        private readonly FlowLayoutPanel _monthNav = new FlowLayoutPanel { AutoSize = true, Anchor = AnchorStyles.Right, WrapContents = false, Margin = Padding.Empty };
 
         public bool LoggedOut { get; private set; }
 
@@ -41,32 +36,25 @@ namespace GestorFinancieroApp.UI
             _savingsPage = new SavingsPage(user);
             _settingsPage = new SettingsPage(user);
             _settingsPage.SessionEnded += () => { LoggedOut = true; Close(); };
-            _incomePage.MonthRequested += month => { _month = month; RefreshAll(); };
 
-            var host = new Panel { Dock = DockStyle.Fill };
+            var host = new Panel { Dock = DockStyle.Fill, Margin = Padding.Empty, Padding = new Padding(24, 16, 24, 24) };
             host.Controls.Add(_incomePage);
             host.Controls.Add(_savingsPage);
             host.Controls.Add(_settingsPage);
-
-            var content = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Padding = new Padding(12) };
-            content.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
-            content.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-            content.Controls.Add(BuildHeader(), 0, 0);
-            content.Controls.Add(host, 0, 1);
 
             var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 200));
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             root.Controls.Add(BuildSidebar(), 0, 0);
-            root.Controls.Add(content, 1, 0);
+            root.Controls.Add(host, 1, 0);
             Controls.Add(root);
 
             ShowPage(_incomePage);
 
             Shown += (s, e) =>
             {
-                RefreshAll();
+                _incomePage.Reload();
                 OfferRecoveryCode();
                 PromptMonthlyIncome();
                 CheckCelebrations();
@@ -110,40 +98,6 @@ namespace GestorFinancieroApp.UI
             return bar;
         }
 
-        private Control BuildHeader()
-        {
-            var header = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
-            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            header.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); // el título no se mueve al ocultar el mes
-
-            _lblPage.Font = Ui.Title;
-            _lblPage.AutoSize = true;
-            _lblPage.Anchor = AnchorStyles.Left;
-
-            var prev = Ui.SecondaryButton("◀");
-            var next = Ui.SecondaryButton("▶");
-            var today = Ui.SecondaryButton("Hoy");
-            prev.Click += (s, e) => { _month = _month.AddMonths(-1); RefreshAll(); };
-            next.Click += (s, e) => { _month = _month.AddMonths(1); RefreshAll(); };
-            today.Click += (s, e) =>
-            {
-                _month = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
-                RefreshAll();
-            };
-            _lblMonth.Font = Ui.CardFigure;
-            _lblMonth.AutoSize = false;
-            _lblMonth.Width = 180;
-            _lblMonth.Height = 40; // como los botones con su margen, para que queden a la misma altura
-            _lblMonth.TextAlign = ContentAlignment.MiddleCenter;
-
-            _monthNav.Controls.AddRange(new Control[] { prev, _lblMonth, next, today });
-
-            header.Controls.Add(_lblPage, 0, 0);
-            header.Controls.Add(_monthNav, 1, 0);
-            return header;
-        }
-
         // ------------------------------------------------------------------ Navegación y datos
 
         private void ShowPage(Control page)
@@ -154,19 +108,9 @@ namespace GestorFinancieroApp.UI
             _navIncome.Active = page == _incomePage;
             _navSavings.Active = page == _savingsPage;
             _navSettings.Active = page == _settingsPage;
-
-            _lblPage.Text = page == _incomePage ? _navIncome.Text : page == _savingsPage ? _navSavings.Text : _navSettings.Text;
-            // Los ajustes no dependen del mes. El foco sale antes, para que el teclado no cambie un mes que no se ve.
-            if (page == _settingsPage && _monthNav.ContainsFocus) _navSettings.Focus();
-            _monthNav.Visible = page != _settingsPage;
-            if (IsHandleCreated && page != _settingsPage) RefreshAll();
-        }
-
-        private void RefreshAll()
-        {
-            _lblMonth.Text = Money.MonthName(_month);
-            _incomePage.ShowMonth(_month);
-            _savingsPage.ShowMonth(_month);
+            if (!IsHandleCreated) return;
+            if (page == _incomePage) _incomePage.Reload();
+            if (page == _savingsPage) _savingsPage.Reload();
         }
 
         /// <summary>Muestra un código de recuperación a las cuentas que aún no tienen uno, sean nuevas o antiguas.</summary>
@@ -200,7 +144,6 @@ namespace GestorFinancieroApp.UI
             })) return;
             if (income > 0 || skipped) return;
 
-            _month = thisMonth;
             using (var dlg = new TransactionDialog(_user.Id, null, true, null, now, thisMonth))
             {
                 if (dlg.ShowDialog(this) == DialogResult.OK)
@@ -209,7 +152,7 @@ namespace GestorFinancieroApp.UI
                 else
                     Ui.Guard(this, () => Repository.SkipIncomePrompt(_user.Id, thisMonth.Year, thisMonth.Month));
             }
-            RefreshAll();
+            _incomePage.ShowMonth(thisMonth);
         }
 
         private void CheckCelebrations()

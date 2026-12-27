@@ -83,13 +83,13 @@ flowchart TD
     I --> H
 ```
 
-1. Pulsas **Nuevo gasto** o **Nuevo ingreso**. En la pestaña Presupuestos, **Apuntar gasto** ya trae la categoría elegida.
+1. Pulsas **Nuevo gasto** o **Nuevo ingreso**. En el apartado Presupuestos, **Apuntar gasto** ya trae la categoría de la fila elegida.
 2. La app comprueba que haya categoría, que el importe sea mayor que 0 y que lo destinado a ahorros no supere el ingreso.
 3. Si la categoría no existe, se crea.
 4. Se guarda y se actualiza todo. Si la fecha es de otro mes, la app salta a ese mes.
 
-**Editar:** elige una fila y pulsa Editar, o haz doble clic.
-**Eliminar:** pide confirmación. El movimiento deja de contar, pero queda guardado como inactivo.
+**Editar:** elige una fila y pulsa Editar, haz doble clic o pulsa Intro.
+**Eliminar:** elige una fila y pulsa Eliminar o la tecla Supr. Pide confirmación. El movimiento deja de contar, pero queda guardado como inactivo.
 
 ## 4. Presupuestos ✅
 

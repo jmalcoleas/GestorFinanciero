@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Drawing;
 using System.Windows.Forms;
 using GestorFinancieroApp.Data;
@@ -8,6 +9,8 @@ namespace GestorFinancieroApp.UI
 {
     internal static class Ui
     {
+        private const int TagHeight = 22;
+
         public static readonly Font Base = new Font("Segoe UI", 10f);
         public static readonly Font Strong = new Font("Segoe UI Semibold", 10f);
         public static readonly Font Small = new Font("Segoe UI", 9f);
@@ -63,8 +66,21 @@ namespace GestorFinancieroApp.UI
         /// <summary>Lee un saldo de partida. Si no es un número de 0 o más, lo explica debajo del campo.</summary>
         public static bool ReadBalance(FormGrid grid, TextBox box, out decimal value)
         {
-            if (Money.TryParse(box.Text, out value) && value >= 0 && value <= Money.Max) return true;
-            grid.ShowError(box, "Escribe un número de 0 o más, por ejemplo 1500,00.");
+            bool valid = Money.TryParse(box.Text, out value) && value >= 0;
+            return CheckAmount(grid, box, value, valid, "Escribe un número de 0 o más, por ejemplo 1500,00.");
+        }
+
+        /// <summary>Lee un importe mayor que 0. Si no vale, lo explica debajo del campo.</summary>
+        public static bool ReadAmount(FormGrid grid, TextBox box, string problem, out decimal value)
+        {
+            bool valid = Money.TryParse(box.Text, out value) && value > 0;
+            return CheckAmount(grid, box, value, valid, problem);
+        }
+
+        private static bool CheckAmount(FormGrid grid, TextBox box, decimal value, bool valid, string problem)
+        {
+            if (valid && value <= Money.Max) return true;
+            grid.ShowError(box, valid ? "El máximo es " + Money.Format(Money.Max) + "." : problem);
             return false;
         }
 
@@ -80,6 +96,30 @@ namespace GestorFinancieroApp.UI
             };
             foreach (Button b in buttons) p.Controls.Add(b);
             return p;
+        }
+
+        /// <summary>Cabecera de una página: el título o el mes a la izquierda y sus botones a la derecha.</summary>
+        public static Control Header(Control left, params Button[] buttons)
+        {
+            var header = new TableLayoutPanel { Dock = DockStyle.Top, Height = 48, ColumnCount = 1 + buttons.Length, RowCount = 1, Margin = Padding.Empty };
+            header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            header.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+            left.Anchor = AnchorStyles.Left;
+            left.Margin = Padding.Empty;
+            header.Controls.Add(left, 0, 0);
+            for (int i = 0; i < buttons.Length; i++)
+            {
+                header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+                buttons[i].Anchor = AnchorStyles.Right;
+                buttons[i].Margin = new Padding(8, 0, 0, 0);
+                header.Controls.Add(buttons[i], i + 1, 0);
+            }
+            return header;
+        }
+
+        public static Label PageTitle(string text)
+        {
+            return new Label { Text = text, Font = Title, AutoSize = true };
         }
 
         /// <summary>Tarjeta con una etiqueta pequeña y la cifra debajo.</summary>
@@ -108,16 +148,46 @@ namespace GestorFinancieroApp.UI
             return card;
         }
 
+        /// <summary>Tarjeta destacada, una por página: la cifra más importante, en grande y en color Destacado.</summary>
+        public static Control HighlightCard(Label caption, Label value, Label detail)
+        {
+            var content = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5 };
+            content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            content.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+            for (int i = 0; i < 3; i++) content.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            content.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+            Label[] lines = { caption, value, detail };
+            for (int i = 0; i < lines.Length; i++)
+            {
+                lines[i].AutoSize = true;
+                lines[i].Margin = Padding.Empty;
+                lines[i].ForeColor = Theme.Current.SidebarText;
+                content.Controls.Add(lines[i], 0, i + 1);
+            }
+            value.Font = MainFigure;
+            value.ForeColor = Theme.Current.Highlight;
+            var card = new CardPanel { Dock = DockStyle.Fill, BackColor = Theme.Current.Sidebar, Padding = new Padding(16, 8, 8, 8) };
+            card.Controls.Add(content);
+            return card;
+        }
+
         public static FlowLayoutPanel Toolbar(params Button[] buttons)
         {
             var p = new FlowLayoutPanel
             {
                 Dock = DockStyle.Top,
                 AutoSize = true,
-                Padding = new Padding(4, 6, 4, 6)
+                Padding = new Padding(0, 4, 0, 8)
             };
             p.Controls.AddRange(buttons);
+            foreach (Button b in buttons) b.Margin = new Padding(0, 0, 8, 0);
             return p;
+        }
+
+        /// <summary>Ancho de columna en el que cabe el importe más largo.</summary>
+        public static int MoneyWidth
+        {
+            get { return TextRenderer.MeasureText("−" + Money.Format(Money.Max), Base).Width + 8; }
         }
 
         public static DataGridView NewGrid()
@@ -132,6 +202,7 @@ namespace GestorFinancieroApp.UI
                 RowHeadersVisible = false,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 MultiSelect = false,
+                StandardTab = true, // el tabulador sale de la tabla en lugar de ir celda a celda
                 BackgroundColor = Theme.Current.Card,
                 GridColor = Theme.Current.Line,
                 BorderStyle = BorderStyle.None,
@@ -161,7 +232,16 @@ namespace GestorFinancieroApp.UI
                 var col = new DataGridViewTextBoxColumn { HeaderText = h, SortMode = DataGridViewColumnSortMode.NotSortable };
                 bool numeric = h == "Presupuesto" || h == "Gastado" || h == "Restante" || h == "Uso" || h == "Importe" || h == "A ahorros";
                 if (numeric) col.DefaultCellStyle.Alignment = col.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight;
-                if (h == "Estado") col.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                if (h == "Estado")
+                {
+                    col.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                    col.AutoSizeMode = DataGridViewAutoSizeColumnMode.None;
+                    col.Width = 112;
+                }
+                if (numeric && h != "Uso") col.MinimumWidth = MoneyWidth; // ningún importe se corta en la ventana más pequeña
+                if (h == "Fecha" || h == "Tipo" || h == "Uso") col.FillWeight = 70;
+                if (h == "Fecha") col.MinimumWidth = 84;
+                if (h == "Uso") col.MinimumWidth = 64;
                 if (h == "Descripción" || h == "Destino") col.FillWeight = 160;
                 g.Columns.Add(col);
             }
@@ -171,6 +251,12 @@ namespace GestorFinancieroApp.UI
         public static void SetTag(DataGridViewCell cell, Color color)
         {
             cell.Tag = color;
+        }
+
+        /// <summary>Muestra una celda como barra de progreso. Su texto se conserva para los lectores de pantalla.</summary>
+        public static void SetBar(DataGridViewCell cell, double ratio, Color color)
+        {
+            cell.Tag = new KeyValuePair<double, Color>(ratio, color);
         }
 
         private static void PaintCell(object sender, DataGridViewCellPaintingEventArgs e)
@@ -188,14 +274,22 @@ namespace GestorFinancieroApp.UI
             }
 
             object tag = g.Rows[e.RowIndex].Cells[e.ColumnIndex].Tag;
-            if (!(tag is Color)) return;
+            bool bar = tag is KeyValuePair<double, Color>;
+            if (!bar && !(tag is Color)) return;
             e.Paint(e.ClipBounds, DataGridViewPaintParts.All & ~DataGridViewPaintParts.ContentForeground & ~DataGridViewPaintParts.Focus);
-            Rectangle pill = Rectangle.Inflate(e.CellBounds, -8, -7);
+            e.Handled = true;
+            if (bar)
+            {
+                var progress = (KeyValuePair<double, Color>)tag;
+                ColorBar.Draw(e.Graphics, Rectangle.Inflate(e.CellBounds, -8, 0), progress.Key, progress.Value);
+                return;
+            }
+            // Mide lo mismo en todas las tablas, aunque las filas sean más altas.
+            var pill = new Rectangle(e.CellBounds.X + 8, e.CellBounds.Y + (e.CellBounds.Height - TagHeight) / 2, e.CellBounds.Width - 16, TagHeight);
             Shapes.Fill(e.Graphics, pill, 5, (Color)tag);
             TextRenderer.DrawText(e.Graphics, Convert.ToString(e.FormattedValue), Small, pill, Theme.Current.TagText,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
                 TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-            e.Handled = true;
         }
 
         /// <summary>Color del texto de una celda, que se mantiene al elegir la fila.</summary>

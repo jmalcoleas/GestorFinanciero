@@ -57,7 +57,7 @@ namespace GestorFinancieroApp.Tests
         }
 
         [TestMethod]
-        public void LaBarraLateral_AbreUnaSolaPaginaYAjustesNoTieneMes()
+        public void LaBarraLateral_AbreUnaSolaPaginaYSoloMiMesTieneMes()
         {
             User ana = NuevoUsuario("ana@test.local");
             using (var ventana = new MainForm(ana))
@@ -68,8 +68,9 @@ namespace GestorFinancieroApp.Tests
                     Boton(ventana, pagina).PerformClick();
                     Assert.AreEqual(1, Todos(ventana).OfType<UserControl>().Count(p => p.Visible), pagina);
                     Assert.AreEqual(pagina, Todos(ventana).OfType<SidebarButton>().Single(b => b.Active).Text);
-                    Assert.IsTrue(Todos(ventana).OfType<Label>().Any(l => l.Visible && l.Text == pagina), "Título de " + pagina);
-                    Assert.AreEqual(pagina != "Ajustes", Boton(ventana, "Hoy").Visible);
+                    string titulo = pagina == "Mi mes" ? Money.MonthName(DateTime.Today) : pagina;
+                    Assert.IsTrue(Todos(ventana).OfType<Label>().Any(l => l.Visible && l.Text == titulo), "Título de " + pagina);
+                    Assert.AreEqual(pagina == "Mi mes", Boton(ventana, "Hoy").Visible);
                 }
             }
         }
@@ -82,17 +83,273 @@ namespace GestorFinancieroApp.Tests
             {
                 Mostrar(ventana);
                 Boton(ventana, "Mi mes").PerformClick();
-                Boton(ventana, "◀").PerformClick();
+                Boton(ventana, "‹").PerformClick();
                 string mes = Money.MonthName(DateTime.Today.AddMonths(-1));
                 Boton(ventana, "Ajustes").PerformClick();
                 Repository.UpdateInitialBalances(ana.Id, 4321.5m, 987.65m);
 
                 Boton(ventana, "Ahorros").PerformClick();
-                foreach (string texto in new[] { mes, Money.Format(987.65m) })
+                foreach (string texto in new[] { "Ahorros", Money.Format(987.65m) })
                     Assert.IsTrue(Todos(ventana).OfType<Label>().Any(l => l.Visible && l.Text == texto), texto);
                 Boton(ventana, "Mi mes").PerformClick();
-                foreach (string texto in new[] { mes, Money.Format(4321.5m) })
+                foreach (string texto in new[] { mes, "Total en la cuenta: " + Money.Format(4321.5m) })
                     Assert.IsTrue(Todos(ventana).OfType<Label>().Any(l => l.Visible && l.Text == texto), texto);
+            }
+        }
+
+        private static MainForm AbrirMiMes(User user, string apartado)
+        {
+            var ventana = new MainForm(user);
+            Mostrar(ventana);
+            Boton(ventana, "Mi mes").PerformClick();
+            Todos(ventana).OfType<SelectorOption>().Single(o => o.Text == apartado).PerformClick();
+            return ventana;
+        }
+
+        private static User ConUnGasto()
+        {
+            User ana = NuevoUsuario("ana@test.local");
+            int cenas = Repository.GetOrCreateCategory(ana.Id, "Cenas", "expense");
+            Repository.AddTransaction(ana.Id, cenas, DateTime.Today, 12.5m, 0, "Pizza");
+            Repository.SaveBudget(ana.Id, cenas, DateTime.Today.Year, DateTime.Today.Month, 50);
+            return ana;
+        }
+
+        [TestMethod]
+        [DataRow("Movimientos")]
+        [DataRow("Presupuestos")]
+        public void EditarYEliminar_SoloConUnaFilaElegida(string apartado)
+        {
+            using (MainForm ventana = AbrirMiMes(ConUnGasto(), apartado))
+            {
+                DataGridView tabla = Todos(ventana).OfType<DataGridView>().Single(g => g.Visible);
+                Button[] botones = Todos(ventana).OfType<Button>().Where(b => b.Visible && (b.Text == "Editar" || b.Text == "Eliminar")).ToArray();
+                Assert.AreEqual(2, botones.Length);
+                Assert.AreEqual(0, tabla.SelectedRows.Count);
+                Assert.IsTrue(botones.All(b => !b.Enabled));
+                tabla.Rows[0].Selected = true;
+                Assert.IsTrue(botones.All(b => b.Enabled));
+            }
+        }
+
+        [TestMethod]
+        [DataRow("Resumen", "Nuevo gasto")]
+        [DataRow("Movimientos", "Nuevo gasto")]
+        [DataRow("Presupuestos", "Nuevo presupuesto")]
+        public void CadaApartado_TieneUnSoloBotonPrincipal(string apartado, string principal)
+        {
+            using (MainForm ventana = AbrirMiMes(ConUnGasto(), apartado))
+            {
+                string[] visibles = Todos(ventana).OfType<AppButton>().Where(b => b.Visible && b.Kind == ButtonKind.Primary).Select(b => b.Text).ToArray();
+                CollectionAssert.AreEqual(new[] { principal }, visibles);
+                Assert.AreEqual(1, Todos(ventana).OfType<DataGridView>().Count(g => g.Visible));
+            }
+        }
+
+        [TestMethod]
+        [DataRow("Resumen", "Crear presupuesto")]
+        [DataRow("Movimientos", "Apuntar un gasto")]
+        [DataRow("Presupuestos", "Copiar los del mes anterior")]
+        public void SinDatos_SaleUnaFraseConSuBotonYNoUnaTablaVacia(string apartado, string boton)
+        {
+            using (MainForm ventana = AbrirMiMes(NuevoUsuario("ana@test.local"), apartado))
+            {
+                Assert.AreEqual(0, Todos(ventana).OfType<DataGridView>().Count(g => g.Visible));
+                Assert.AreEqual(1, Todos(ventana).OfType<EmptyState>().Count(e => e.Visible));
+                Assert.IsTrue(Boton(ventana, boton).Visible);
+            }
+        }
+
+        private static User ConMuchosGastos(int cuantos)
+        {
+            User ana = NuevoUsuario("ana@test.local");
+            int cenas = Repository.GetOrCreateCategory(ana.Id, "Cenas", "expense");
+            for (int i = 0; i < cuantos; i++) Repository.AddTransaction(ana.Id, cenas, DateTime.Today, i + 1, 0, "Gasto " + i);
+            return ana;
+        }
+
+        private static IncomeExpensesPage Pagina(MainForm ventana)
+        {
+            return Todos(ventana).OfType<IncomeExpensesPage>().Single();
+        }
+
+        private static DataGridView Tabla(MainForm ventana)
+        {
+            return Todos(ventana).OfType<DataGridView>().Single(g => g.Visible);
+        }
+
+        private static Button BotonVisible(MainForm ventana, string texto)
+        {
+            return Todos(ventana).OfType<Button>().Single(b => b.Visible && b.Text == texto);
+        }
+
+        [TestMethod]
+        public void AlEntrarEnUnaListaDesplazada_SeEligeUnaFilaQueSeVe()
+        {
+            using (MainForm ventana = AbrirMiMes(ConMuchosGastos(60), "Movimientos"))
+            {
+                DataGridView tabla = Tabla(ventana);
+                tabla.FirstDisplayedScrollingRowIndex = 30;
+                tabla.Select();
+                Assert.AreEqual(1, tabla.SelectedRows.Count);
+                Assert.IsTrue(tabla.SelectedRows[0].Displayed, "Fila " + tabla.SelectedRows[0].Index);
+            }
+        }
+
+        [TestMethod]
+        public void AlRecargar_SeConservanLaFilaElegidaYElFoco()
+        {
+            User ana = ConMuchosGastos(60);
+            using (MainForm ventana = AbrirMiMes(ana, "Movimientos"))
+            {
+                DataGridView tabla = Tabla(ventana);
+                IncomeExpensesPage pagina = Pagina(ventana);
+                Button editar = BotonVisible(ventana, "Editar");
+                tabla.CurrentCell = tabla.Rows[40].Cells[0];
+                var elegido = (TransactionRow)tabla.SelectedRows[0].Tag;
+                editar.Select();
+
+                pagina.Reload();
+                Assert.AreEqual(elegido.Id, ((TransactionRow)tabla.SelectedRows[0].Tag).Id);
+                Assert.IsTrue(tabla.SelectedRows[0].Displayed);
+                Assert.AreSame((Control)editar, pagina.ActiveControl);
+
+                // Si se eliminó, se elige la que ocupa su lugar.
+                Repository.DeleteTransaction(ana.Id, elegido.Id);
+                pagina.Reload();
+                Assert.AreEqual(40, tabla.SelectedRows[0].Index);
+
+                // En otro mes no queda nada elegido.
+                Repository.AddTransaction(ana.Id, elegido.CategoryId, DateTime.Today.AddMonths(-1), 5, 0, "");
+                Button anterior = Boton(ventana, "‹");
+                anterior.Select();
+                anterior.PerformClick();
+                Assert.AreEqual(1, tabla.RowCount);
+                Assert.AreEqual(0, tabla.SelectedRows.Count);
+                Assert.IsFalse(editar.Enabled);
+            }
+        }
+
+        [TestMethod]
+        public void SiSeOcultaElBotonConElFoco_PasaAAlgoQueSeVe()
+        {
+            User ana = NuevoUsuario("ana@test.local");
+            using (MainForm ventana = AbrirMiMes(ana, "Movimientos"))
+            {
+                IncomeExpensesPage pagina = Pagina(ventana);
+                Button apuntar = BotonVisible(ventana, "Apuntar un gasto");
+                apuntar.Select();
+                int cenas = Repository.GetOrCreateCategory(ana.Id, "Cenas", "expense");
+                Repository.AddTransaction(ana.Id, cenas, DateTime.Today, 5, 0, "");
+                Repository.SaveBudget(ana.Id, cenas, DateTime.Today.Year, DateTime.Today.Month, 50);
+                pagina.Reload();
+                Assert.AreSame((Control)Tabla(ventana), pagina.ActiveControl);
+
+                Repository.DeleteTransaction(ana.Id, ((TransactionRow)Tabla(ventana).Rows[0].Tag).Id);
+                pagina.Reload();
+                Assert.AreSame((Control)apuntar, pagina.ActiveControl);
+
+                Todos(ventana).OfType<SelectorOption>().Single(o => o.Text == "Resumen").PerformClick();
+                Button verTodos = BotonVisible(ventana, "Ver todos");
+                verTodos.Select();
+                verTodos.PerformClick();
+                Assert.IsTrue(Todos(ventana).OfType<SelectorOption>().Single(o => o.Text == "Presupuestos").Checked);
+                Assert.AreSame((Control)Tabla(ventana), pagina.ActiveControl);
+            }
+        }
+
+        [TestMethod]
+        [DataRow(Keys.Delete, "Eliminar gasto", 0)]
+        [DataRow(Keys.Delete, "Cancelar", 1)]
+        [DataRow(Keys.Enter, "Cancelar", 1)]
+        public void ConElTeclado_SuprEliminaEIntroEdita(Keys tecla, string boton, int quedan)
+        {
+            User ana = ConUnGasto();
+            // La página sola: la ventana principal abriría sus avisos del inicio.
+            using (var ventana = new Form { Size = new Size(1000, 600) })
+            using (var pagina = new IncomeExpensesPage(ana))
+            using (var reloj = new Timer { Interval = 50 })
+            {
+                Type cuadro = null;
+                reloj.Tick += (s, e) =>
+                {
+                    Form abierto = Application.OpenForms.Cast<Form>().LastOrDefault(f => f.Modal);
+                    if (abierto == null) return;
+                    Button b = cuadro == null ? Todos(abierto).OfType<Button>().FirstOrDefault(x => x.Text == boton) : null;
+                    cuadro = cuadro ?? abierto.GetType();
+                    if (b == null) abierto.Close(); else b.PerformClick();
+                };
+                ventana.Controls.Add(pagina);
+                Mostrar(ventana);
+                pagina.Reload();
+                Todos(pagina).OfType<SelectorOption>().Single(o => o.Text == "Movimientos").PerformClick();
+                DataGridView tabla = Todos(pagina).OfType<DataGridView>().Single(g => g.Visible);
+                tabla.Rows[0].Selected = true;
+                reloj.Start();
+                typeof(DataGridView).GetMethod("OnKeyDown", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
+                    .Invoke(tabla, new object[] { new KeyEventArgs(tecla) });
+                Assert.AreEqual(tecla == Keys.Enter ? typeof(TransactionDialog) : typeof(NoticeDialog), cuadro);
+                Assert.AreEqual(quedan, Repository.GetTransactions(ana.Id, DateTime.Today.Year, DateTime.Today.Month).Count);
+            }
+        }
+
+        [TestMethod]
+        [DataRow("Resumen")]
+        [DataRow("Movimientos")]
+        [DataRow("Presupuestos")]
+        public void EnLasListas_LosImportesMasGrandesNoSeCortan(string apartado)
+        {
+            User ana = NuevoUsuario("ana@test.local");
+            int piso = Repository.GetOrCreateCategory(ana.Id, "Piso", "expense"), salario = Repository.GetOrCreateCategory(ana.Id, "Salario", "income");
+            Repository.AddTransaction(ana.Id, piso, DateTime.Today, Money.Max, 0, "");
+            Repository.AddTransaction(ana.Id, salario, DateTime.Today, Money.Max, Money.Max, "");
+            Repository.SaveBudget(ana.Id, piso, DateTime.Today.Year, DateTime.Today.Month, Money.Max);
+            using (MainForm ventana = AbrirMiMes(ana, apartado))
+            {
+                ventana.Size = ventana.MinimumSize;
+                DataGridView tabla = Tabla(ventana);
+                foreach (DataGridViewColumn c in tabla.Columns)
+                    if (tabla.Rows.Cast<DataGridViewRow>().Any(r => Convert.ToString(r.Cells[c.Index].Value).Contains("€")))
+                        Assert.IsTrue(c.Width >= c.GetPreferredWidth(DataGridViewAutoSizeColumnMode.AllCells, true), c.HeaderText + ": " + c.Width);
+                Assert.IsTrue(tabla.Columns.Cast<DataGridViewColumn>().Sum(c => c.Width) <= tabla.ClientSize.Width, "Las columnas no caben");
+            }
+        }
+
+        [TestMethod]
+        public void ElResumen_MuestraLosImportesMasGrandesEnteros()
+        {
+            User ana = ConUnGasto();
+            int salario = Repository.GetOrCreateCategory(ana.Id, "Salario", "income"), piso = Repository.GetOrCreateCategory(ana.Id, "Piso", "expense");
+            Repository.UpdateInitialBalances(ana.Id, 0, 0);
+            Repository.AddTransaction(ana.Id, salario, DateTime.Today, 88888888.88m, 88888888.88m, "");
+            Repository.AddTransaction(ana.Id, piso, DateTime.Today, 88888888.88m, 0, "");
+            using (MainForm ventana = AbrirMiMes(ana, "Resumen"))
+            {
+                ventana.Size = ventana.MinimumSize;
+                IncomeExpensesPage pagina = Todos(ventana).OfType<IncomeExpensesPage>().Single();
+                Label[] importes = Todos(pagina).OfType<Label>().Where(l => l.Visible && l.Text.Contains("€")).ToArray();
+                Assert.AreEqual(5, importes.Length);
+                foreach (Label l in importes)
+                {
+                    int ancho = l.PreferredWidth;
+                    Assert.IsTrue(ancho <= l.Width && l.Right <= l.Parent.ClientSize.Width, l.Text + ": " + ancho + " en " + l.Bounds);
+                }
+            }
+        }
+
+        [TestMethod]
+        [DataRow("100000000", "El máximo es 99.999.999,99 €.")]
+        [DataRow("0", "Mal")]
+        [DataRow("99999999,99", "")]
+        public void UnImporteDemasiadoGrande_DiceElMaximo(string texto, string error)
+        {
+            using (var campo = new TextBox { Text = texto })
+            using (var filas = new FormGrid(200))
+            {
+                filas.AddRow("Importe (€)", campo);
+                decimal valor;
+                Assert.AreEqual(error.Length == 0, Ui.ReadAmount(filas, campo, "Mal", out valor));
+                Assert.AreEqual(error, filas.ErrorOf(campo).Replace('\u00A0', ' '));
             }
         }
 
@@ -102,7 +359,7 @@ namespace GestorFinancieroApp.Tests
             using (var ventana = new MainForm(NuevoUsuario("ana@test.local")))
             {
                 Mostrar(ventana);
-                foreach (string texto in new[] { "◀", "▶", "Hoy" })
+                foreach (string texto in new[] { "‹", "›", "Hoy" })
                 {
                     Button boton = Boton(ventana, texto);
                     Assert.IsTrue(boton.Parent.ClientRectangle.Contains(boton.Bounds), texto + ": " + boton.Bounds + " en " + boton.Parent.ClientRectangle);

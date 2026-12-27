@@ -22,7 +22,6 @@ namespace GestorFinancieroApp.UI
         {
             _user = user;
             Dock = DockStyle.Fill;
-            AutoScroll = true;
 
             var balances = Ui.SecondaryButton("Corregir saldos");
             var recovery = Ui.SecondaryButton("Crear código nuevo");
@@ -37,14 +36,17 @@ namespace GestorFinancieroApp.UI
             ShowBalances();
             var blocks = NewTable();
             blocks.Dock = DockStyle.Top;
-            blocks.Padding = new Padding(3, 11, 0, 0); // a la altura de las tarjetas de las otras páginas
+            blocks.Margin = Padding.Empty;
             AddBlock(blocks, "Perfil", Profile());
             AddBlock(blocks, "Dinero y seguridad",
                 Setting("Saldos de partida", _lblBalances, balances),
                 Setting("Código de recuperación", Help("Para volver a entrar si olvidas tu correo o tu contraseña."), recovery),
                 Setting("Copias de seguridad", Help("Guarda tus datos en un archivo o recupera una copia anterior."), backups));
             AddBlock(blocks, "Sesión", Setting("Cerrar sesión", Help("Vuelve a la pantalla de entrada. Tus datos se quedan guardados."), logout));
-            Controls.Add(blocks);
+            var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
+            scroll.Controls.Add(blocks);
+            Controls.Add(scroll);
+            Controls.Add(Ui.Header(Ui.PageTitle("Ajustes")));
         }
 
         // ------------------------------------------------------------------ Construcción de la interfaz

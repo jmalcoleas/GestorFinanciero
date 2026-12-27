@@ -68,6 +68,8 @@ namespace GestorFinancieroApp.UI
         private readonly ButtonKind _kind;
         private bool _hover;
 
+        internal ButtonKind Kind { get { return _kind; } }
+
         public AppButton(ButtonKind kind, string text)
         {
             _kind = kind;
@@ -175,6 +177,108 @@ namespace GestorFinancieroApp.UI
             if (Focused && ShowFocusCues) Shapes.Outline(e.Graphics, Rectangle.Inflate(ClientRectangle, -3, -3), 6, text, 2);
             TextRenderer.DrawText(e.Graphics, Text, Font, new Rectangle(TextLeft, 0, Width - TextLeft, Height), text,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
+        }
+    }
+
+    /// <summary>
+    /// Selector de apartados de una página: la opción activa va en seminegrita y subrayada. Es un grupo de opciones,
+    /// así que con el teclado se cambia con las flechas.
+    /// </summary>
+    internal sealed class Selector : FlowLayoutPanel
+    {
+        public const int BarHeight = 36;
+
+        public Selector(params SelectorOption[] options)
+        {
+            DoubleBuffered = true;
+            ResizeRedraw = true;
+            WrapContents = false;
+            Dock = DockStyle.Fill;
+            Margin = Padding.Empty;
+            Controls.AddRange(options);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            base.OnPaint(e);
+            using (var pen = new Pen(Theme.Current.Line)) e.Graphics.DrawLine(pen, 0, Height - 1, Width, Height - 1);
+        }
+    }
+
+    internal sealed class SelectorOption : RadioButton
+    {
+        private bool _hover;
+
+        public SelectorOption(string text)
+        {
+            SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
+            Text = text;
+            Font = Ui.Base;
+            Margin = new Padding(0, 0, 24, 0);
+            Cursor = Cursors.Hand;
+            // El ancho es el de la seminegrita, para que nada se mueva al cambiar de apartado.
+            Size = new Size(TextRenderer.MeasureText(text, Ui.Strong, Size.Empty, TextFormatFlags.NoPadding).Width + 4, Selector.BarHeight);
+        }
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            _hover = true;
+            base.OnMouseEnter(e);
+            Invalidate();
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            _hover = false;
+            base.OnMouseLeave(e);
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Theme t = Theme.Current;
+            Graphics g = e.Graphics;
+            g.Clear(Shapes.Behind(this));
+            using (var line = new SolidBrush(t.Line)) g.FillRectangle(line, 0, Height - 1, Width, 1);
+            if (Checked)
+                using (var mark = new SolidBrush(t.Primary)) g.FillRectangle(mark, 0, Height - 2, Width, 2);
+            if (Focused && ShowFocusCues) Shapes.Outline(g, new Rectangle(0, 3, Width, Height - 9), 6, t.Primary, 2);
+            TextRenderer.DrawText(g, Text, Checked ? Ui.Strong : Ui.Base, new Rectangle(0, 0, Width, Height - 3),
+                Checked || _hover ? t.Text : t.MutedText,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
+        }
+    }
+
+    /// <summary>Frase y botón que salen en lugar de una lista vacía.</summary>
+    internal sealed class EmptyState : TableLayoutPanel
+    {
+        public readonly Button Button;
+
+        public EmptyState(string text, Button button)
+        {
+            Button = button;
+            Dock = DockStyle.Fill;
+            Visible = false;
+            ColumnCount = 1;
+            RowCount = 4;
+            ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+            RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            RowStyles.Add(new RowStyle(SizeType.Percent, 50));
+            var phrase = new Label
+            {
+                Text = text,
+                AutoSize = true,
+                MaximumSize = new Size(440, 0),
+                Anchor = AnchorStyles.None,
+                TextAlign = ContentAlignment.MiddleCenter,
+                ForeColor = Theme.Current.MutedText,
+                Margin = new Padding(0, 0, 0, 12)
+            };
+            button.Anchor = AnchorStyles.None;
+            Controls.Add(phrase, 0, 1);
+            Controls.Add(button, 0, 2);
         }
     }
 
@@ -308,6 +412,16 @@ namespace GestorFinancieroApp.UI
             Height = 18;
         }
 
+        /// <summary>Dibuja la barra centrada en el espacio indicado. También la usan las tablas.</summary>
+        public static void Draw(Graphics g, Rectangle r, double ratio, Color fill)
+        {
+            int y = r.Y + (r.Height - BarHeight) / 2;
+            Shapes.Fill(g, new RectangleF(r.X, y, r.Width, BarHeight), BarHeight / 2f, Theme.Current.Line);
+            float done = (float)(Math.Min(ratio, 1.0) * r.Width);
+            // Con muy poco gastado, un punto del ancho de la barra: menos no se vería redondeado.
+            if (ratio > 0) Shapes.Fill(g, new RectangleF(r.X, y, Math.Max(done, BarHeight), BarHeight), BarHeight / 2f, fill);
+        }
+
         public void Set(double ratio, double expected, Color fill)
         {
             _ratio = Math.Max(0, ratio);
@@ -320,11 +434,7 @@ namespace GestorFinancieroApp.UI
         {
             Graphics g = e.Graphics;
             g.Clear(Shapes.Behind(this));
-            int y = (Height - BarHeight) / 2;
-            Shapes.Fill(g, new RectangleF(0, y, Width, BarHeight), BarHeight / 2f, Theme.Current.Line);
-            float done = (float)(Math.Min(_ratio, 1.0) * Width);
-            // Con muy poco gastado, un punto del ancho de la barra: menos no se vería redondeado.
-            if (_ratio > 0) Shapes.Fill(g, new RectangleF(0, y, Math.Max(done, BarHeight), BarHeight), BarHeight / 2f, _fill);
+            Draw(g, ClientRectangle, _ratio, _fill);
             if (_expected > 0 && _expected < 1)
             {
                 // Sobresale de la barra para que se vea igual sobre la parte llena y la vacía.

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Collections.Generic;
 using System.IO;
 using GestorFinancieroApp.Data;
@@ -11,6 +12,55 @@ namespace GestorFinancieroApp.Tests
     [TestClass]
     public class IndicatorTests
     {
+        [TestMethod]
+        [DataRow(100, 45, 50, false, "Vas bien")]
+        [DataRow(100, 45, 65, false, "Vas algo rápido")]
+        [DataRow(100, 45, 80, false, "Vas muy rápido")]
+        [DataRow(100, 45, 101, false, "Te has pasado")]
+        [DataRow(100, 45, 90, true, "Mes cumplido")]
+        [DataRow(40, 60, 90, true, "Bien en total")]
+        [DataRow(0, 0, 0, false, "Sin presupuestos")]
+        public void TuRitmo_ResumeElSemaforoEnPocasPalabras(int cenas, int ocio, int gastadoEnCenas, bool cerrado, string esperado)
+        {
+            // El día 15 de un mes de 30 debería llevarse gastada la mitad. El presupuesto total es la suma de los dos.
+            var presupuestos = new List<BudgetRow>();
+            if (cenas > 0) presupuestos.Add(new BudgetRow { CategoryName = "Cenas", Amount = cenas, Spent = gastadoEnCenas });
+            if (cerrado && ocio > 0) presupuestos.Add(new BudgetRow { CategoryName = "Ocio", Amount = ocio });
+            var hoy = cerrado ? new DateTime(2026, 5, 1) : new DateTime(2026, 4, 15);
+            Assert.AreEqual(esperado, Indicator.PaceText(presupuestos, new DateTime(2026, 4, 1), hoy));
+        }
+
+        [TestMethod]
+        [DataRow(10, "2026-04-15", "Te quedan este mes")]
+        [DataRow(-10, "2026-04-15", "Te has pasado este mes")]
+        [DataRow(0, "2026-05-01", "Te quedaron ese mes")]
+        [DataRow(-10, "2026-05-01", "Te pasaste ese mes")]
+        [DataRow(10, "2026-03-31", "Te quedan ese mes")]
+        public void LaCifraPrincipal_SeExplicaSegunElMesYElSigno(int queda, string hoy, string esperado)
+        {
+            Assert.AreEqual(esperado, Indicator.AvailableCaption(queda, new DateTime(2026, 4, 1), DateTime.Parse(hoy)));
+        }
+
+        [TestMethod]
+        public void TuRitmo_NoDiceQueVasBienSiElMesNoHaEmpezado()
+        {
+            var presupuestos = new List<BudgetRow> { new BudgetRow { CategoryName = "Cenas", Amount = 50 } };
+            Assert.AreEqual("Aún no ha empezado", Indicator.PaceText(presupuestos, new DateTime(2026, 5, 1), new DateTime(2026, 4, 30)));
+        }
+
+        [TestMethod]
+        public void EnElResumen_VanPrimeroLosPresupuestosQueEstanPeor()
+        {
+            var orden = Indicator.WorstFirst(new[]
+            {
+                new BudgetRow { CategoryName = "Ocio", Amount = 100, Spent = 50 },
+                new BudgetRow { CategoryName = "Cenas", Amount = 10, Spent = 12 },
+                new BudgetRow { CategoryName = "Casa", Amount = 200, Spent = 100 },
+                new BudgetRow { CategoryName = "Transporte", Amount = 80, Spent = 70 }
+            });
+            CollectionAssert.AreEqual(new[] { "Cenas", "Transporte", "Casa", "Ocio" }, orden.Select(b => b.CategoryName).ToArray());
+        }
+
         private static readonly DateTime Octubre = new DateTime(2026, 10, 1);
 
         [TestMethod]
