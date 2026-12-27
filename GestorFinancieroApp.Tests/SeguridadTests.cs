@@ -57,9 +57,9 @@ namespace GestorFinancieroApp.Tests
             _throttle = new LoginThrottle(() => _now);
         }
 
-        private void Fallar(int veces)
+        private void Fallar(int veces, string cuenta = "ana@test.local")
         {
-            for (int i = 0; i < veces; i++) _throttle.Failed();
+            for (int i = 0; i < veces; i++) _throttle.Failed(cuenta);
         }
 
         [TestMethod]
@@ -92,9 +92,40 @@ namespace GestorFinancieroApp.Tests
         public void EntrarBien_PoneLaCuentaACero()
         {
             Fallar(4);
-            _throttle.Succeeded();
+            _throttle.Succeeded("Ana@test.local");
             Fallar(4);
             Assert.AreEqual(TimeSpan.Zero, _throttle.Remaining);
+        }
+
+        [TestMethod]
+        public void EntrarEnOtraCuenta_NoBorraLosFallosDeEsta()
+        {
+            Fallar(4);
+            _throttle.Succeeded("luis@test.local");
+            Fallar(1);
+            Assert.AreEqual(TimeSpan.FromSeconds(30), _throttle.Remaining);
+        }
+
+        [TestMethod]
+        public void TrasTresHorasSinFallos_SeOlvidan()
+        {
+            Fallar(4);
+            _now += TimeSpan.FromMinutes(179);
+            Fallar(1);
+            Assert.AreEqual(TimeSpan.FromSeconds(30), _throttle.Remaining);
+
+            _now += TimeSpan.FromHours(3);
+            Fallar(4);
+            Assert.AreEqual(TimeSpan.Zero, _throttle.Remaining);
+        }
+
+        [TestMethod]
+        public void CambiarDeCorreoODeCodigo_NoEvitaLaEspera()
+        {
+            Fallar(2);
+            Fallar(2, "luis@test.local");
+            Fallar(1, "código K7QF");
+            Assert.AreEqual(TimeSpan.FromSeconds(30), _throttle.Remaining);
         }
 
         [TestMethod]
@@ -129,12 +160,21 @@ namespace GestorFinancieroApp.Tests
             Assert.IsTrue(PasswordHasher.NeedsUpgrade(antiguo));
 
             User user = Repository.CreateUser("Prueba", "a@test.local", antiguo, 0m, 0m);
-            Repository.UpdatePasswordHash(user.Id, PasswordHasher.Hash("claveAntigua1"));
+            Repository.UpdatePasswordHash(user.Id, antiguo, PasswordHasher.Hash("claveAntigua1"));
 
             string nuevo = Repository.FindUserByEmail("a@test.local").PasswordHash;
             Assert.IsTrue(nuevo.StartsWith("v1$600000$", StringComparison.Ordinal));
             Assert.IsFalse(PasswordHasher.NeedsUpgrade(nuevo));
             Assert.IsTrue(PasswordHasher.Verify("claveAntigua1", nuevo));
+        }
+
+        [TestMethod]
+        public void RenovarLaProteccion_NoPisaUnaContrasenaCambiadaEntretanto()
+        {
+            User user = NuevoUsuario("a@test.local");
+            Repository.UpdatePasswordHash(user.Id, "hash", "nueva");
+            Repository.UpdatePasswordHash(user.Id, "hash", "antigua renovada");
+            Assert.AreEqual("nueva", Repository.PasswordHashOf(user.Id));
         }
 
         [TestMethod]
@@ -344,6 +384,10 @@ namespace GestorFinancieroApp.Tests
         [DataRow("PRAGMA user_version = 99")]
         [DataRow("CREATE TRIGGER t AFTER INSERT ON users BEGIN DELETE FROM transactions; END")]
         [DataRow("DELETE FROM transactions; DELETE FROM budgets; DELETE FROM categories; DELETE FROM users")]
+        [DataRow("DROP INDEX ux_users_recovery_id")]
+        [DataRow("DROP INDEX ux_users_recovery_id; CREATE INDEX ux_users_recovery_id ON users (recovery_id)")]
+        [DataRow("ALTER TABLE users DROP COLUMN recovery_hash")]
+        [DataRow("DROP INDEX ux_users_recovery_id; ALTER TABLE users DROP COLUMN recovery_id; ALTER TABLE users DROP COLUMN recovery_hash")]
         public void CopiaMasNuevaManipuladaOVacia_SeRechazaSinTocarNada(string cambio)
         {
             Backups.Create(Copia);

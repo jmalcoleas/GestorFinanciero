@@ -18,6 +18,7 @@ namespace GestorFinancieroApp.Logic
         public const int MaxName = 100;
         public const int MaxEmail = 150;
         public const int MaxDescription = 255;
+        public const int MinPassword = 8;
         public static readonly DateTime MinDate = new DateTime(2000, 1, 1);
         public static readonly DateTime MaxDate = new DateTime(2100, 12, 31);
 

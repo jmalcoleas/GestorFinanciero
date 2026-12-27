@@ -77,7 +77,7 @@ erDiagram
 **Detalles**
 - `users`, `categories` y `transactions` tienen además `is_active`. Al eliminar un movimiento se pone a 0 en lugar de borrarlo.
 - `users`, `categories`, `transactions` y `budgets` guardan también la fecha de creación y la de modificación.
-- `recovery_id` son los 4 primeros caracteres del código de recuperación y dice de qué cuenta es. `recovery_hash` es el resto, protegido como la contraseña. Las dos están vacías si la cuenta aún no tiene código.
+- `recovery_id` son los 4 primeros caracteres del código de recuperación y dice de qué cuenta es. `recovery_hash` es el resto, protegido como la contraseña. Las dos están vacías si la cuenta aún no tiene código o acaba de gastarlo.
 - Un movimiento es ingreso o gasto según el tipo de su categoría.
 - Los totales no se guardan: se calculan a partir de los movimientos.
 - Hay un índice por usuario y fecha para que la lista del mes cargue rápido.

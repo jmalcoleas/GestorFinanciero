@@ -53,7 +53,7 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | `Indicator.cs` | Semáforo (`Indicator`) y formato del dinero (`Money`) |
 | `Validation.cs` | Reglas que cumplen los datos antes de guardarse, y `UserException`, el error con mensaje para el usuario |
 | **Security** | |
-| `LoginThrottle.cs` | Espera tras varias contraseñas incorrectas |
+| `LoginThrottle.cs` | Espera tras varias contraseñas o códigos incorrectos |
 | `PasswordHasher.cs` | Protección de contraseñas |
 | `RecoveryCode.cs` | Crea y lee los códigos de recuperación |
 | **UI** | |
@@ -66,6 +66,9 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | `BalancesDialog.cs` | Saldos de partida |
 | `BackupDialog.cs` | Hacer y recuperar copias de seguridad |
 | `RecoveryCodeDialog.cs` | Muestra un código de recuperación nuevo |
+| `RecoverAccountDialog.cs` | Volver a entrar con el código y poner una contraseña nueva |
+| `CurrentPasswordDialog.cs` | Pide la contraseña actual antes de un cambio delicado |
+| `AttemptLabel.cs` | Aviso en rojo y cuenta atrás de la espera, comunes a las pantallas que piden contraseña o código |
 | `CelebrationForm.cs` | Felicitación por mes cumplido |
 | `Ui.cs` | Colores, botones, tarjetas, tablas y avisos comunes |
 | **database** | |
@@ -116,9 +119,11 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | Tema | Cómo funciona |
 |---|---|
 | Contraseñas | PBKDF2-SHA256, 600.000 iteraciones y una sal distinta por usuario. Las guardadas con menos iteraciones se renuevan al entrar, sin cambiar la contraseña |
-| Intentos de login | Tras 5 fallos seguidos hay que esperar 30 segundos. Cada fallo posterior dobla la espera, hasta 15 minutos. Cuenta todos los correos juntos |
+| Intentos fallidos | Tras 5 fallos hay que esperar 30 segundos. Cada fallo posterior dobla la espera, hasta 15 minutos. El contador es el mismo para el login, el código de recuperación y la contraseña actual, y suma los fallos de todas las cuentas. Acertar solo borra los de ese correo o código, para que nadie ponga el contador a cero entrando en su cuenta. Se olvidan todos tras tres horas sin fallos nuevos |
 | Mensaje al fallar el login | No revela si el correo existe, y tarda lo mismo en los dos casos |
-| Código de recuperación 🕓 | 20 caracteres al azar. Los 4 primeros dicen de qué cuenta es y se guardan legibles. Los otros 16 son el secreto (80 bits) y se guardan protegidos como la contraseña. Así se comprueba una sola cuenta, sin necesitar el correo. Solo vale desde que el usuario confirma que lo ha apuntado, y crear otro anula el anterior. Al copiarlo se pide a Windows que no lo deje en el historial del portapapeles. Falta la pantalla para usarlo |
+| Código de recuperación | 20 caracteres al azar. Los 4 primeros dicen de qué cuenta es y se guardan legibles. Los otros 16 son el secreto (80 bits) y se guardan protegidos como la contraseña. Así se comprueba una sola cuenta, sin necesitar el correo. Solo vale desde que el usuario confirma que lo ha apuntado, si la contraseña no ha cambiado mientras tanto. Al copiarlo se pide a Windows que no lo deje en el historial del portapapeles |
+| Usar el código | La contraseña nueva se guarda y el código se gasta en la misma orden, así que no queda a medias ni sirve dos veces. El aviso es el mismo si no existe, está mal o ya se ha gastado. Si le faltan caracteres, se avisa de eso y no cuenta como intento |
+| Crear otro código | Exige la contraseña actual, también al guardarlo, y anula el anterior |
 | Inyección SQL | Consultas con parámetros |
 | Validación de datos | En las pantallas y otra vez en `Repository`, antes de guardar: importes, fechas, textos, correo y tipo |
 | Separación entre cuentas | Las consultas filtran por usuario. Al guardar se comprueba que la categoría y el movimiento son suyos |
@@ -127,10 +132,10 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | Copias a mano | Se comprueban al crearlas y al recuperarlas. Recuperar trabaja sobre un duplicado, guarda antes los datos actuales y, si falla, deja lo que había |
 | Datos dañados | Si `gestor.db` no se puede abrir, la app ofrece recuperar una copia |
 | Dependencias | Avisos con Dependabot cuando `.github/dependabot.yml` llegue a `master`, la rama que lee GitHub |
-| Cambiar el correo o la contraseña 🕓 | Se hará en Nuevo diseño, pidiendo antes la contraseña actual |
+| Cambiar el correo o la contraseña desde dentro 🕓 | Se hará en Nuevo diseño, pidiendo antes la contraseña actual |
 
 **Límites de estas medidas**
-- La espera del login vive en memoria: cerrar y abrir la app la reinicia. Frena a quien prueba a mano, no a quien tenga el archivo.
+- La espera por intentos fallidos vive en memoria: cerrar y abrir la app la reinicia. Frena a quien prueba a mano, no a quien tenga el archivo.
 - Las copias no van cifradas. Quien tenga el archivo puede leerlo y también cambiarlo, por ejemplo para poner su propia contraseña o su propio código de recuperación. No conviene recuperar una copia que haya pasado por otras manos.
 - Las copias automáticas y las que se hacen al recuperar se acumulan en `datos/copias`. Se pueden borrar a mano.
 
@@ -140,14 +145,15 @@ La app no se conecta a internet, así que no necesita cifrado de comunicaciones.
 
 ## Pruebas
 
-Hay 79 pruebas automáticas. Cubren:
+Hay 99 pruebas automáticas. Cubren:
 
 - Migraciones: base nueva, base existente, fallo a mitad, versión más nueva y segundo arranque.
 - Semáforo y mes cumplido.
 - Lectura de importes escritos por el usuario.
 - Contraseñas: comprobación, renovación de las antiguas y datos manipulados.
-- Código de recuperación: formato, código incorrecto, sustitución por otro, guardado protegido y actualización de datos anteriores.
-- Espera tras varios fallos.
+- Código de recuperación: formato, código incorrecto, guardado protegido y actualización de datos anteriores.
+- Recuperar la cuenta: cambia la contraseña, conserva los datos y gasta el código. Crear otro sin la contraseña actual se rechaza.
+- Espera tras varios fallos, también cambiando de cuenta.
 - Validación al guardar y separación entre cuentas.
 - Copias: hacer, recuperar, deshacer, y rechazo de archivos dañados, ajenos, manipulados o de una versión más nueva.
 - Avisos y registro sin datos personales.

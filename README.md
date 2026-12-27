@@ -61,6 +61,7 @@ Not yet available in the download.
 - [x] Traffic-light summary moved to the *Budgets* tab for a cleaner main page
 - [x] Manual backup and restore, checked before replacing any data
 - [x] Stronger password protection and a waiting time after repeated failed logins
+- [x] Recovery code to get back into an account when the email or password is forgotten, without internet
 - [x] Clearer error messages, stricter data checks and a local error log without personal data
 
 **Planned, in this order**
@@ -103,7 +104,7 @@ GestorFinanciero.sln          Solution: open this file in Visual Studio
 GestorFinancieroApp/          The application
 ├── Data/                     Database access (connection, repository, backups, error log)
 ├── Logic/                    Business rules: traffic-light indicator, money formatting, validation
-├── Security/                 Password hashing and login delay
+├── Security/                 Password hashing, recovery codes and login delay
 ├── UI/                       Windows, pages and dialogs
 ├── database/                 schema.sql (embedded SQLite schema) and the original SQL Server prototype
 └── Program.cs                Entry point

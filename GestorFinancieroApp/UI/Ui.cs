@@ -58,6 +58,21 @@ namespace GestorFinancieroApp.UI
             return l;
         }
 
+        /// <summary>Fila que ocupa las dos columnas, para textos y avisos.</summary>
+        public static void AddWide(TableLayoutPanel t, Control c)
+        {
+            int row = t.RowCount++;
+            t.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            t.Controls.Add(c, 0, row);
+            t.SetColumnSpan(c, 2);
+        }
+
+        /// <summary>Texto de ayuda que pasa a la línea siguiente al llegar al ancho indicado.</summary>
+        public static Label Paragraph(string text, Color color, int width)
+        {
+            return new Label { Text = text, AutoSize = true, MaximumSize = new Size(width, 0), ForeColor = color, Margin = new Padding(3, 8, 3, 8) };
+        }
+
         public static Button PrimaryButton(string text)
         {
             var b = new Button

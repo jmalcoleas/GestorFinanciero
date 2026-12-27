@@ -10,6 +10,7 @@ namespace GestorFinancieroApp.UI
     internal sealed class BackupDialog : Form
     {
         private const string Filter = "Copia de Gestor Financiero (*.db)|*.db";
+        private const int TextWidth = 440;
 
         /// <summary>True si se han sustituido los datos y hay que volver a entrar.</summary>
         public bool Restored { get; private set; }
@@ -44,24 +45,19 @@ namespace GestorFinancieroApp.UI
                 WrapContents = false,
                 Padding = new Padding(16, 12, 16, 4)
             };
-            body.Controls.Add(Paragraph("Guarda todos los datos en un archivo. Conviene hacerlo de vez en cuando y dejarlo " +
-                                        "fuera de este ordenador, por ejemplo en un USB."));
+            body.Controls.Add(Ui.Paragraph("Guarda todos los datos en un archivo. Conviene hacerlo de vez en cuando y dejarlo " +
+                                        "fuera de este ordenador, por ejemplo en un USB.", Indicator.Muted, TextWidth));
             body.Controls.Add(create);
-            body.Controls.Add(Paragraph("La copia no va cifrada: quien tenga el archivo puede leer tus cuentas. " +
-                                        "Guárdala en un sitio de confianza."));
-            body.Controls.Add(new Label { AutoSize = false, Width = 440, Height = 1, BackColor = Color.Gainsboro, Margin = new Padding(3, 12, 3, 12) });
-            body.Controls.Add(Paragraph("Sustituye los datos actuales de todas las cuentas por los de una copia. " +
-                                        "Los actuales se guardan antes, por si te arrepientes."));
+            body.Controls.Add(Ui.Paragraph("La copia no va cifrada: quien tenga el archivo puede leer tus cuentas. " +
+                                        "Guárdala en un sitio de confianza.", Indicator.Muted, TextWidth));
+            body.Controls.Add(new Label { AutoSize = false, Width = TextWidth, Height = 1, BackColor = Color.Gainsboro, Margin = new Padding(3, 12, 3, 12) });
+            body.Controls.Add(Ui.Paragraph("Sustituye los datos actuales de todas las cuentas por los de una copia. " +
+                                        "Los actuales se guardan antes, por si te arrepientes.", Indicator.Muted, TextWidth));
             body.Controls.Add(restore);
 
             Controls.Add(body);
             Controls.Add(Ui.ButtonBar(close));
             CancelButton = close;
-        }
-
-        private static Label Paragraph(string text)
-        {
-            return new Label { Text = text, AutoSize = true, MaximumSize = new Size(440, 0), ForeColor = Indicator.Muted, Margin = new Padding(3, 8, 3, 8) };
         }
 
         private void CreateBackup()
@@ -96,7 +92,8 @@ namespace GestorFinancieroApp.UI
                 if (MessageBox.Show(owner,
                         "Se sustituirán los datos actuales de TODAS las cuentas por los de esta copia:\n\n" + dlg.FileName +
                         "\n\nLo que hayas apuntado después de hacerla dejará de verse. Los datos actuales se guardarán en datos\\copias." +
-                        "\n\nDespués tendrás que entrar con el correo y la contraseña que tenías en esa copia. ¿Continuar?",
+                        "\n\nDespués tendrás que entrar con el correo y la contraseña que tenías en esa copia. " +
+                        "Valdrá el código de recuperación que tuvieras en esa copia. Si después creaste otro, ese dejará de valer. ¿Continuar?",
                         "Recuperar una copia", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
                         MessageBoxDefaultButton.Button2) != DialogResult.Yes) return false;
 

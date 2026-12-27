@@ -32,7 +32,7 @@ namespace GestorFinancieroApp.Security
         }
 
         /// <summary>
-        /// Separa un código en sus dos partes. Acepta minúsculas, y espacios o guiones en cualquier sitio.
+        /// Separa un código en sus dos partes. Acepta minúsculas, y no tiene en cuenta espacios, guiones ni otros signos.
         /// </summary>
         /// <returns>false si no tiene la forma de un código.</returns>
         public static bool TryParse(string text, out string id, out string secret)
@@ -41,7 +41,7 @@ namespace GestorFinancieroApp.Security
             var clean = new StringBuilder();
             foreach (char c in (text ?? "").ToUpperInvariant())
             {
-                if (c == '-' || char.IsWhiteSpace(c)) continue;
+                if (!char.IsLetterOrDigit(c)) continue; // Word, por ejemplo, cambia el guion por otro más largo
                 if (Alphabet.IndexOf(c) < 0 || clean.Length == Length) return false;
                 clean.Append(c);
             }

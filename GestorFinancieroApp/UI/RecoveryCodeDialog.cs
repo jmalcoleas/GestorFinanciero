@@ -3,7 +3,6 @@ using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
-using GestorFinancieroApp.Data;
 using GestorFinancieroApp.Logic;
 
 namespace GestorFinancieroApp.UI
@@ -16,14 +15,16 @@ namespace GestorFinancieroApp.UI
     {
         private const int TextWidth = 440;
 
-        private readonly int _userId;
         private readonly string _code;
+        private readonly Func<bool> _save;
         private readonly Button _copy = Ui.SecondaryButton("Copiar");
 
-        public RecoveryCodeDialog(int userId, string code)
+        /// <param name="keepsPrevious">Si la cuenta ya tiene un código que seguirá valiendo mientras no se confirme este.</param>
+        /// <param name="save">Guarda el código. Devuelve false si la cuenta ha cambiado y no se ha guardado.</param>
+        public RecoveryCodeDialog(string code, bool keepsPrevious, Func<bool> save)
         {
-            _userId = userId;
             _code = code;
+            _save = save;
 
             Text = "Tu código de recuperación";
             Font = Ui.Base;
@@ -52,14 +53,16 @@ namespace GestorFinancieroApp.UI
                 WrapContents = false,
                 Padding = new Padding(16, 12, 16, 4)
             };
-            body.Controls.Add(Paragraph("Sirve para volver a entrar si olvidas tu correo o tu contraseña.", SystemColors.ControlText));
+            body.Controls.Add(Ui.Paragraph("Sirve para volver a entrar si olvidas tu correo o tu contraseña.", SystemColors.ControlText, TextWidth));
             body.Controls.Add(box);
             body.Controls.Add(_copy);
-            body.Controls.Add(Paragraph("Guárdalo fuera de este ordenador, por ejemplo en un papel. No volverá a mostrarse, " +
-                                        "y quien lo tenga puede entrar en tu cuenta.", SystemColors.ControlText));
-            body.Controls.Add(Paragraph("Si pierdes la contraseña y también el código, no podrás recuperar la cuenta.", Indicator.Bad));
-            body.Controls.Add(Paragraph("Si lo dejas para más tarde, este código no valdrá y te daremos otro la próxima vez que entres.",
-                Indicator.Muted));
+            body.Controls.Add(Ui.Paragraph("Guárdalo fuera de este ordenador, por ejemplo en un papel. No volverá a mostrarse, " +
+                                        "y quien lo tenga puede entrar en tu cuenta.", SystemColors.ControlText, TextWidth));
+            body.Controls.Add(Ui.Paragraph("Si pierdes la contraseña y también el código, no podrás recuperar la cuenta.", Indicator.Bad, TextWidth));
+            body.Controls.Add(Ui.Paragraph(keepsPrevious
+                ? "Si lo dejas para más tarde, este código no valdrá y seguirá valiendo el que ya tenías."
+                : "Si lo dejas para más tarde, este código no valdrá y te daremos otro la próxima vez que entres.",
+                Indicator.Muted, TextWidth));
 
             var saved = Ui.PrimaryButton("Ya lo he guardado");
             var later = Ui.SecondaryButton("Más tarde");
@@ -74,11 +77,6 @@ namespace GestorFinancieroApp.UI
             // Sin AcceptButton a propósito: el Intro con el que se entra no debe confirmar algo que no se ha leído.
             ActiveControl = box;
             box.Select(0, 0); // que no salga todo el código marcado al abrir
-        }
-
-        private static Label Paragraph(string text, Color color)
-        {
-            return new Label { Text = text, AutoSize = true, MaximumSize = new Size(TextWidth, 0), ForeColor = color, Margin = new Padding(3, 8, 3, 8) };
         }
 
         private void CopyCode()
@@ -102,12 +100,12 @@ namespace GestorFinancieroApp.UI
         {
             bool saved = false;
             Cursor.Current = Cursors.WaitCursor;
-            bool ok = Ui.Guard(this, () => saved = Repository.SaveRecoveryCode(_userId, _code, false));
+            bool ok = Ui.Guard(this, () => saved = _save());
             Cursor.Current = Cursors.Default;
             if (!ok) return;
             if (!saved)
-                Ui.Warn(this, "Esta cuenta ya tiene un código, guardado desde otra ventana.\n" +
-                              "El que ves aquí no vale. Conserva el anterior.");
+                Ui.Warn(this, "Has cambiado el código o la contraseña desde otra ventana.\n" +
+                              "El código que ves aquí no vale. Si ya habías guardado otro, conserva ese.");
             DialogResult = saved ? DialogResult.OK : DialogResult.Cancel;
         }
 

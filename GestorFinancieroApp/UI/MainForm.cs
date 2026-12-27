@@ -92,9 +92,11 @@ namespace GestorFinancieroApp.UI
 
             var balances = SidebarButton("Saldos de partida");
             var backups = SidebarButton("Copias de seguridad");
+            var recovery = SidebarButton("Código de recuperación");
             var logout = SidebarButton("Cerrar sesión");
-            balances.Dock = backups.Dock = logout.Dock = DockStyle.Bottom;
+            balances.Dock = recovery.Dock = backups.Dock = logout.Dock = DockStyle.Bottom;
             backups.Click += (s, e) => OpenBackups();
+            recovery.Click += (s, e) => ReplaceRecoveryCode();
             balances.Click += (s, e) => EditInitialBalances();
             logout.Click += (s, e) => { LoggedOut = true; Close(); };
 
@@ -103,6 +105,7 @@ namespace GestorFinancieroApp.UI
             bar.Controls.Add(_navIncome);
             bar.Controls.Add(hello);
             bar.Controls.Add(balances);
+            bar.Controls.Add(recovery);
             bar.Controls.Add(backups);
             bar.Controls.Add(logout);
             return bar;
@@ -191,10 +194,38 @@ namespace GestorFinancieroApp.UI
         /// <summary>Muestra un código de recuperación a las cuentas que aún no tienen uno, sean nuevas o antiguas.</summary>
         private void OfferRecoveryCode()
         {
+            string code = null, passwordHash = null;
+            if (!Ui.Guard(this, () =>
+            {
+                if (Repository.HasRecoveryCode(_user.Id)) return;
+                passwordHash = Repository.PasswordHashOf(_user.Id);
+                code = Repository.NewRecoveryCode();
+            }) || code == null) return;
+            using (var dlg = new RecoveryCodeDialog(code, false, () => Repository.SaveRecoveryCode(_user.Id, code, passwordHash)))
+                dlg.ShowDialog(this);
+        }
+
+        /// <summary>Crea otro código. Pide antes la contraseña, por si alguien usa la sesión de otra persona.</summary>
+        private void ReplaceRecoveryCode()
+        {
+            string password;
+            using (var ask = new CurrentPasswordDialog(_user, "Crear otro código de recuperación",
+                "Escribe tu contraseña actual para crear un código nuevo. Si ya tienes uno, dejará de valer cuando " +
+                "confirmes que has guardado el nuevo."))
+            {
+                if (ask.ShowDialog(this) != DialogResult.OK) return;
+                password = ask.Password;
+            }
+
             string code = null;
-            if (!Ui.Guard(this, () => { if (!Repository.HasRecoveryCode(_user.Id)) code = Repository.NewRecoveryCode(); }) ||
-                code == null) return;
-            using (var dlg = new RecoveryCodeDialog(_user.Id, code)) dlg.ShowDialog(this);
+            bool hadCode = false;
+            if (!Ui.Guard(this, () =>
+            {
+                hadCode = Repository.HasRecoveryCode(_user.Id);
+                code = Repository.NewRecoveryCode();
+            })) return;
+            using (var dlg = new RecoveryCodeDialog(code, hadCode, () => Repository.ReplaceRecoveryCode(_user.Id, code, password)))
+                dlg.ShowDialog(this);
         }
 
         /// <summary>

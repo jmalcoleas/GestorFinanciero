@@ -1,12 +1,17 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
+using System.Linq;
 
 namespace GestorFinancieroApp.Security
 {
     /// <summary>
-    /// Frena a quien prueba contraseñas: tras 5 fallos seguidos hay que esperar 30 segundos, y cada fallo
-    /// posterior dobla la espera hasta un máximo de 15 minutos. Entrar bien pone la cuenta a cero.
-    /// Cuenta todos los correos juntos, para que cambiar de correo no sirva para saltárselo.
+    /// Frena a quien prueba contraseñas o códigos: tras 5 fallos hay que esperar 30 segundos, y cada fallo
+    /// posterior dobla la espera hasta un máximo de 15 minutos.
+    /// Se suman los fallos de todas las cuentas, para que cambiar de correo no sirva para saltárselo. Acertar solo
+    /// borra los de esa cuenta: así nadie pone el contador a cero entrando en la suya. Todos se olvidan tras
+    /// tres horas sin ninguno nuevo, para que las erratas de otro día no hagan esperar. Con menos tiempo, parar y
+    /// volver a empezar permitiría más intentos que cumplir las esperas.
     /// Vive en memoria: al cerrar la aplicación se reinicia.
     /// </summary>
     internal sealed class LoginThrottle
@@ -14,6 +19,7 @@ namespace GestorFinancieroApp.Security
         public const int FreeAttempts = 5;
         private static readonly TimeSpan FirstWait = TimeSpan.FromSeconds(30);
         private static readonly TimeSpan MaxWait = TimeSpan.FromMinutes(15);
+        private static readonly TimeSpan Memory = TimeSpan.FromHours(3);
 
         // Cronómetro y no la hora de Windows, que se puede cambiar para saltarse la espera.
         private static readonly Stopwatch Clock = Stopwatch.StartNew();
@@ -22,8 +28,8 @@ namespace GestorFinancieroApp.Security
         public static readonly LoginThrottle Current = new LoginThrottle(() => Clock.Elapsed);
 
         private readonly Func<TimeSpan> _now;
-        private int _failures;
-        private TimeSpan _lockedUntil;
+        private readonly Dictionary<string, int> _failures = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        private TimeSpan _lockedUntil, _lastFailure;
 
         public LoginThrottle(Func<TimeSpan> now)
         {
@@ -40,20 +46,27 @@ namespace GestorFinancieroApp.Security
             }
         }
 
-        public void Failed()
+        /// <param name="account">Correo o código con el que se ha probado. Solo se guarda en memoria.</param>
+        public void Failed(string account)
         {
-            _failures++;
-            if (_failures < FreeAttempts) return;
+            if (_now() - _lastFailure >= Memory) _failures.Clear();
+            _lastFailure = _now();
 
-            int doublings = Math.Min(_failures - FreeAttempts, 10);
+            int previous;
+            _failures.TryGetValue(account, out previous);
+            _failures[account] = previous + 1;
+
+            int total = _failures.Values.Sum();
+            if (total < FreeAttempts) return;
+
+            int doublings = Math.Min(total - FreeAttempts, 10);
             double seconds = Math.Min(FirstWait.TotalSeconds * Math.Pow(2, doublings), MaxWait.TotalSeconds);
             _lockedUntil = _now() + TimeSpan.FromSeconds(seconds);
         }
 
-        public void Succeeded()
+        public void Succeeded(string account)
         {
-            _failures = 0;
-            _lockedUntil = TimeSpan.Zero;
+            _failures.Remove(account);
         }
 
         /// <summary>Lo que falta en minutos y segundos, para la cuenta atrás: "0:30", "2:05".</summary>

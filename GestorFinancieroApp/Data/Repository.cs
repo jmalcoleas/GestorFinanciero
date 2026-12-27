@@ -155,20 +155,27 @@ namespace GestorFinancieroApp.Data
                 }
         }
 
-        /// <summary>Renueva la protección de la contraseña de un usuario que acaba de entrar.</summary>
-        public static void UpdatePasswordHash(int userId, string passwordHash)
+        /// <summary>
+        /// Renueva la protección de la contraseña de un usuario que acaba de entrar. Si entretanto se ha cambiado
+        /// desde otra ventana, no hace nada: la nueva no se puede pisar con la antigua.
+        /// </summary>
+        public static void UpdatePasswordHash(int userId, string previousHash, string passwordHash)
         {
             if (string.IsNullOrEmpty(passwordHash)) throw new ArgumentException("Falta la contraseña protegida.", "passwordHash");
             using (var cn = Open())
-            using (var cmd = Cmd(cn, "UPDATE users SET password_hash = @p, updated_at = CURRENT_TIMESTAMP WHERE id = @u",
-                "@p", passwordHash, "@u", userId))
+            using (var cmd = Cmd(cn,
+                "UPDATE users SET password_hash = @p, updated_at = CURRENT_TIMESTAMP WHERE id = @u AND password_hash = @old",
+                "@p", passwordHash, "@u", userId, "@old", previousHash))
                 cmd.ExecuteNonQuery();
         }
+
+        // Un identificador sin su secreto protegido no es un código: no serviría para entrar.
+        private const string HasCode = "(recovery_id IS NOT NULL AND COALESCE(recovery_hash, '') LIKE 'v1$%$%$%')";
 
         public static bool HasRecoveryCode(int userId)
         {
             using (var cn = Open())
-            using (var cmd = Cmd(cn, "SELECT COUNT(*) FROM users WHERE id = @u AND recovery_id IS NOT NULL", "@u", userId))
+            using (var cmd = Cmd(cn, "SELECT COUNT(*) FROM users WHERE id = @u AND " + HasCode, "@u", userId))
                 return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
         }
 
@@ -189,21 +196,50 @@ namespace GestorFinancieroApp.Data
                 }
         }
 
-        /// <summary>Guarda protegido el código de recuperación del usuario.</summary>
-        /// <param name="replace">Si ya tenía otro: true lo anula y false lo conserva.</param>
-        /// <returns>false si ya tenía otro y se ha conservado.</returns>
-        public static bool SaveRecoveryCode(int userId, string code, bool replace)
+        /// <summary>Guarda protegido el primer código de recuperación del usuario.</summary>
+        /// <param name="passwordHash">
+        /// El que tenía la cuenta al mostrar el código. Si la contraseña ha cambiado, un cuadro que se quedó abierto
+        /// en otra ventana ya no puede activar su código.
+        /// </param>
+        /// <returns>false si la cuenta ya tenía un código o ha cambiado: se conserva lo que había.</returns>
+        public static bool SaveRecoveryCode(int userId, string code, string passwordHash)
+        {
+            return StoreRecoveryCode(userId, code, "password_hash = @p AND NOT " + HasCode, "@p", passwordHash);
+        }
+
+        /// <summary>Guarda otro código de recuperación, y el anterior deja de servir. Exige la contraseña actual.</summary>
+        /// <returns>false si la contraseña no es correcta: no cambia nada.</returns>
+        public static bool ReplaceRecoveryCode(int userId, string code, string currentPassword)
+        {
+            string stored = PasswordHashOf(userId);
+            return PasswordHasher.Verify(currentPassword, stored) &&
+                   StoreRecoveryCode(userId, code, "password_hash = @p", "@p", stored);
+        }
+
+        private static bool StoreRecoveryCode(int userId, string code, string condition, params object[] conditionValues)
         {
             string id, secret;
             if (!RecoveryCode.TryParse(code, out id, out secret)) throw InvalidRecoveryCode();
+            var values = new List<object> { "@i", id, "@h", PasswordHasher.Hash(secret), "@u", userId };
+            values.AddRange(conditionValues);
             using (var cn = Open())
             using (var cmd = Cmd(cn,
-                "UPDATE users SET recovery_id = @i, recovery_hash = @h, updated_at = CURRENT_TIMESTAMP WHERE id = @u" +
-                (replace ? "" : " AND recovery_id IS NULL"),
-                "@i", id, "@h", PasswordHasher.Hash(secret), "@u", userId))
-                if (cmd.ExecuteNonQuery() > 0) return true;
-            if (HasRecoveryCode(userId)) return false;
-            throw new UserException("Esa cuenta ya no existe.");
+                "UPDATE users SET recovery_id = @i, recovery_hash = @h, updated_at = CURRENT_TIMESTAMP " +
+                "WHERE id = @u AND is_active = 1 AND " + condition, values.ToArray()))
+                return cmd.ExecuteNonQuery() > 0;
+        }
+
+        /// <summary>Comprueba la contraseña de quien ya ha entrado, antes de un cambio delicado.</summary>
+        public static bool CheckPassword(int userId, string password)
+        {
+            return PasswordHasher.Verify(password, PasswordHashOf(userId));
+        }
+
+        internal static string PasswordHashOf(int userId)
+        {
+            using (var cn = Open())
+            using (var cmd = Cmd(cn, "SELECT password_hash FROM users WHERE id = @u AND is_active = 1", "@u", userId))
+                return cmd.ExecuteScalar() as string;
         }
 
         private static ArgumentException InvalidRecoveryCode()
@@ -221,11 +257,17 @@ namespace GestorFinancieroApp.Data
         /// <returns>El usuario, o null si el código no es correcto.</returns>
         public static User FindUserByRecoveryCode(string code)
         {
+            string stored;
+            return FindUserByRecoveryCode(code, out stored);
+        }
+
+        private static User FindUserByRecoveryCode(string code, out string stored)
+        {
+            stored = null;
             string id, secret;
             if (!RecoveryCode.TryParse(code, out id, out secret)) return null;
 
             User found = null;
-            string stored = null;
             using (var cn = Open())
             using (var cmd = Cmd(cn,
                 "SELECT " + UserColumns + ", recovery_hash FROM users WHERE recovery_id = @i AND is_active = 1", "@i", id))
@@ -233,11 +275,30 @@ namespace GestorFinancieroApp.Data
                 if (r.Read())
                 {
                     found = ReadUser(r);
+                    found.PasswordHash = null; // aquí no hace falta
                     stored = r.IsDBNull(6) ? null : r.GetString(6);
                 }
 
             // Si no hay ninguna cuenta se comprueba igual contra una de relleno, para que tarde lo mismo.
             return PasswordHasher.Verify(secret, stored ?? PasswordHasher.Dummy) ? found : null;
+        }
+
+        /// <summary>
+        /// Pone una contraseña nueva con un código de recuperación y lo gasta. Las dos cosas van en la misma orden, y
+        /// solo si el código guardado sigue siendo el comprobado: ni se queda a medias ni sirve dos veces.
+        /// </summary>
+        /// <returns>El usuario, o null si el código no vale: no cambia nada.</returns>
+        public static User RecoverAccount(string code, string newPasswordHash)
+        {
+            if (string.IsNullOrEmpty(newPasswordHash)) throw new ArgumentException("Falta la contraseña protegida.", "newPasswordHash");
+            string stored;
+            User found = FindUserByRecoveryCode(code, out stored);
+            if (found == null) return null;
+            using (var cn = Open())
+            using (var cmd = Cmd(cn,
+                "UPDATE users SET password_hash = @p, recovery_id = NULL, recovery_hash = NULL, updated_at = CURRENT_TIMESTAMP " +
+                "WHERE id = @u AND is_active = 1 AND recovery_hash = @h", "@p", newPasswordHash, "@u", found.Id, "@h", stored))
+                return cmd.ExecuteNonQuery() > 0 ? found : null;
         }
 
         public static void UpdateInitialBalances(int userId, decimal initialBalance, decimal initialSavings)

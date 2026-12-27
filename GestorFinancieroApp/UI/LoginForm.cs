@@ -16,11 +16,8 @@ namespace GestorFinancieroApp.UI
         private readonly TextBox _balance = new TextBox { Text = "0" };
         private readonly TextBox _savings = new TextBox { Text = "0" };
         private Label _nameLabel, _pass2Label, _balanceLabel, _savingsLabel, _title;
-        private Button _submit, _toggle;
-
-        // Los avisos salen aquí, debajo de los campos. El alto es fijo para que la ventana no salte.
-        private readonly Label _error = new Label { AutoSize = false, Height = 44, ForeColor = Indicator.Bad };
-        private readonly Timer _countdown = new Timer { Interval = 200 };
+        private Button _submit, _toggle, _forgot;
+        private readonly AttemptLabel _error = new AttemptLabel();
         private bool _registerMode;
 
         public User User { get; private set; }
@@ -53,32 +50,40 @@ namespace GestorFinancieroApp.UI
             _pass2Label = Ui.AddRow(grid, "Repite contraseña", _pass2);
             _balanceLabel = Ui.AddRow(grid, "Dinero en la cuenta (€)", _balance);
             _savingsLabel = Ui.AddRow(grid, "Dinero ahorrado (€)", _savings);
-            _error.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            _error.Margin = new Padding(0, 6, 0, 0);
-            grid.Controls.Add(_error, 0, grid.RowCount++);
-            grid.SetColumnSpan(_error, 2);
+            _forgot = LinkButton("He olvidado mi correo o mi contraseña");
+            Ui.AddWide(grid, _error);
 
             _submit = Ui.PrimaryButton("Entrar");
-            _toggle = new Button
-            {
-                Text = "¿No tienes cuenta? Crear una",
-                AutoSize = true,
-                FlatStyle = FlatStyle.Flat,
-                ForeColor = Ui.Accent
-            };
-            _toggle.FlatAppearance.BorderSize = 0;
+            _toggle = LinkButton("¿No tienes cuenta? Crear una");
             _submit.Click += (s, e) => Submit();
             _toggle.Click += (s, e) => SetMode(!_registerMode);
-            _countdown.Tick += (s, e) => UpdateWait();
+            _forgot.Click += (s, e) => RecoverAccount();
+            _error.WaitingChanged += (s, e) => _submit.Enabled = !_error.Waiting;
             foreach (TextBox box in new[] { _name, _email, _pass, _pass2, _balance, _savings })
-                box.TextChanged += (s, e) => { if (!_countdown.Enabled) _error.Text = ""; };
+                box.TextChanged += (s, e) => _error.ClearError();
 
             // El orden de alta importa: lo último añadido se acopla primero.
+            var forgotBar = Ui.ButtonBar(_forgot);
+            forgotBar.FlowDirection = FlowDirection.LeftToRight;
+            forgotBar.Padding = new Padding(12, 0, 12, 0);
+            var buttons = Ui.ButtonBar(_submit, _toggle);
             Controls.Add(grid);
-            Controls.Add(Ui.ButtonBar(_submit, _toggle));
+            Controls.Add(forgotBar);
+            Controls.Add(buttons);
             Controls.Add(_title);
+            // Con el tabulador, después de la contraseña va Entrar.
+            grid.TabIndex = 0;
+            buttons.TabIndex = 1;
+            forgotBar.TabIndex = 2;
             AcceptButton = _submit;
             SetMode(false);
+        }
+
+        private static Button LinkButton(string text)
+        {
+            var b = new Button { Text = text, AutoSize = true, FlatStyle = FlatStyle.Flat, ForeColor = Ui.Accent };
+            b.FlatAppearance.BorderSize = 0;
+            return b;
         }
 
         private void SetMode(bool register)
@@ -88,40 +93,33 @@ namespace GestorFinancieroApp.UI
             _pass2.Visible = _pass2Label.Visible = register;
             _balance.Visible = _balanceLabel.Visible = register;
             _savings.Visible = _savingsLabel.Visible = register;
+            _forgot.Visible = !register;
             _submit.Text = register ? "Crear cuenta" : "Entrar";
             _toggle.Text = register ? "Ya tengo cuenta" : "¿No tienes cuenta? Crear una";
             _pass.Clear();
             _pass2.Clear();
             _error.Text = "";
-            UpdateWait();
+            _error.Applies = !register; // durante la espera se puede crear una cuenta, pero no entrar
         }
 
-        protected override void Dispose(bool disposing)
+        /// <summary>Con el código de recuperación se entra directamente. Si se cancela tras ver el correo, queda escrito.</summary>
+        private void RecoverAccount()
         {
-            if (disposing) _countdown.Dispose();
-            base.Dispose(disposing);
-        }
-
-        private void ShowError(string message, Control field)
-        {
-            _error.Text = message;
-            field.Focus();
-        }
-
-        /// <summary>
-        /// Mientras dura la espera por contraseñas incorrectas, muestra la cuenta atrás y desactiva Entrar.
-        /// Crear una cuenta sigue siendo posible.
-        /// </summary>
-        private void UpdateWait()
-        {
-            TimeSpan left = LoginThrottle.Current.Remaining;
-            bool waiting = !_registerMode && left > TimeSpan.Zero;
-            if (waiting)
-                _error.Text = "Demasiados intentos incorrectos.\nPodrás volver a probar en " + LoginThrottle.CountdownText(left) + ".";
-            else if (_countdown.Enabled)
-                _error.Text = "";
-            _submit.Enabled = !waiting;
-            _countdown.Enabled = waiting;
+            using (var dlg = new RecoverAccountDialog())
+            {
+                if (dlg.ShowDialog(this) == DialogResult.OK)
+                {
+                    User = dlg.User;
+                    DialogResult = DialogResult.OK;
+                    return;
+                }
+                if (dlg.Email.Length > 0)
+                {
+                    _email.Text = dlg.Email;
+                    _pass.Focus();
+                }
+            }
+            _error.UpdateWait(); // los fallos del código cuentan para la misma espera
         }
 
         private void Submit()
@@ -131,7 +129,7 @@ namespace GestorFinancieroApp.UI
 
             if (!Validation.IsEmail(email))
             {
-                ShowError("Escribe un correo válido.", _email);
+                _error.ShowError("Escribe un correo válido.", _email);
                 return;
             }
 
@@ -141,12 +139,8 @@ namespace GestorFinancieroApp.UI
 
         private void Login(string email, string pass)
         {
-            LoginThrottle throttle = LoginThrottle.Current;
-            if (throttle.Remaining > TimeSpan.Zero)
-            {
-                UpdateWait();
-                return;
-            }
+            _error.UpdateWait();
+            if (_error.Waiting) return;
 
             User found = null;
             bool valid = false;
@@ -163,15 +157,12 @@ namespace GestorFinancieroApp.UI
             // Mismo mensaje si falla el correo o la contraseña, para no revelar cuál de los dos es.
             if (!valid)
             {
-                throttle.Failed();
-                if (throttle.Remaining > TimeSpan.Zero) AppLog.Info("Espera activada por varias contraseñas incorrectas");
                 _pass.Clear();
-                ShowError("Correo o contraseña incorrectos.", _pass);
-                UpdateWait();
+                _error.Fail(email, "Correo o contraseña incorrectos.", _pass);
                 return;
             }
 
-            throttle.Succeeded();
+            LoginThrottle.Current.Succeeded(email);
             UpgradePassword(found, pass);
             found.PasswordHash = null;
             User = found;
@@ -187,7 +178,7 @@ namespace GestorFinancieroApp.UI
             if (!PasswordHasher.NeedsUpgrade(user.PasswordHash)) return;
             try
             {
-                Repository.UpdatePasswordHash(user.Id, PasswordHasher.Hash(pass));
+                Repository.UpdatePasswordHash(user.Id, user.PasswordHash, PasswordHasher.Hash(pass));
             }
             catch (Exception ex)
             {
@@ -198,15 +189,19 @@ namespace GestorFinancieroApp.UI
         private void Register(string email, string pass)
         {
             string name = _name.Text.Trim();
-            if (name.Length == 0) { ShowError("Escribe tu nombre.", _name); return; }
-            if (pass.Length < 8) { ShowError("La contraseña debe tener al menos 8 caracteres.", _pass); return; }
-            if (pass != _pass2.Text) { ShowError("Las contraseñas no coinciden.", _pass2); return; }
+            if (name.Length == 0) { _error.ShowError("Escribe tu nombre.", _name); return; }
+            if (pass.Length < Validation.MinPassword)
+            {
+                _error.ShowError("La contraseña debe tener al menos " + Validation.MinPassword + " caracteres.", _pass);
+                return;
+            }
+            if (pass != _pass2.Text) { _error.ShowError("Las contraseñas no coinciden.", _pass2); return; }
 
             decimal balance, savings;
             if (!Money.TryParse(_balance.Text, out balance) || balance < 0 || balance > Money.Max ||
                 !Money.TryParse(_savings.Text, out savings) || savings < 0 || savings > Money.Max)
             {
-                ShowError("El dinero en la cuenta y el ahorrado deben ser números de 0 o más (pon 0 si no tienes).", _balance);
+                _error.ShowError("El dinero en la cuenta y el ahorrado deben ser números de 0 o más (pon 0 si no tienes).", _balance);
                 return;
             }
 
@@ -219,7 +214,7 @@ namespace GestorFinancieroApp.UI
                 catch (UserException ex) { problem = ex.Message; } // por ejemplo, un correo que ya tiene cuenta
             });
             Cursor.Current = Cursors.Default;
-            if (problem != null) ShowError(problem, _email);
+            if (problem != null) _error.ShowError(problem, _email);
             if (!ok || created == null) return;
 
             User = created;

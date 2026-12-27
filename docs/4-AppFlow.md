@@ -20,8 +20,12 @@ flowchart TD
     B -->|Bien| C{¿Tienes cuenta?}
     C -->|Sí| D[Correo y contraseña]
     C -->|No| E[Crear cuenta con saldos de partida]
+    C -->|He olvidado mis datos| Q[Código de recuperación]
+    Q -->|Incorrecto| Q
+    Q -->|Correcto| P[Ver el correo y poner otra contraseña]
+    P --> F
     D -->|Incorrectos| D
-    D -->|5 fallos seguidos| W[Espera de 30 segundos o más]
+    D -->|5 fallos| W[Espera de 30 segundos o más]
     W --> D
     D -->|Correctos| F[Ventana principal]
     E --> F
@@ -30,9 +34,10 @@ flowchart TD
 ```
 
 1. La app abre `gestor.db`, o lo crea si no existe. Si los datos son de una versión anterior, hace una copia y los actualiza.
-2. **Con cuenta:** correo y contraseña. Si algo falla, el aviso sale en rojo en la misma pantalla y no dice cuál de los dos es incorrecto. Tras 5 fallos seguidos hay que esperar 30 segundos, y cada fallo más dobla la espera, hasta 15 minutos. Una cuenta atrás muestra lo que falta.
-3. **Sin cuenta:** nombre, correo, contraseña de 8 caracteres o más, dinero en la cuenta y dinero ahorrado. Se crean 9 categorías iniciales y se entra directamente.
-4. Al cerrar sesión se vuelve al login.
+2. **Con cuenta:** correo y contraseña. Si algo falla, el aviso sale en rojo en la misma pantalla y no dice cuál de los dos es incorrecto. Tras 5 fallos hay que esperar 30 segundos, y cada fallo más dobla la espera, hasta 15 minutos. Una cuenta atrás muestra lo que falta. Entrar bien borra los fallos de ese correo, no los de los demás. Todos se olvidan tras tres horas sin fallos nuevos.
+3. **Con cuenta, pero sin recordar el correo o la contraseña:** ver [Recuperar la cuenta](#recuperar-la-cuenta-).
+4. **Sin cuenta:** nombre, correo, contraseña de 8 caracteres o más, dinero en la cuenta y dinero ahorrado. Se crean 9 categorías iniciales y se entra directamente.
+5. Al cerrar sesión se vuelve al login.
 
 ## 2. Lo primero al entrar ✅
 
@@ -110,13 +115,28 @@ La app empieza en modo claro.
 5. **Saldos de partida:** se corrigen igual que ahora.
 6. **Cerrar sesión:** vuelve al login.
 
+## Recuperar la cuenta ✅
+
+1. En el login, pulsas **He olvidado mi correo o mi contraseña** y escribes tu código de recuperación.
+2. Si no es correcto, ya se ha usado o lo has cambiado por otro, sale el mismo aviso en rojo. Los fallos cuentan para la misma espera que los del login. Si le faltan caracteres, la app te lo dice y no cuenta como fallo.
+3. Si es correcto, ves tu correo y pones una contraseña nueva.
+4. Al pulsar **Guardar y entrar**, la contraseña cambia, el código deja de valer y entras. Tus datos no cambian. La app te muestra un código nuevo.
+5. Si solo habías olvidado el correo, pulsas **Cancelar** y entras con tu contraseña de siempre. El código sigue valiendo.
+
+Sin la contraseña y sin el código, la cuenta no se puede recuperar.
+
+## Crear otro código de recuperación ✅
+
+1. En la barra lateral, pulsas **Código de recuperación** y escribes tu contraseña actual.
+2. La app muestra un código nuevo. Al pulsar **Ya lo he guardado**, el anterior deja de valer. Con **Más tarde**, no cambia nada.
+
 ## Hacer y recuperar una copia de seguridad ✅
 
 Se abre con **Copias de seguridad**, en la barra lateral.
 
 1. **Hacer una copia:** eliges dónde guardarla. La app comprueba que ha quedado bien. Conviene que sea fuera del ordenador, por ejemplo en un USB.
 2. **Recuperar una copia:** eliges el archivo. La app comprueba que es válido y avisa de que sustituirá los datos actuales de todas las cuentas.
-3. Si aceptas, guarda antes una copia de los datos actuales, recupera la elegida y vuelve al login. Hay que entrar con el correo y la contraseña que había en esa copia.
+3. Si aceptas, guarda antes una copia de los datos actuales, recupera la elegida y vuelve al login. Hay que entrar con el correo y la contraseña que había en esa copia. Vale el código de recuperación que hubiera en esa copia, aunque ya se hubiera usado. Si después se creó otro, ese deja de valer.
 4. Si algo falla, se conservan los datos que había.
 
 ## 5. Intereses de los ahorros 🕓 Fase 3

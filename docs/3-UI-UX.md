@@ -188,7 +188,7 @@ Una sola página, sin apartados. De arriba abajo:
 |---|---|
 | **Perfil** | Foto o inicial, nombre y correo. Botones: Cambiar foto y Editar |
 | **Aspecto** | Interruptor de modo oscuro. El cambio es inmediato y se recuerda, también en el login. Desde la fase 6, también la mascota, si hay más de una |
-| **Dinero y seguridad** | Saldos de partida, contraseña y copias de seguridad, cada uno con su botón |
+| **Dinero y seguridad** | Saldos de partida, contraseña, código de recuperación y copias de seguridad, cada uno con su botón |
 | **Sesión** | Cerrar sesión, con el texto en color Mal |
 
 - No tiene botón principal: nada aquí es urgente.
@@ -200,9 +200,10 @@ Una sola página, sin apartados. De arriba abajo:
 - Todos los cuadros tienen el mismo aspecto: título, campos, ayuda corta y los botones abajo a la derecha.
 - Los avisos de la app siguen el tema, en lugar de usar los cuadros estándar de Windows.
 - **Intro** guarda y **Escape** cancela.
-- El login usa una tarjeta centrada sobre el fondo, con el nombre de la app. Los avisos salen en rojo debajo de los campos, sin abrir otra ventana ✅.
+- El login usa una tarjeta centrada sobre el fondo, con el nombre de la app. Los avisos salen en rojo debajo de los campos, sin abrir otra ventana ✅. Debajo, como botón de texto, «He olvidado mi correo o mi contraseña» ✅.
+- **Recuperar la cuenta** (ya funciona con el aspecto actual): dos pasos en el mismo cuadro. Primero el código. Si es correcto, el correo y los campos de la contraseña nueva.
 - **Inicio de mes** (fase 5): tres pasos cortos, uno por pantalla: ingreso, parte a ahorros y recordatorio de la inversión.
-- **Tu código de recuperación** (ya funciona con el aspecto actual): el código en grande, con Copiar debajo, y tres avisos cortos. Botones: Ya lo he guardado y Más tarde. Aquí Intro no confirma, para que nadie acepte sin leer.
+- **Tu código de recuperación** (ya funciona con el aspecto actual): el código en grande, con Copiar debajo, y tres avisos cortos. Botones: Ya lo he guardado y Más tarde. Aquí Intro no confirma, para que nadie acepte sin leer. Para crear otro, antes se pide la contraseña actual en un cuadro aparte.
 - **Copias de seguridad** (ya funciona con el aspecto actual): dos botones, hacer una copia y recuperarla. Recuperar avisa de que sustituye los datos actuales y guarda antes una copia de ellos.
 
 ## Tamaño
@@ -213,7 +214,7 @@ Ventana de 1120 × 720 al abrir, y de 1020 × 640 como mínimo. Todo debe caber 
 
 Hasta que se programe el nuevo diseño:
 
-- Barra lateral con Ingresos y gastos, Ahorros, Saldos de partida, Copias de seguridad y Cerrar sesión.
+- Barra lateral con Ingresos y gastos, Ahorros, Saldos de partida, Código de recuperación, Copias de seguridad y Cerrar sesión.
 - Cinco tarjetas iguales: Cuenta, Ingresos, A ahorros, Gastos y Disponible.
 - Pestañas Movimientos y Presupuestos. El semáforo está en Presupuestos.
 - Ahorros, con dos tarjetas y dos pestañas provisionales.

@@ -68,6 +68,7 @@ namespace GestorFinancieroApp.Data
                 File.SetAttributes(incoming, FileAttributes.Normal);
                 Check(incoming);
                 Db.Prepare(incoming, true); // La deja lista para esta versión antes de tocar los datos actuales.
+                CheckRecoveryColumns(incoming);
                 string saved = SaveCurrent(live);
                 Swap(incoming, live);
                 AppLog.Info("Copia de seguridad recuperada");
@@ -113,6 +114,22 @@ namespace GestorFinancieroApp.Data
             catch (SQLiteException ex)
             {
                 throw NotABackup(ex);
+            }
+        }
+
+        /// <summary>
+        /// Rechaza una copia que dice ser de esta versión pero a la que le falta lo que añadió la migración 2:
+        /// no se volvería a crear y el código de recuperación fallaría siempre.
+        /// </summary>
+        private static void CheckRecoveryColumns(string path)
+        {
+            using (var cn = new SQLiteConnection(Db.BuildConnectionString(path)))
+            {
+                cn.Open();
+                if (Count(cn, "SELECT COUNT(*) FROM pragma_table_info('users') WHERE name IN ('recovery_id', 'recovery_hash')") != 2 ||
+                    Count(cn, "SELECT COUNT(*) FROM pragma_index_list('users') i WHERE i.name = 'ux_users_recovery_id' AND i.\"unique\" = 1 " +
+                              "AND i.partial = 0 AND (SELECT group_concat(COALESCE(name, '?')) FROM pragma_index_info(i.name)) = 'recovery_id'") == 0)
+                    throw NotABackup(null);
             }
         }
 

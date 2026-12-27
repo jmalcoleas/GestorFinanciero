@@ -59,6 +59,9 @@
     <Compile Include="Security\LoginThrottle.cs" />
     <Compile Include="Security\PasswordHasher.cs" />
     <Compile Include="Security\RecoveryCode.cs" />
+    <Compile Include="UI\AttemptLabel.cs">
+      <SubType>Component</SubType>
+    </Compile>
     <Compile Include="UI\BackupDialog.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -71,6 +74,9 @@
     <Compile Include="UI\CelebrationForm.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="UI\CurrentPasswordDialog.cs">
+      <SubType>Form</SubType>
+    </Compile>
     <Compile Include="UI\IncomeExpensesPage.cs">
       <SubType>UserControl</SubType>
     </Compile>
@@ -81,6 +87,9 @@
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="UI\MainForm.cs">
+      <SubType>Form</SubType>
+    </Compile>
+    <Compile Include="UI\RecoverAccountDialog.cs">
       <SubType>Form</SubType>
     </Compile>
     <Compile Include="UI\RecoveryCodeDialog.cs">
