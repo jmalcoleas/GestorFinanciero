@@ -280,8 +280,8 @@ namespace GestorFinancieroApp.UI
         {
             BudgetRow b = SelectedBudget();
             if (b == null) { Ui.Warn(this, "Selecciona un presupuesto de la lista."); return; }
-            if (MessageBox.Show(this, "¿Eliminar el presupuesto «" + b.CategoryName + "»?\nLos gastos apuntados no se borran.",
-                    "Eliminar presupuesto", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            if (!Ui.Confirm(this, "Eliminar presupuesto", "¿Eliminar el presupuesto «" + b.CategoryName +
+                    "»?\nLos gastos apuntados no se borran.", "Eliminar presupuesto", true)) return;
             if (Ui.Guard(this, () => Repository.DeleteBudget(_user.Id, b.Id))) Reload();
         }
 
@@ -291,11 +291,10 @@ namespace GestorFinancieroApp.UI
             int copied = 0;
             if (!Ui.Guard(this, () => copied = Repository.CopyBudgets(_user.Id, prev.Year, prev.Month, _month.Year, _month.Month)))
                 return;
-            MessageBox.Show(this,
+            Ui.Inform(this, "Copiar presupuestos",
                 copied == 0
                     ? "No había presupuestos nuevos que copiar de " + Money.MonthName(prev) + "."
-                    : "Se copiaron " + copied + " presupuestos de " + Money.MonthName(prev) + ".",
-                "Copiar presupuestos", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    : "Se copiaron " + copied + " presupuestos de " + Money.MonthName(prev) + ".");
             Reload();
         }
 
@@ -322,9 +321,9 @@ namespace GestorFinancieroApp.UI
         {
             TransactionRow t = SelectedTransaction();
             if (t == null) { Ui.Warn(this, "Selecciona un movimiento de la lista."); return; }
-            if (MessageBox.Show(this, "¿Eliminar «" + (string.IsNullOrEmpty(t.Description) ? t.CategoryName : t.Description) +
-                                      "» por " + Money.Format(t.Amount) + "?",
-                    "Eliminar movimiento", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+            string action = t.IsIncome ? "Eliminar ingreso" : "Eliminar gasto";
+            if (!Ui.Confirm(this, action, "¿Eliminar «" + (string.IsNullOrEmpty(t.Description) ? t.CategoryName : t.Description) +
+                    "» por " + Money.Format(t.Amount) + "?", action, true)) return;
             if (Ui.Guard(this, () => Repository.DeleteTransaction(_user.Id, t.Id))) Reload();
         }
     }

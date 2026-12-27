@@ -10,7 +10,7 @@ namespace GestorFinancieroApp.Logic
     }
 
     /// <summary>
-    /// Reglas que deben cumplir los datos antes de guardarse. Las pantallas ya avisan mientras se escribe;
+    /// Reglas que deben cumplir los datos antes de guardarse. Las pantallas ya avisan al pulsar Guardar;
     /// esta es la última comprobación, para que nada incorrecto llegue a la base de datos.
     /// </summary>
     internal static class Validation
@@ -45,9 +45,14 @@ namespace GestorFinancieroApp.Logic
                 throw new UserException("La descripción no puede superar " + MaxDescription + " caracteres.");
         }
 
+        public static bool IsDate(DateTime date)
+        {
+            return date.Date >= MinDate && date.Date <= MaxDate;
+        }
+
         public static void Date(DateTime date)
         {
-            if (date.Date < MinDate || date.Date > MaxDate)
+            if (!IsDate(date))
                 throw new UserException("La fecha debe estar entre " + MinDate.Year + " y " + MaxDate.Year + ".");
         }
 

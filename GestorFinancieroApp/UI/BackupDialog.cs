@@ -68,8 +68,7 @@ namespace GestorFinancieroApp.UI
             {
                 if (dlg.ShowDialog(this) != DialogResult.OK) return;
                 if (Ui.Guard(this, () => Backups.Create(dlg.FileName)))
-                    MessageBox.Show(this, "Copia guardada y comprobada en:\n\n" + dlg.FileName, "Copias de seguridad",
-                        MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    Ui.Inform(this, "Copias de seguridad", "Copia guardada y comprobada en:\n\n" + dlg.FileName);
             }
         }
 
@@ -84,19 +83,17 @@ namespace GestorFinancieroApp.UI
             })
             {
                 if (dlg.ShowDialog(owner) != DialogResult.OK) return false;
-                if (MessageBox.Show(owner,
+                if (!Ui.Confirm(owner, "Recuperar una copia",
                         "Se sustituirán los datos actuales de TODAS las cuentas por los de esta copia:\n\n" + dlg.FileName +
                         "\n\nLo que hayas apuntado después de hacerla dejará de verse. Los datos actuales se guardarán en datos\\copias." +
                         "\n\nDespués tendrás que entrar con el correo y la contraseña que tenías en esa copia. " +
                         "Valdrá el código de recuperación que tuvieras en esa copia. Si después creaste otro, ese dejará de valer. ¿Continuar?",
-                        "Recuperar una copia", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
-                        MessageBoxDefaultButton.Button2) != DialogResult.Yes) return false;
+                        "Recuperar esta copia", true)) return false;
 
                 string saved = null;
                 if (!Ui.Guard(owner, () => saved = Backups.Restore(dlg.FileName))) return false;
-                MessageBox.Show(owner, "Copia recuperada." +
-                                       (saved == null ? "" : "\n\nLos datos que había están en:\n" + saved),
-                    "Recuperar una copia", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                Ui.Inform(owner, "Recuperar una copia",
+                    "Copia recuperada." + (saved == null ? "" : "\n\nLos datos que había están en:\n" + saved));
                 return true;
             }
         }

@@ -14,6 +14,7 @@ namespace GestorFinancieroApp.UI
     internal sealed class TransactionDialog : Form
     {
         private readonly int _userId;
+        private readonly FormGrid _grid = new FormGrid(280);
         private readonly ComboBox _type = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
         private readonly ComboBox _category = new ComboBox { DropDownStyle = ComboBoxStyle.DropDown, MaxLength = 100 };
         private readonly DateTimePicker _date = new DateTimePicker { Format = DateTimePickerFormat.Short };
@@ -21,7 +22,6 @@ namespace GestorFinancieroApp.UI
         private readonly TextBox _savings = new TextBox { Text = "0" };
         private readonly Label _split = new Label { AutoSize = false, Height = 22, ForeColor = Theme.Current.MutedText };
         private readonly TextBox _description = new TextBox { MaxLength = 255 };
-        private Label _savingsLabel;
 
         public int CategoryId { get; private set; }
         public DateTime Date { get; private set; }
@@ -45,7 +45,6 @@ namespace GestorFinancieroApp.UI
             _type.Enabled = !monthPrompt.HasValue;
             _type.SelectedIndexChanged += (s, e) => { _category.Text = ""; LoadCategories(); UpdateSavingsVisibility(); };
 
-            var grid = Ui.NewFormGrid(280);
             if (monthPrompt.HasValue)
             {
                 var intro = new Label
@@ -57,26 +56,29 @@ namespace GestorFinancieroApp.UI
                     Anchor = AnchorStyles.Left | AnchorStyles.Right,
                     ForeColor = Theme.Current.MutedText
                 };
-                grid.SetColumnSpan(intro, 2);
-                grid.Controls.Add(intro, 0, grid.RowCount++);
+                _grid.AddWide(intro);
             }
-            Ui.AddRow(grid, "Tipo", _type);
-            Ui.AddRow(grid, "Categoría", _category);
-            Ui.AddRow(grid, "Fecha", _date);
-            Ui.AddRow(grid, "Importe (€)", _amount);
-            _savingsLabel = Ui.AddRow(grid, "De ello a ahorros (€)", _savings);
+            _grid.AddRow("Tipo", _type);
+            _grid.AddRow("Categoría", _category);
+            _grid.AddRow("Fecha", _date);
+            _grid.AddRow("Importe (€)", _amount);
+            _grid.AddRow("De ello a ahorros (€)", _savings);
             _split.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            grid.Controls.Add(_split, 1, grid.RowCount++);
-            Ui.AddRow(grid, "Descripción", _description);
+            _grid.AddHint(_split);
+            _grid.AddRow("Descripción", _description);
 
-            _amount.TextChanged += (s, e) => UpdateSplit();
+            _amount.TextChanged += (s, e) =>
+            {
+                _grid.ClearError(_savings); // el máximo para ahorros depende del importe
+                UpdateSplit();
+            };
             _savings.TextChanged += (s, e) => UpdateSplit();
 
             var ok = Ui.PrimaryButton("Guardar");
             var cancel = Ui.SecondaryButton(monthPrompt.HasValue ? "Omitir este mes" : "Cancelar");
             ok.Click += (s, e) => Save();
             cancel.DialogResult = DialogResult.Cancel;
-            Controls.Add(grid);
+            Controls.Add(_grid);
             Controls.Add(Ui.ButtonBar(ok, cancel));
             AcceptButton = ok;
             CancelButton = cancel;
@@ -100,26 +102,19 @@ namespace GestorFinancieroApp.UI
 
         private void UpdateSavingsVisibility()
         {
-            Ui.ShowRow(_savingsLabel, _savings, IsIncome);
+            _grid.ShowRow(_savings, IsIncome);
             _split.Visible = IsIncome;
             UpdateSplit();
         }
 
         private void UpdateSplit()
         {
-            decimal amount, savings;
+            decimal amount, savings = 0;
             if (!IsIncome) return;
-            if (Money.TryParse(_amount.Text, out amount) && Money.TryParse(_savings.Text, out savings) &&
-                savings >= 0 && savings <= amount)
-            {
-                _split.ForeColor = Theme.Current.MutedText;
-                _split.Text = "A la cuenta: " + Money.Format(amount - savings);
-            }
-            else
-            {
-                _split.ForeColor = Theme.Current.Bad;
-                _split.Text = "Los ahorros no pueden superar el importe";
-            }
+            // Mientras se escribe no se riñe: lo que esté mal se explica al guardar.
+            bool valid = Money.TryParse(_amount.Text, out amount) && Money.TryParse(_savings.Text, out savings) &&
+                         savings >= 0 && savings <= amount;
+            _split.Text = valid ? "A la cuenta: " + Money.Format(amount - savings) : "";
         }
 
         private void LoadCategories()
@@ -134,15 +129,20 @@ namespace GestorFinancieroApp.UI
         {
             string category = _category.Text.Trim();
             decimal amount, savings = 0;
-            if (category.Length == 0) { Ui.Warn(this, "Elige o escribe una categoría."); return; }
+            if (category.Length == 0) { _grid.ShowError(_category, "Elige o escribe una categoría."); return; }
+            if (!Validation.IsDate(_date.Value))
+            {
+                _grid.ShowError(_date, "La fecha debe estar entre " + Validation.MinDate.Year + " y " + Validation.MaxDate.Year + ".");
+                return;
+            }
             if (!Money.TryParse(_amount.Text, out amount) || amount <= 0 || amount > Money.Max)
             {
-                Ui.Warn(this, "El importe debe ser un número mayor que 0 (por ejemplo 12,50).");
+                _grid.ShowError(_amount, "El importe debe ser mayor que 0, por ejemplo 12,50.");
                 return;
             }
             if (IsIncome && (!Money.TryParse(_savings.Text, out savings) || savings < 0 || savings > amount))
             {
-                Ui.Warn(this, "Lo que va a ahorros debe ser un número entre 0 y el importe del ingreso.");
+                _grid.ShowError(_savings, "Debe ser un número entre 0 y el importe del ingreso.");
                 return;
             }
 

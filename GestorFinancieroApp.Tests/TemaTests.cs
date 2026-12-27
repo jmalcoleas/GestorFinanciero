@@ -100,21 +100,105 @@ namespace GestorFinancieroApp.Tests
             using (var cuadro = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(-4000, 0), ShowInTaskbar = false })
             using (var campo = new TextBox())
             {
-                TableLayoutPanel filas = Ui.NewFormGrid(200);
-                Label etiqueta = Ui.AddRow(filas, "Correo", campo);
+                var filas = new FormGrid(200);
+                filas.AddRow("Correo", campo);
+                Label etiqueta = filas.Controls.OfType<Label>().First();
                 cuadro.Controls.Add(filas);
                 Assert.IsInstanceOfType(campo.Parent, typeof(FieldFrame));
                 Assert.AreEqual("Correo", campo.AccessibilityObject.Name, "El lector de pantalla debe decir qué campo es.");
                 cuadro.Show();
                 Assert.IsTrue(campo.Visible);
 
-                Ui.ShowRow(etiqueta, campo, false);
+                filas.ShowRow(campo, false);
                 Assert.IsFalse(etiqueta.Visible);
                 Assert.IsFalse(campo.Parent.Visible);
 
-                Ui.ShowRow(etiqueta, campo, true);
+                filas.ShowRow(campo, true);
                 Assert.IsTrue(etiqueta.Visible);
                 Assert.IsTrue(campo.Visible);
+            }
+        }
+
+        [TestMethod]
+        public void ErrorDeUnCampo_SaleDebajoYSeQuitaAlCorregirlo()
+        {
+            using (var cuadro = new Form { BackColor = Theme.Current.Card, StartPosition = FormStartPosition.Manual, Location = new Point(-4000, 0), ShowInTaskbar = false })
+            using (var campo = new TextBox())
+            {
+                var filas = new FormGrid(200);
+                filas.AddRow("Correo", campo);
+                cuadro.Controls.Add(filas);
+                cuadro.Show();
+
+                filas.ShowError(campo, "Escribe un correo válido.");
+                Label aviso = filas.Controls.OfType<Label>().Single(l => l.Text == "Escribe un correo válido.");
+                Assert.IsTrue(aviso.Visible);
+                Assert.IsTrue(aviso.Top >= campo.Parent.Bottom, "El error va debajo del campo.");
+                Assert.AreEqual(Theme.Current.Bad, aviso.ForeColor);
+                Assert.AreEqual(Theme.Current.Bad.ToArgb(), Pixel(campo.Parent, 0, campo.Parent.Height / 2));
+                Assert.AreEqual("Escribe un correo válido.", campo.AccessibleDescription);
+
+                campo.Text = "ana@example.com";
+                Assert.AreEqual("", filas.ErrorOf(campo));
+                Assert.IsFalse(aviso.Visible);
+                Assert.IsNull(campo.AccessibleDescription);
+                Assert.AreNotEqual(Theme.Current.Bad.ToArgb(), Pixel(campo.Parent, 0, campo.Parent.Height / 2));
+            }
+        }
+
+        [TestMethod]
+        [DataRow("1500,50", true)]
+        [DataRow("0", true)]
+        [DataRow("", false)]
+        [DataRow("-1", false)]
+        [DataRow("mucho", false)]
+        public void SaldoDePartida_ExplicaElErrorEnSuCampo(string texto, bool vale)
+        {
+            using (var campo = new TextBox { Text = texto })
+            using (var filas = new FormGrid(200))
+            {
+                filas.AddRow("Dinero ahorrado (€)", campo);
+                decimal valor;
+                Assert.AreEqual(vale, Ui.ReadBalance(filas, campo, out valor));
+                Assert.AreEqual(vale, filas.ErrorOf(campo).Length == 0);
+            }
+        }
+
+        [TestMethod]
+        [DataRow(true, "Cancelar")]
+        [DataRow(false, "Seguir")]
+        public void Pregunta_IntroNoConfirmaLoQueBorra(bool borra, string conIntro)
+        {
+            using (var aviso = new NoticeDialog("Título", "¿Seguro?", "Seguir", "Cancelar", borra))
+            {
+                Assert.AreEqual(conIntro, ((Button)aviso.AcceptButton).Text);
+                Assert.AreSame((Control)aviso.AcceptButton, aviso.ActiveControl);
+                Assert.AreEqual(DialogResult.Cancel, ((Button)aviso.CancelButton).DialogResult);
+                Assert.AreEqual("¿Seguro?", aviso.AccessibleDescription);
+            }
+        }
+
+        [TestMethod]
+        public void Aviso_CreceConElTextoYParteLasRutasLargas()
+        {
+            using (var corto = new NoticeDialog("Título", "Hecho.", "Entendido", null, false))
+            using (var largo = new NoticeDialog("Título", "Copia guardada en:\n\nC:\\" + new string('x', 240), "Entendido", null, false))
+            {
+                foreach (Form f in new Form[] { corto, largo })
+                {
+                    f.StartPosition = FormStartPosition.Manual;
+                    f.Location = new Point(-4000, 0);
+                    f.Show();
+                }
+                Assert.IsTrue(largo.Height > corto.Height + 60, "Una ruta larga necesita varias líneas.");
+                Assert.AreEqual(corto.Width, largo.Width);
+                Assert.IsTrue(corto.ClientSize.Width >= 420, "El aviso tiene que dejar sitio al texto.");
+                foreach (Form f in new Form[] { corto, largo })
+                {
+                    var boton = (Button)f.AcceptButton;
+                    Rectangle sitio = f.RectangleToClient(boton.Parent.RectangleToScreen(boton.Bounds));
+                    Assert.IsTrue(f.ClientRectangle.Contains(sitio), "El botón se sale del aviso: " + sitio);
+                }
             }
         }
 

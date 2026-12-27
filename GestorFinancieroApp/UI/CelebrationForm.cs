@@ -22,20 +22,19 @@ namespace GestorFinancieroApp.UI
 
             var header = new Label
             {
-                Text = "🎉  ¡Enhorabuena!",
+                Text = "¡Enhorabuena!",
                 Dock = DockStyle.Top,
                 Height = 70,
                 TextAlign = ContentAlignment.MiddleCenter,
                 BackColor = Theme.Current.Good,
                 ForeColor = Theme.Current.TagText,
-                Font = new Font("Segoe UI", 20f, FontStyle.Bold)
+                Font = Ui.MainFigure
             };
             var body = new Label
             {
                 Text = BuildMessage(userName, month, budgets),
                 Dock = DockStyle.Fill,
-                Padding = new Padding(24, 20, 24, 8),
-                Font = new Font("Segoe UI", 11f)
+                Padding = new Padding(24, 20, 24, 8)
             };
             var ok = Ui.PrimaryButton("¡Gracias!");
             ok.DialogResult = DialogResult.OK;

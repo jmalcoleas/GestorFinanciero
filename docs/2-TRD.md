@@ -69,10 +69,12 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | `RecoverAccountDialog.cs` | Volver a entrar con el código y poner una contraseña nueva |
 | `CurrentPasswordDialog.cs` | Pide la contraseña actual antes de un cambio delicado |
 | `AttemptLabel.cs` | Aviso en rojo y cuenta atrás de la espera, comunes a las pantallas que piden contraseña o código |
+| `NoticeDialog.cs` | Avisos y preguntas de la app |
+| `FormGrid.cs` | Filas de campos de los cuadros, con su error debajo |
 | `CelebrationForm.cs` | Felicitación por mes cumplido |
 | `Pieces.cs` | Piezas dibujadas por la app: botón, contorno de campo, tarjeta y barra de progreso |
 | `Theme.cs` | Los colores de los dos temas |
-| `Ui.cs` | Letras, cuadros, filas de campos, tablas y avisos comunes |
+| `Ui.cs` | Letras, cuadros, botones, tablas y formas de abrir un aviso |
 | **database** | |
 | `schema.sql` | Tablas de la versión 1. No se modifica |
 | `GestionFinanciera2.sql` | Prototipo antiguo de SQL Server, solo histórico |
@@ -94,6 +96,8 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 **Errores**
 - Los errores previstos usan `UserException`, con un mensaje escrito para el usuario.
 - Los demás pasan por `Ui.Guard`, que los apunta en el registro y muestra un aviso sin detalles técnicos.
+- Lo que hay que corregir en un campo se explica debajo de él con `FormGrid.ShowError`.
+- Los avisos y preguntas se abren con `Ui.Inform`, `Ui.Warn` y `Ui.Confirm`. El cuadro de Windows solo queda como último recurso, si el propio falla.
 - Nunca se apuntan en el registro datos escritos por el usuario.
 
 **Base de datos**
@@ -106,7 +110,7 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 - `UI\Theme.cs` guarda los colores de los dos temas, con las mismas piezas que la [guía de estilo](3-UI-UX.md#colores) ✅. Las pantallas los piden por su nombre a `Theme.Current` y nunca escriben un código de color. Las reglas de `Logic` no saben de colores.
 - De momento siempre se usa Ciruela.
 - El cambio de tema se aplicará sin reiniciar 🕓.
-- Windows dibuja en claro algunas piezas: barra de título, barras de desplazamiento, listas desplegables, calendario y avisos. Hay que adaptarlas o sustituirlas por piezas propias 🕓. Es la parte más delicada del modo oscuro.
+- Windows dibuja en claro algunas piezas: barra de título, barras de desplazamiento, listas desplegables y calendario. Hay que adaptarlas o sustituirlas por piezas propias 🕓. Es la parte más delicada del modo oscuro.
 
 **Mascotas** 🕓
 - Las imágenes van dentro del programa, reducidas para que no ocupe de más. No se aceptan imágenes del usuario.
@@ -139,9 +143,10 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | Cambiar el correo o la contraseña desde dentro 🕓 | Se hará en Nuevo diseño, pidiendo antes la contraseña actual |
 
 **Límites de estas medidas**
-- La espera por intentos fallidos vive en memoria: cerrar y abrir la app la reinicia. Frena a quien prueba a mano, no a quien tenga el archivo.
+- La espera por intentos fallidos vive en memoria: cerrar y abrir la app la reinicia, y abrirla dos veces da dos contadores. Frena a quien prueba a mano, no a quien tenga el archivo.
 - Las copias no van cifradas. Quien tenga el archivo puede leerlo y también cambiarlo, por ejemplo para poner su propia contraseña o su propio código de recuperación. No conviene recuperar una copia que haya pasado por otras manos.
 - Las copias automáticas y las que se hacen al recuperar se acumulan en `datos/copias`. Se pueden borrar a mano.
+- Al crear una cuenta, la app dice si ese correo ya tiene una. Al entrar no lo dice.
 
 **Un límite que conviene conocer:** la contraseña protege la entrada a la app, no el archivo. Quien pueda copiar `gestor.db` puede leer su contenido con otro programa. La protección recomendada es la del sistema: cuenta de Windows con contraseña y cifrado de disco. Cifrar el archivo dentro de la app queda descartado por ahora, porque complicaría llevarla a otro ordenador o supondría perder los datos al olvidar la contraseña.
 
@@ -149,12 +154,12 @@ La app no se conecta a internet, así que no necesita cifrado de comunicaciones.
 
 ## Pruebas
 
-Hay 115 pruebas automáticas. Cubren:
+Hay 130 pruebas automáticas. Cubren:
 
 - Migraciones: base nueva, base existente, fallo a mitad, versión más nueva y segundo arranque.
 - Semáforo y mes cumplido.
 - Colores: los dos temas completos y con el contraste mínimo de la guía de estilo.
-- Piezas: botón desactivado, campos que se ocultan y barra de progreso.
+- Piezas: botones, contornos, campos que se ocultan, errores debajo del campo, avisos y barra de progreso.
 - Lectura de importes escritos por el usuario.
 - Contraseñas: comprobación, renovación de las antiguas y datos manipulados.
 - Código de recuperación: formato, código incorrecto, guardado protegido y actualización de datos anteriores.

@@ -12,6 +12,7 @@ namespace GestorFinancieroApp.UI
         public static readonly Font Small = new Font("Segoe UI", 9f);
         public static readonly Font CardFigure = new Font("Segoe UI Semibold", 13f);
         public static readonly Font Title = new Font("Segoe UI Semibold", 15f);
+        public static readonly Font MainFigure = new Font("Segoe UI Semibold", 24f);
 
         /// <summary>Icono del ejecutable, para la barra de título y la barra de tareas.</summary>
         public static readonly Icon AppIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
@@ -27,51 +28,6 @@ namespace GestorFinancieroApp.UI
             f.MaximizeBox = f.MinimizeBox = f.ShowInTaskbar = false;
             f.AutoSize = true;
             f.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-        }
-
-        public static TableLayoutPanel NewFormGrid(int minInputWidth)
-        {
-            var t = new TableLayoutPanel
-            {
-                Dock = DockStyle.Fill,
-                AutoSize = true,
-                ColumnCount = 2,
-                Padding = new Padding(16, 16, 16, 8)
-            };
-            t.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-            t.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, minInputWidth));
-            return t;
-        }
-
-        public static Label AddRow(TableLayoutPanel t, string label, Control input)
-        {
-            input.AccessibleName = label; // para los lectores de pantalla
-            var box = input as TextBox;
-            if (box != null) input = new FieldFrame(box);
-            int row = t.RowCount++;
-            t.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            var l = new Label { Text = label, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 8, 14, 8) };
-            input.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-            input.Margin = new Padding(0, 6, 0, 6);
-            t.Controls.Add(l, 0, row);
-            t.Controls.Add(input, 1, row);
-            return l;
-        }
-
-        /// <summary>Muestra u oculta una fila hecha con AddRow, con su etiqueta y el contorno del campo.</summary>
-        public static void ShowRow(Label label, Control input, bool visible)
-        {
-            label.Visible = visible;
-            (input.Parent as FieldFrame ?? input).Visible = visible;
-        }
-
-        /// <summary>Fila que ocupa las dos columnas, para textos y avisos.</summary>
-        public static void AddWide(TableLayoutPanel t, Control c)
-        {
-            int row = t.RowCount++;
-            t.RowStyles.Add(new RowStyle(SizeType.AutoSize));
-            t.Controls.Add(c, 0, row);
-            t.SetColumnSpan(c, 2);
         }
 
         /// <summary>Texto de ayuda que pasa a la línea siguiente al llegar al ancho indicado.</summary>
@@ -101,6 +57,14 @@ namespace GestorFinancieroApp.UI
         public static Button DangerButton(string text)
         {
             return new AppButton(ButtonKind.Danger, text);
+        }
+
+        /// <summary>Lee un saldo de partida. Si no es un número de 0 o más, lo explica debajo del campo.</summary>
+        public static bool ReadBalance(FormGrid grid, TextBox box, out decimal value)
+        {
+            if (Money.TryParse(box.Text, out value) && value >= 0 && value <= Money.Max) return true;
+            grid.ShowError(box, "Escribe un número de 0 o más, por ejemplo 1500,00.");
+            return false;
         }
 
         /// <summary>Barra inferior de botones alineados a la derecha.</summary>
@@ -241,7 +205,36 @@ namespace GestorFinancieroApp.UI
 
         public static void Warn(IWin32Window owner, string message)
         {
-            MessageBox.Show(owner, message, "Revisa los datos", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+            Inform(owner, "Revisa los datos", message);
+        }
+
+        /// <summary>Aviso con un solo botón.</summary>
+        public static void Inform(IWin32Window owner, string title, string message)
+        {
+            ShowNotice(owner, new NoticeDialog(title, message, "Entendido", null, false));
+        }
+
+        /// <summary>Pregunta antes de hacer algo. Los botones dicen lo que hacen.</summary>
+        /// <param name="danger">Si borra o sustituye algo: Intro no lo confirma.</param>
+        public static bool Confirm(IWin32Window owner, string title, string message, string action, bool danger, string cancel = "Cancelar")
+        {
+            return ShowNotice(owner, new NoticeDialog(title, message, action, cancel, danger));
+        }
+
+        private static bool ShowNotice(IWin32Window owner, NoticeDialog dialog)
+        {
+            using (dialog)
+            {
+                var window = owner as Control;
+                if (owner == null || window != null && !window.Visible) // un cuadro que falla antes de llegar a verse
+                    dialog.StartPosition = FormStartPosition.CenterScreen;
+                if (owner == null) // aún no hay ninguna ventana de la app detrás
+                {
+                    dialog.ShowInTaskbar = true;
+                    dialog.Icon = AppIcon;
+                }
+                return dialog.ShowDialog(owner) == DialogResult.OK;
+            }
         }
 
         /// <summary>Ejecuta una acción mostrando un aviso claro si falla, en vez de cerrar la aplicación.</summary>
@@ -267,7 +260,17 @@ namespace GestorFinancieroApp.UI
 
         public static void ShowError(IWin32Window owner, Exception ex)
         {
-            MessageBox.Show(owner, ErrorMessages.For(ex), "Gestor Financiero", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            string message = ErrorMessages.For(ex);
+            try
+            {
+                Inform(owner, "Gestor Financiero", message);
+            }
+            catch (Exception failure)
+            {
+                // Si falla hasta el aviso propio, el de Windows es el último recurso para no quedarse callado.
+                AppLog.Error("Mostrar un aviso", failure);
+                MessageBox.Show(message, "Gestor Financiero", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
     }
 }

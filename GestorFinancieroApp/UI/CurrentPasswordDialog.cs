@@ -19,10 +19,10 @@ namespace GestorFinancieroApp.UI
             Text = title;
             Ui.SetUpDialog(this);
 
-            var grid = Ui.NewFormGrid(260);
-            Ui.AddWide(grid, Ui.Paragraph(explanation, Theme.Current.Text, 390));
-            Ui.AddRow(grid, "Contraseña actual", _pass);
-            Ui.AddWide(grid, _error);
+            var grid = new FormGrid(260);
+            grid.AddWide(Ui.Paragraph(explanation, Theme.Current.Text, 390));
+            grid.AddRow("Contraseña actual", _pass);
+            grid.AddWide(_error);
 
             var next = Ui.PrimaryButton("Continuar");
             var cancel = Ui.SecondaryButton("Cancelar");

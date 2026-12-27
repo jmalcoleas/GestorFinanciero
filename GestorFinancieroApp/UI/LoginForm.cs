@@ -9,13 +9,13 @@ namespace GestorFinancieroApp.UI
 {
     internal sealed class LoginForm : Form
     {
+        private readonly FormGrid _grid = new FormGrid(260);
         private readonly TextBox _name = new TextBox { MaxLength = Validation.MaxName };
         private readonly TextBox _email = new TextBox { MaxLength = Validation.MaxEmail };
         private readonly TextBox _pass = new TextBox { UseSystemPasswordChar = true, MaxLength = 100 };
         private readonly TextBox _pass2 = new TextBox { UseSystemPasswordChar = true, MaxLength = 100 };
         private readonly TextBox _balance = new TextBox { Text = "0" };
         private readonly TextBox _savings = new TextBox { Text = "0" };
-        private Label _nameLabel, _pass2Label, _balanceLabel, _savingsLabel, _title;
         private Button _submit, _toggle, _forgot;
         private readonly AttemptLabel _error = new AttemptLabel();
         private bool _registerMode;
@@ -27,7 +27,7 @@ namespace GestorFinancieroApp.UI
             Text = "Gestor Financiero";
             Icon = Ui.AppIcon;
             Font = Ui.Base;
-            BackColor = Theme.Current.Card;
+            BackColor = Theme.Current.Background;
             ForeColor = Theme.Current.Text;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             StartPosition = FormStartPosition.CenterScreen;
@@ -35,25 +35,24 @@ namespace GestorFinancieroApp.UI
             AutoSize = true;
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
 
-            _title = new Label
+            var title = new Label
             {
                 Text = "Gestor Financiero",
-                Font = new Font("Segoe UI", 18f, FontStyle.Bold),
+                Font = Ui.Title,
                 ForeColor = Theme.Current.Primary,
                 AutoSize = true,
                 Dock = DockStyle.Top,
-                Padding = new Padding(16, 16, 16, 0)
+                Padding = new Padding(14, 12, 16, 0)
             };
 
-            var grid = Ui.NewFormGrid(240);
-            _nameLabel = Ui.AddRow(grid, "Nombre", _name);
-            Ui.AddRow(grid, "Correo", _email);
-            Ui.AddRow(grid, "Contraseña", _pass);
-            _pass2Label = Ui.AddRow(grid, "Repite contraseña", _pass2);
-            _balanceLabel = Ui.AddRow(grid, "Dinero en la cuenta (€)", _balance);
-            _savingsLabel = Ui.AddRow(grid, "Dinero ahorrado (€)", _savings);
+            _grid.AddRow("Nombre", _name);
+            _grid.AddRow("Correo", _email);
+            _grid.AddRow("Contraseña", _pass);
+            _grid.AddRow("Repite contraseña", _pass2);
+            _grid.AddRow("Dinero en la cuenta (€)", _balance);
+            _grid.AddRow("Dinero ahorrado (€)", _savings);
             _forgot = Ui.TextButton("He olvidado mi correo o mi contraseña");
-            Ui.AddWide(grid, _error);
+            _grid.AddWide(_error);
 
             _submit = Ui.PrimaryButton("Entrar");
             _toggle = Ui.TextButton("¿No tienes cuenta? Crear una");
@@ -63,18 +62,23 @@ namespace GestorFinancieroApp.UI
             _error.WaitingChanged += (s, e) => _submit.Enabled = !_error.Waiting;
             foreach (TextBox box in new[] { _name, _email, _pass, _pass2, _balance, _savings })
                 box.TextChanged += (s, e) => _error.ClearError();
+            _pass.TextChanged += (s, e) => _grid.ClearError(_pass2); // si no coincidían, puede que ahora sí
 
             // El orden de alta importa: lo último añadido se acopla primero.
             var forgotBar = Ui.ButtonBar(_forgot);
             forgotBar.FlowDirection = FlowDirection.LeftToRight;
-            forgotBar.Padding = new Padding(12, 0, 12, 0);
+            forgotBar.Padding = new Padding(4, 0, 12, 0);
             var buttons = Ui.ButtonBar(_submit, _toggle);
-            Controls.Add(grid);
-            Controls.Add(forgotBar);
-            Controls.Add(buttons);
-            Controls.Add(_title);
+            var card = new CardPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Location = new Point(24, 24) };
+            card.Padding = new Padding(8); // para que el contenido no tape las esquinas redondeadas
+            card.Controls.Add(_grid);
+            card.Controls.Add(forgotBar);
+            card.Controls.Add(buttons);
+            card.Controls.Add(title);
+            Padding = new Padding(24);
+            Controls.Add(card);
             // Con el tabulador, después de la contraseña va Entrar.
-            grid.TabIndex = 0;
+            _grid.TabIndex = 0;
             buttons.TabIndex = 1;
             forgotBar.TabIndex = 2;
             AcceptButton = _submit;
@@ -84,15 +88,18 @@ namespace GestorFinancieroApp.UI
         private void SetMode(bool register)
         {
             _registerMode = register;
-            Ui.ShowRow(_nameLabel, _name, register);
-            Ui.ShowRow(_pass2Label, _pass2, register);
-            Ui.ShowRow(_balanceLabel, _balance, register);
-            Ui.ShowRow(_savingsLabel, _savings, register);
+            _grid.ShowRow(_name, register);
+            _grid.ShowRow(_pass2, register);
+            _grid.ShowRow(_balance, register);
+            _grid.ShowRow(_savings, register);
             _forgot.Visible = !register;
+            _error.Visible = !register; // al crear la cuenta, cada error sale en su campo
             _submit.Text = register ? "Crear cuenta" : "Entrar";
             _toggle.Text = register ? "Ya tengo cuenta" : "¿No tienes cuenta? Crear una";
             _pass.Clear();
             _pass2.Clear();
+            _grid.ClearError(_email);
+            _grid.ClearError(_pass); // si ya estaba vacía, vaciarla no quita su error
             _error.Text = "";
             _error.Applies = !register; // durante la espera se puede crear una cuenta, pero no entrar
         }
@@ -124,7 +131,7 @@ namespace GestorFinancieroApp.UI
 
             if (!Validation.IsEmail(email))
             {
-                _error.ShowError("Escribe un correo válido.", _email);
+                _grid.ShowError(_email, "Escribe un correo como ana@ejemplo.com.");
                 return;
             }
 
@@ -184,21 +191,16 @@ namespace GestorFinancieroApp.UI
         private void Register(string email, string pass)
         {
             string name = _name.Text.Trim();
-            if (name.Length == 0) { _error.ShowError("Escribe tu nombre.", _name); return; }
+            if (name.Length == 0) { _grid.ShowError(_name, "Escribe tu nombre."); return; }
             if (pass.Length < Validation.MinPassword)
             {
-                _error.ShowError("La contraseña debe tener al menos " + Validation.MinPassword + " caracteres.", _pass);
+                _grid.ShowError(_pass, "Pon al menos " + Validation.MinPassword + " caracteres.");
                 return;
             }
-            if (pass != _pass2.Text) { _error.ShowError("Las contraseñas no coinciden.", _pass2); return; }
+            if (pass != _pass2.Text) { _grid.ShowError(_pass2, "Las contraseñas no coinciden."); return; }
 
             decimal balance, savings;
-            if (!Money.TryParse(_balance.Text, out balance) || balance < 0 || balance > Money.Max ||
-                !Money.TryParse(_savings.Text, out savings) || savings < 0 || savings > Money.Max)
-            {
-                _error.ShowError("El dinero en la cuenta y el ahorrado deben ser números de 0 o más (pon 0 si no tienes).", _balance);
-                return;
-            }
+            if (!Ui.ReadBalance(_grid, _balance, out balance) || !Ui.ReadBalance(_grid, _savings, out savings)) return;
 
             User created = null;
             string problem = null;
@@ -209,7 +211,7 @@ namespace GestorFinancieroApp.UI
                 catch (UserException ex) { problem = ex.Message; } // por ejemplo, un correo que ya tiene cuenta
             });
             Cursor.Current = Cursors.Default;
-            if (problem != null) _error.ShowError(problem, _email);
+            if (problem != null) _grid.ShowError(_email, problem);
             if (!ok || created == null) return;
 
             User = created;

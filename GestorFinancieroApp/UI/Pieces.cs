@@ -133,6 +133,7 @@ namespace GestorFinancieroApp.UI
         private const int SidePadding = 10;
 
         private readonly TextBox _box;
+        private bool _hasError;
 
         public FieldFrame(TextBox box, int height = 34)
         {
@@ -148,6 +149,17 @@ namespace GestorFinancieroApp.UI
             box.GotFocus += (s, e) => Invalidate();
             box.LostFocus += (s, e) => Invalidate();
             Controls.Add(box);
+        }
+
+        /// <summary>Pinta el contorno en color Mal.</summary>
+        public bool HasError
+        {
+            get { return _hasError; }
+            set
+            {
+                _hasError = value;
+                Invalidate();
+            }
         }
 
         // Un campo que no se puede cambiar toma el color del fondo de la ventana.
@@ -171,7 +183,7 @@ namespace GestorFinancieroApp.UI
             e.Graphics.Clear(Shapes.Behind(this));
             Shapes.Fill(e.Graphics, ClientRectangle, Radius, Fill);
             Shapes.Outline(e.Graphics, ClientRectangle, Radius,
-                _box.Focused ? Theme.Current.Primary : Theme.Current.Border, _box.Focused ? 2 : 1);
+                _hasError ? Theme.Current.Bad : _box.Focused ? Theme.Current.Primary : Theme.Current.Border, _box.Focused ? 2 : 1);
         }
     }
 

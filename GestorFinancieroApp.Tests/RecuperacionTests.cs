@@ -7,6 +7,7 @@ using System.Text.RegularExpressions;
 using GestorFinancieroApp.Data;
 using GestorFinancieroApp.Logic;
 using GestorFinancieroApp.Security;
+using GestorFinancieroApp.UI;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 
 namespace GestorFinancieroApp.Tests
@@ -52,6 +53,18 @@ namespace GestorFinancieroApp.Tests
         {
             string id, secreto;
             Assert.IsFalse(RecoveryCode.TryParse(escrito, out id, out secreto));
+        }
+
+        [TestMethod]
+        [DataRow("K7QF-9M2X\r\n4TRB-W8HN\r\n3PCD")]
+        [DataRow("\r\nK7QF-9M2X-4TRB-W8HN-3PCD\r\n")]
+        [DataRow("K7QF\n9M2X\n4TRB\n\nW8HN\n3PCD")]
+        public void PegadoEnVariasLineas_SeJuntaEnUna(string pegado)
+        {
+            string junto = RecoverAccountDialog.JoinLines(pegado), id, secreto;
+            Assert.IsFalse(junto.Contains("\n") || junto.Contains("\r"));
+            Assert.IsTrue(RecoveryCode.TryParse(junto, out id, out secreto));
+            Assert.AreEqual("K7QF9M2X4TRBW8HN3PCD", id + secreto);
         }
     }
 

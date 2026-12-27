@@ -75,10 +75,10 @@ namespace GestorFinancieroApp
                         Ui.ShowError(null, ex);
                         return false;
                     }
-                    if (MessageBox.Show("El archivo de datos está dañado y no se puede abrir.\n\n" +
+                    if (!Ui.Confirm(null, "Gestor Financiero", "El archivo de datos está dañado y no se puede abrir.\n\n" +
                                         "¿Quieres recuperar una copia de seguridad? El archivo actual no se borrará: " +
                                         "se guardará en datos\\copias.",
-                            "Gestor Financiero", MessageBoxButtons.YesNo, MessageBoxIcon.Error) != DialogResult.Yes)
+                            "Recuperar una copia", false, "Cerrar"))
                         return false;
                     if (!BackupDialog.ChooseAndRestore(null)) return false;
                 }

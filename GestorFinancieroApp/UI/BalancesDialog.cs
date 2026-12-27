@@ -8,6 +8,7 @@ namespace GestorFinancieroApp.UI
     /// <summary>Corrige los saldos con los que empezaste (dinero en cuenta y ahorros).</summary>
     internal sealed class BalancesDialog : Form
     {
+        private readonly FormGrid _grid = new FormGrid(220);
         private readonly TextBox _balance = new TextBox();
         private readonly TextBox _savings = new TextBox();
 
@@ -22,7 +23,6 @@ namespace GestorFinancieroApp.UI
             _balance.Text = user.InitialBalance.ToString("0.00", Money.Es);
             _savings.Text = user.InitialSavings.ToString("0.00", Money.Es);
 
-            var grid = Ui.NewFormGrid(220);
             var hint = new Label
             {
                 Text = "Es el dinero con el que empezaste. A estos saldos se suman los ingresos " +
@@ -32,16 +32,15 @@ namespace GestorFinancieroApp.UI
                 Width = 360,
                 ForeColor = Theme.Current.MutedText
             };
-            grid.SetColumnSpan(hint, 2);
-            grid.Controls.Add(hint, 0, grid.RowCount++);
-            Ui.AddRow(grid, "Dinero en la cuenta (€)", _balance);
-            Ui.AddRow(grid, "Dinero ahorrado (€)", _savings);
+            _grid.AddWide(hint);
+            _grid.AddRow("Dinero en la cuenta (€)", _balance);
+            _grid.AddRow("Dinero ahorrado (€)", _savings);
 
             var ok = Ui.PrimaryButton("Guardar");
             var cancel = Ui.SecondaryButton("Cancelar");
             ok.Click += (s, e) => Save();
             cancel.DialogResult = DialogResult.Cancel;
-            Controls.Add(grid);
+            Controls.Add(_grid);
             Controls.Add(Ui.ButtonBar(ok, cancel));
             AcceptButton = ok;
             CancelButton = cancel;
@@ -50,12 +49,7 @@ namespace GestorFinancieroApp.UI
         private void Save()
         {
             decimal balance, savings;
-            if (!Money.TryParse(_balance.Text, out balance) || balance < 0 || balance > Money.Max ||
-                !Money.TryParse(_savings.Text, out savings) || savings < 0 || savings > Money.Max)
-            {
-                Ui.Warn(this, "Los dos importes deben ser números de 0 o más.");
-                return;
-            }
+            if (!Ui.ReadBalance(_grid, _balance, out balance) || !Ui.ReadBalance(_grid, _savings, out savings)) return;
             InitialBalance = balance;
             InitialSavings = savings;
             DialogResult = DialogResult.OK;

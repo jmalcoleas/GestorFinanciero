@@ -10,6 +10,7 @@ namespace GestorFinancieroApp.UI
     internal sealed class BudgetDialog : Form
     {
         private readonly int _userId;
+        private readonly FormGrid _grid = new FormGrid(260);
         private readonly ComboBox _category = new ComboBox { DropDownStyle = ComboBoxStyle.DropDown, MaxLength = 100 };
         private readonly TextBox _amount = new TextBox();
 
@@ -26,9 +27,8 @@ namespace GestorFinancieroApp.UI
             Ui.Guard(this, () => _category.Items.AddRange(
                 Repository.GetCategories(userId, "expense").Select(c => (object)c.Name).ToArray()));
 
-            var grid = Ui.NewFormGrid(260);
-            Ui.AddRow(grid, "Destino del gasto", _category);
-            Ui.AddRow(grid, "Cantidad (€)", _amount);
+            _grid.AddRow("Destino del gasto", _category);
+            _grid.AddRow("Cantidad (€)", _amount);
             var hint = new Label
             {
                 Text = "Ej.: «Cenas con mi pareja» y 55. Si el nombre no existe, se crea la categoría.",
@@ -37,13 +37,13 @@ namespace GestorFinancieroApp.UI
                 Height = 44,
                 ForeColor = Theme.Current.MutedText
             };
-            grid.Controls.Add(hint, 1, grid.RowCount++);
+            _grid.AddHint(hint);
 
             var ok = Ui.PrimaryButton("Guardar");
             var cancel = Ui.SecondaryButton("Cancelar");
             ok.Click += (s, e) => Save();
             cancel.DialogResult = DialogResult.Cancel;
-            Controls.Add(grid);
+            Controls.Add(_grid);
             Controls.Add(Ui.ButtonBar(ok, cancel));
             AcceptButton = ok;
             CancelButton = cancel;
@@ -60,10 +60,10 @@ namespace GestorFinancieroApp.UI
         {
             string category = _category.Text.Trim();
             decimal amount;
-            if (category.Length == 0) { Ui.Warn(this, "Elige o escribe a qué quieres destinar el dinero."); return; }
+            if (category.Length == 0) { _grid.ShowError(_category, "Elige o escribe a qué quieres destinar el dinero."); return; }
             if (!Money.TryParse(_amount.Text, out amount) || amount <= 0 || amount > Money.Max)
             {
-                Ui.Warn(this, "La cantidad debe ser un número mayor que 0 (por ejemplo 55).");
+                _grid.ShowError(_amount, "La cantidad debe ser mayor que 0, por ejemplo 55.");
                 return;
             }
 

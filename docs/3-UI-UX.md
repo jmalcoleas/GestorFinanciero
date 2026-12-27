@@ -6,7 +6,7 @@
 
 **Estados:** ✅ funciona · 🕓 planeado · 💡 propuesta o idea, sin aprobar
 
-El estilo de este documento está aprobado y se está programando en la fase [Nuevo diseño](6-Plan-Implementacion.md#nuevo-diseño). Ya están los colores, los botones, las tarjetas, los campos de texto y las tablas ✅. El resto, todavía no 🕓. La app actual se describe [al final](#cómo-es-la-app-ahora-).
+El estilo de este documento está aprobado y se está programando en la fase [Nuevo diseño](6-Plan-Implementacion.md#nuevo-diseño). Ya están los colores, los botones, las tarjetas, los campos de texto, las tablas, los avisos, los errores debajo de cada campo y el login ✅. El resto, todavía no 🕓. La app actual se describe [al final](#cómo-es-la-app-ahora-).
 
 # Parte 1. Guía de estilo
 
@@ -82,7 +82,7 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 | **Botón de texto** | Solo texto en color Principal, para acciones menores |
 | **Botón de eliminar** | Como el secundario, con el texto en color Mal. Siempre pide confirmación |
 | **Campo** | Fondo Tarjeta y Borde de campo. Si no se puede cambiar, fondo Fondo. Al escribir en él, el borde pasa a Principal y se hace más grueso |
-| **Error en un campo** | Borde y mensaje en color Mal, justo debajo del campo |
+| **Error en un campo** | Borde en color Mal y, justo debajo del campo, el mensaje del mismo color. En las listas y la fecha, de momento solo el mensaje |
 | **Tarjeta destacada** | Fondo Lateral, cifra en Destacado. Una por página |
 | **Tarjeta** | Etiqueta en Texto suave y la cifra debajo |
 | **Etiqueta de estado** | Fondo Bien, Aviso o Mal, con su palabra |
@@ -200,9 +200,9 @@ Una sola página, sin apartados. De arriba abajo:
 ## Cuadros y login
 
 - Todos los cuadros tienen el mismo aspecto: título, campos, ayuda corta y los botones abajo a la derecha.
-- Los avisos de la app siguen el tema, en lugar de usar los cuadros estándar de Windows.
-- **Intro** guarda y **Escape** cancela.
-- El login usa una tarjeta centrada sobre el fondo, con el nombre de la app. Los avisos salen en rojo debajo de los campos, sin abrir otra ventana ✅. Debajo, como botón de texto, «He olvidado mi correo o mi contraseña» ✅.
+- Los avisos de la app siguen el tema, en lugar de usar los cuadros estándar de Windows ✅.
+- **Intro** guarda y **Escape** cancela. En las preguntas que borran o sustituyen datos, Intro cancela.
+- El login usa una tarjeta centrada sobre el fondo, con el nombre de la app. El error de cada campo sale debajo de él, y el de entrar, debajo de los dos campos, sin abrir otra ventana ✅. Debajo, como botón de texto, «He olvidado mi correo o mi contraseña» ✅.
 - **Recuperar la cuenta** (ya funciona con el aspecto actual): dos pasos en el mismo cuadro. Primero el código. Si es correcto, el correo y los campos de la contraseña nueva.
 - **Inicio de mes** (fase 5): tres pasos cortos, uno por pantalla: ingreso, parte a ahorros y recordatorio de la inversión.
 - **Tu código de recuperación** (ya funciona con el aspecto actual): el código en grande, con Copiar debajo, y tres avisos cortos. Botones: Ya lo he guardado y Más tarde. Aquí Intro no confirma, para que nadie acepte sin leer. Para crear otro, antes se pide la contraseña actual en un cuadro aparte.
@@ -221,4 +221,4 @@ Hasta que se programe el nuevo diseño:
 - Pestañas Movimientos y Presupuestos. El semáforo está en Presupuestos.
 - Ahorros, con dos tarjetas y dos pestañas provisionales.
 - Colores del tema Ciruela, todavía sin modo oscuro.
-- Las listas desplegables, la fecha, las pestañas y los avisos aún tienen el aspecto de Windows.
+- Las listas desplegables, la fecha y las pestañas aún tienen el aspecto de Windows.
