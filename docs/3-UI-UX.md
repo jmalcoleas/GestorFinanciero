@@ -96,7 +96,7 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 | **Barra de progreso** | 8 píxeles de alto, sobre fondo Línea. La marca del ritmo del mes es una raya en color Texto que sobresale por arriba y por abajo |
 | **Barra de consumo** 🕓 | Solo en la tarjeta destacada de Mi mes. Relleno Destacado sobre Lateral al pasar, siempre del mismo color: no es otro semáforo |
 | **Tabla** | Títulos en Texto suave, sin líneas verticales. Una línea fina entre filas. Fila elegida en Selección |
-| **Opción de la barra lateral** | Texto lateral sobre Lateral ✅. Con un icono delante 🕓. Con el ratón encima, fondo Lateral al pasar ✅. La página abierta lleva ese mismo fondo, una raya Destacado a la izquierda y el texto en seminegrita 🕓. Hasta entonces, va entera en Destacado |
+| **Opción de la barra lateral** | Un icono y el texto, en Texto lateral sobre Lateral. Con el ratón encima, fondo Lateral al pasar. La página abierta lleva ese mismo fondo, una raya Destacado de 4 píxeles a la izquierda y el texto en seminegrita ✅ |
 | **Inicial del perfil** | Círculo Destacado con la primera letra del nombre |
 | **Selector** | Resumen, Movimientos, Presupuestos: la opción activa, en seminegrita y subrayada en Principal |
 | **Etiqueta de estado en tablas** | 22 píxeles de alto y el mismo ancho en todas |
@@ -149,7 +149,7 @@ Las pantallas que ya existen se mejoran directamente en la app. Las que aún no 
 
 ## Navegación
 
-- La barra lateral tiene **Mi mes** (antes "Ingresos y gastos") y **Ahorros**. Abajo, **Ajustes** ✅.
+- La barra lateral tiene **Mi mes** (antes "Ingresos y gastos") y **Ahorros**. Abajo, **Ajustes** ✅. Sus iconos son un calendario, un banco y un engranaje.
 - Arriba aparece la inicial del nombre ✅. Cuando se pueda elegir mascota, saldrá su cabeza 🕓.
 
 ## Mi mes
@@ -171,7 +171,7 @@ Las pantallas que ya existen se mejoran directamente en la app. Las que aún no 
 └──────────────┴────────────────────────────────────────────────────┘
 ```
 
-Funciona ya ✅, menos los gráficos, la barra de consumo, **Este mes** (hoy el botón se llama «Hoy») y los iconos 🕓.
+Funciona ya ✅, menos los gráficos, la barra de consumo y **Este mes** (hoy el botón se llama «Hoy») 🕓.
 
 **Resumen** es lo que se ve al abrir:
 - Tarjeta destacada: "Te quedan este mes", o "Te has pasado este mes" si es negativo, y, debajo, el total de la cuenta ✅.

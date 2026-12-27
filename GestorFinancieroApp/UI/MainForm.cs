@@ -14,9 +14,9 @@ namespace GestorFinancieroApp.UI
         private readonly IncomeExpensesPage _incomePage;
         private readonly SavingsPage _savingsPage;
         private readonly SettingsPage _settingsPage;
-        private readonly SidebarButton _navIncome = new SidebarButton("Mi mes");
-        private readonly SidebarButton _navSavings = new SidebarButton("Ahorros");
-        private readonly SidebarButton _navSettings = new SidebarButton("Ajustes");
+        private readonly SidebarButton _navIncome = new SidebarButton("Mi mes", "\uE787");
+        private readonly SidebarButton _navSavings = new SidebarButton("Ahorros", "\uE825");
+        private readonly SidebarButton _navSettings = new SidebarButton("Ajustes", "\uE713");
 
         public bool LoggedOut { get; private set; }
 

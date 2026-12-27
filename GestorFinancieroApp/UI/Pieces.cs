@@ -40,12 +40,12 @@ namespace GestorFinancieroApp.UI
         }
 
         /// <summary>Icono centrado, escrito con la letra de iconos de Windows.</summary>
-        public static void Icon(Graphics g, string icon, Rectangle r, Color color)
+        public static void Icon(Graphics g, string icon, Rectangle r, Color color, Font font = null)
         {
             GraphicsState before = g.Save();
             g.TextRenderingHint = TextRenderingHint.AntiAlias; // el suavizado normal del texto deja bordes de colores en trazos tan finos
             using (var format = new StringFormat(StringFormat.GenericTypographic) { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
-            using (var brush = new SolidBrush(color)) g.DrawString(icon, Ui.Icons, brush, r, format);
+            using (var brush = new SolidBrush(color)) g.DrawString(icon, font ?? Ui.Icons, brush, r, format);
             g.Restore(before);
         }
 
@@ -140,15 +140,18 @@ namespace GestorFinancieroApp.UI
         }
     }
 
-    /// <summary>Opción de la barra lateral. La de la página abierta va en color Destacado.</summary>
+    /// <summary>Opción de la barra lateral, con su icono. La de la página abierta lleva una raya Destacado y va en seminegrita.</summary>
     internal sealed class SidebarButton : Button
     {
-        private const int TextLeft = 16;
+        private const int StripeWidth = 4;
+        private const int IconLeft = 16, IconWidth = 34, TextLeft = 62; // en línea con la inicial y el saludo de arriba
 
+        private readonly string _icon;
         private bool _hover, _active;
 
-        public SidebarButton(string text)
+        public SidebarButton(string text, string icon)
         {
+            _icon = icon;
             SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
             Text = text;
             Height = 44;
@@ -161,7 +164,7 @@ namespace GestorFinancieroApp.UI
             set
             {
                 _active = value;
-                AccessibleDescription = value ? "Página abierta" : null; // el color no puede ser la única señal
+                AccessibleDescription = value ? "Página abierta" : null; // para el lector de pantalla, que no ve la raya ni la seminegrita
                 Invalidate();
             }
         }
@@ -183,10 +186,13 @@ namespace GestorFinancieroApp.UI
         protected override void OnPaint(PaintEventArgs e)
         {
             Theme t = Theme.Current;
-            Color text = _active ? t.HighlightText : t.SidebarText;
-            e.Graphics.Clear(_active ? t.Highlight : _hover ? t.SidebarHover : t.Sidebar);
-            if (Focused && ShowFocusCues) Shapes.Outline(e.Graphics, Rectangle.Inflate(ClientRectangle, -3, -3), 6, text, 2);
-            TextRenderer.DrawText(e.Graphics, Text, Font, new Rectangle(TextLeft, 0, Width - TextLeft, Height), text,
+            e.Graphics.Clear(_active || _hover ? t.SidebarHover : t.Sidebar);
+            // La raya y la seminegrita distinguen la página abierta de la opción que solo tiene el ratón encima.
+            if (_active)
+                using (var brush = new SolidBrush(t.Highlight)) e.Graphics.FillRectangle(brush, 0, 0, StripeWidth, Height);
+            if (Focused && ShowFocusCues) Shapes.Outline(e.Graphics, Rectangle.Inflate(ClientRectangle, -StripeWidth - 3, -3), 6, t.SidebarText, 2);
+            Shapes.Icon(e.Graphics, _icon, new Rectangle(IconLeft, 0, IconWidth, Height), t.SidebarText, Ui.SidebarIcons);
+            TextRenderer.DrawText(e.Graphics, Text, _active ? Ui.Strong : Ui.Base, new Rectangle(TextLeft, 0, Width - TextLeft, Height), t.SidebarText,
                 TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
         }
     }

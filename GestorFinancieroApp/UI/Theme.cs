@@ -77,9 +77,11 @@ namespace GestorFinancieroApp.UI
         /// <summary>Barra lateral y tarjeta destacada.</summary>
         public Color Sidebar { get; private set; }
         public Color SidebarText { get; private set; }
+
+        /// <summary>Opción con el ratón encima y página abierta.</summary>
         public Color SidebarHover { get; private set; }
 
-        /// <summary>Página activa y cifra principal.</summary>
+        /// <summary>Raya de la página abierta, inicial del perfil y cifra principal.</summary>
         public Color Highlight { get; private set; }
         public Color HighlightText { get; private set; }
 

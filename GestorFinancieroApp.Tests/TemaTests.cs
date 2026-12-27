@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Drawing;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using GestorFinancieroApp.Logic;
 using GestorFinancieroApp.UI;
@@ -60,6 +61,7 @@ namespace GestorFinancieroApp.Tests
             Theme t = Temas[nombre];
             Contraste(3, t.Border, t.Background, "Borde de campo sobre Fondo");
             Contraste(3, t.Border, t.Card, "Borde de campo sobre Tarjeta");
+            Contraste(3, t.Highlight, t.SidebarHover, "Raya de la página abierta sobre Lateral al pasar");
         }
 
         [TestMethod]
@@ -258,6 +260,70 @@ namespace GestorFinancieroApp.Tests
         }
 
         [TestMethod]
+        [DataRow("Ciruela")]
+        [DataRow("Noche")]
+        public void PaginaAbierta_SeDistingueDeLaOpcionConElRatonEncima(string nombre)
+        {
+            Theme t = Temas[nombre];
+            Theme.Current = t;
+            try
+            {
+                using (var cuadro = new Form { BackColor = t.Sidebar })
+                using (var opcion = new SidebarButton("Mi mes", "\uE787") { Width = 200 })
+                {
+                    cuadro.Controls.Add(opcion);
+                    int lateral = t.Sidebar.ToArgb(), encima = t.SidebarHover.ToArgb(), raya = t.Highlight.ToArgb();
+                    int medio = opcion.Height / 2;
+                    Assert.AreEqual(lateral, Pixel(opcion, 0, medio));
+                    Assert.AreEqual(lateral, Pixel(opcion, 190, medio));
+                    Assert.IsTrue(TieneDibujo(opcion, 16, 50, lateral), "Falta el icono.");
+                    Assert.IsTrue(TieneDibujo(opcion, 58, 150, lateral), "Falta el texto.");
+
+                    Raton(opcion, "OnMouseEnter");
+                    Assert.AreEqual(encima, Pixel(opcion, 0, medio), "Con el ratón encima no lleva raya.");
+                    Assert.AreEqual(encima, Pixel(opcion, 190, medio));
+                    int[] textoNormal = Zona(opcion, 58, 150);
+
+                    Raton(opcion, "OnMouseLeave");
+                    opcion.Active = true;
+                    CollectionAssert.AreNotEqual(textoNormal, Zona(opcion, 58, 150), "La página abierta va en seminegrita.");
+                    foreach (int y in new[] { 0, medio, opcion.Height - 1 })
+                    {
+                        Assert.AreEqual(raya, Pixel(opcion, 0, y));
+                        Assert.AreEqual(raya, Pixel(opcion, 3, y));
+                        Assert.AreEqual(encima, Pixel(opcion, 4, y));
+                    }
+                    Assert.AreEqual(encima, Pixel(opcion, 190, medio));
+                    Assert.AreEqual("Página abierta", opcion.AccessibleDescription);
+
+                    opcion.Active = false;
+                    Assert.AreEqual(lateral, Pixel(opcion, 0, medio));
+                    Assert.IsNull(opcion.AccessibleDescription);
+                }
+            }
+            finally { Theme.Current = Theme.Ciruela; }
+        }
+
+        [TestMethod]
+        public void ContornoDelTeclado_NoPisaLaRayaDeLaPaginaAbierta()
+        {
+            Theme t = Theme.Current;
+            using (var cuadro = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(-4000, 0), ShowInTaskbar = false })
+            using (var opcion = new SidebarButton("Mi mes", "\uE787") { Width = 200, Active = true })
+            {
+                cuadro.Controls.Add(opcion);
+                cuadro.Show();
+                opcion.Focus();
+                SendMessage(opcion.Handle, WM_UPDATEUISTATE, (IntPtr)MostrarFoco, IntPtr.Zero);
+
+                int medio = opcion.Height / 2;
+                for (int x = 0; x < 4; x++) Assert.AreEqual(t.Highlight.ToArgb(), Pixel(opcion, x, medio), "Raya en " + x);
+                for (int x = 4; x < 7; x++) Assert.AreEqual(t.SidebarHover.ToArgb(), Pixel(opcion, x, medio), "Separación en " + x);
+                Assert.AreEqual(t.SidebarText.ToArgb(), Pixel(opcion, 7, medio), "Falta el contorno.");
+            }
+        }
+
+        [TestMethod]
         public void Barra_MideOchoPixelesYNoParaElTabulador()
         {
             using (var cuadro = new Form { BackColor = Theme.Current.Card })
@@ -269,6 +335,31 @@ namespace GestorFinancieroApp.Tests
                 Assert.AreEqual(10, Enumerable.Range(0, 18).Count(y => Pixel(barra, 50, y) == Theme.Current.Card.ToArgb()));
                 Assert.IsFalse(barra.TabStop);
                 Assert.IsFalse(barra.CanSelect);
+            }
+        }
+
+        // Windows solo enseña el contorno cuando se usa el teclado: este mensaje es el que lo avisa.
+        private const int WM_UPDATEUISTATE = 0x128, MostrarFoco = 0x10002;
+
+        [DllImport("user32.dll")]
+        private static extern IntPtr SendMessage(IntPtr ventana, int mensaje, IntPtr w, IntPtr l);
+
+        private static void Raton(Control pieza, string aviso)
+        {
+            typeof(Control).GetMethod(aviso, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(pieza, new object[] { EventArgs.Empty });
+        }
+
+        private static bool TieneDibujo(Control pieza, int desde, int hasta, int fondo)
+        {
+            return Zona(pieza, desde, hasta).Any(color => color != fondo);
+        }
+
+        private static int[] Zona(Control pieza, int desde, int hasta)
+        {
+            using (var imagen = new Bitmap(pieza.Width, pieza.Height))
+            {
+                pieza.DrawToBitmap(imagen, new Rectangle(Point.Empty, pieza.Size));
+                return Enumerable.Range(desde, hasta - desde).SelectMany(x => Enumerable.Range(0, pieza.Height).Select(y => imagen.GetPixel(x, y).ToArgb())).ToArray();
             }
         }
 

@@ -20,6 +20,7 @@ namespace GestorFinancieroApp.UI
 
         /// <summary>Iconos de Windows 10 y 11, que se escriben como letras.</summary>
         public static readonly Font Icons = new Font("Segoe MDL2 Assets", 9f);
+        public static readonly Font SidebarIcons = new Font("Segoe MDL2 Assets", 12f);
 
         /// <summary>Icono del ejecutable, para la barra de título y la barra de tareas.</summary>
         public static readonly Icon AppIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);

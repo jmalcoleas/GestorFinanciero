@@ -127,7 +127,7 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 - Hay que declararlo y hacer que las medidas escritas en píxeles crezcan con la pantalla. Las piezas nuevas no deben añadir medidas que no se puedan ampliar.
 - Se comprueba al 100 %, 125 % y 150 %.
 
-**Iconos:** los de la letra `Segoe MDL2 Assets`, que viene con Windows 10 y 11. No hace falta añadir imágenes. Ya los usan las listas, la fecha y el calendario ✅. Faltan los de la barra lateral 🕓.
+**Iconos:** los de la letra `Segoe MDL2 Assets`, que viene con Windows 10 y 11. No hace falta añadir imágenes. Los usan las listas, la fecha, el calendario y la barra lateral ✅.
 
 **Mascotas** 🕓
 - Las imágenes van dentro del programa, reducidas para que no ocupe de más. No se aceptan imágenes del usuario.
@@ -171,12 +171,12 @@ La app no se conecta a internet, así que no necesita cifrado de comunicaciones.
 
 ## Pruebas
 
-Hay 241 pruebas automáticas. Cubren:
+Hay 244 pruebas automáticas. Cubren:
 
 - Migraciones: base nueva, base existente, fallo a mitad, versión más nueva y segundo arranque.
 - Semáforo, con palabras y con el orden del resumen, y mes cumplido.
 - Colores: los dos temas completos y con el contraste mínimo de la guía de estilo.
-- Piezas: botones, contornos, campos que se ocultan, errores debajo del campo, avisos y barra de progreso.
+- Piezas: botones, contornos, campos que se ocultan, errores debajo del campo, avisos, barra de progreso y opción de la barra lateral.
 - Navegación: la barra lateral abre una sola página, y Ajustes muestra el perfil y cierra la sesión.
 - Mi mes: un solo botón principal, Editar y Eliminar solo con una fila elegida, frase cuando no hay datos, importes grandes sin cortar, teclas Intro y Supr, y fila elegida y foco después de cada cambio.
 - Ahorros: el total y lo aportado este mes, frase cuando no hay ahorros, apuntar desde ella un ingreso e importes grandes sin cortar.
