@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Globalization;
 using System.Windows.Forms;
 
 namespace GestorFinancieroApp.UI
@@ -123,6 +124,90 @@ namespace GestorFinancieroApp.UI
 
             TextRenderer.DrawText(g, Text, Font, all, text,
                 TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+        }
+    }
+
+    /// <summary>Opción de la barra lateral. La de la página abierta va en color Destacado.</summary>
+    internal sealed class SidebarButton : Button
+    {
+        private const int TextLeft = 16;
+
+        private bool _hover, _active;
+
+        public SidebarButton(string text)
+        {
+            SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
+            Text = text;
+            Height = 44;
+            Cursor = Cursors.Hand;
+        }
+
+        public bool Active
+        {
+            get { return _active; }
+            set
+            {
+                _active = value;
+                AccessibleDescription = value ? "Página abierta" : null; // el color no puede ser la única señal
+                Invalidate();
+            }
+        }
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            _hover = true;
+            base.OnMouseEnter(e);
+            Invalidate();
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            _hover = false;
+            base.OnMouseLeave(e);
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Theme t = Theme.Current;
+            Color text = _active ? t.HighlightText : t.SidebarText;
+            e.Graphics.Clear(_active ? t.Highlight : _hover ? t.SidebarHover : t.Sidebar);
+            if (Focused && ShowFocusCues) Shapes.Outline(e.Graphics, Rectangle.Inflate(ClientRectangle, -3, -3), 6, text, 2);
+            TextRenderer.DrawText(e.Graphics, Text, Font, new Rectangle(TextLeft, 0, Width - TextLeft, Height), text,
+                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
+        }
+    }
+
+    /// <summary>Círculo con la inicial del nombre.</summary>
+    internal sealed class Avatar : Control
+    {
+        private readonly string _initial;
+
+        public Avatar(string name)
+        {
+            _initial = InitialOf(name);
+            DoubleBuffered = true;
+            SetStyle(ControlStyles.Selectable, false);
+            TabStop = false;
+            AccessibleRole = AccessibleRole.Graphic;
+            AccessibleName = "Tu inicial";
+        }
+
+        /// <summary>Primera letra en mayúscula. Un emoji o una letra con tilde aparte cuentan como una sola.</summary>
+        internal static string InitialOf(string name)
+        {
+            name = (name ?? "").Trim();
+            // Caracteres invisibles que a veces se cuelan al copiar y pegar: dejarían el círculo vacío.
+            while (name.Length > 0 && char.GetUnicodeCategory(name[0]) == UnicodeCategory.Format) name = name.Substring(1).TrimStart();
+            return name.Length == 0 ? "?" : StringInfo.GetNextTextElement(name).ToUpper(CultureInfo.CurrentCulture);
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            e.Graphics.Clear(Shapes.Behind(this));
+            Shapes.Fill(e.Graphics, ClientRectangle, Width / 2f, Theme.Current.Highlight);
+            TextRenderer.DrawText(e.Graphics, _initial, Width > 40 ? Ui.Title : Ui.Base, ClientRectangle, Theme.Current.HighlightText,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix | TextFormatFlags.NoPadding);
         }
     }
 

@@ -7,7 +7,7 @@ using GestorFinancieroApp.Logic;
 
 namespace GestorFinancieroApp.UI
 {
-    /// <summary>Marco de la aplicación: barra lateral, selector de mes y las dos páginas.</summary>
+    /// <summary>Marco de la aplicación: barra lateral, selector de mes y las páginas.</summary>
     internal sealed class MainForm : Form
     {
         private readonly User _user;
@@ -17,7 +17,11 @@ namespace GestorFinancieroApp.UI
         private readonly Label _lblMonth = new Label();
         private readonly IncomeExpensesPage _incomePage;
         private readonly SavingsPage _savingsPage;
-        private Button _navIncome, _navSavings;
+        private readonly SettingsPage _settingsPage;
+        private readonly SidebarButton _navIncome = new SidebarButton("Mi mes");
+        private readonly SidebarButton _navSavings = new SidebarButton("Ahorros");
+        private readonly SidebarButton _navSettings = new SidebarButton("Ajustes");
+        private readonly FlowLayoutPanel _monthNav = new FlowLayoutPanel { AutoSize = true, Anchor = AnchorStyles.Right, WrapContents = false, Margin = Padding.Empty };
 
         public bool LoggedOut { get; private set; }
 
@@ -35,11 +39,14 @@ namespace GestorFinancieroApp.UI
 
             _incomePage = new IncomeExpensesPage(user);
             _savingsPage = new SavingsPage(user);
+            _settingsPage = new SettingsPage(user);
+            _settingsPage.SessionEnded += () => { LoggedOut = true; Close(); };
             _incomePage.MonthRequested += month => { _month = month; RefreshAll(); };
 
             var host = new Panel { Dock = DockStyle.Fill };
             host.Controls.Add(_incomePage);
             host.Controls.Add(_savingsPage);
+            host.Controls.Add(_settingsPage);
 
             var content = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, Padding = new Padding(12) };
             content.RowStyles.Add(new RowStyle(SizeType.Absolute, 48));
@@ -55,7 +62,7 @@ namespace GestorFinancieroApp.UI
             root.Controls.Add(content, 1, 0);
             Controls.Add(root);
 
-            ShowPage(_incomePage, "Ingresos y gastos", _navIncome);
+            ShowPage(_incomePage);
 
             Shown += (s, e) =>
             {
@@ -72,61 +79,35 @@ namespace GestorFinancieroApp.UI
         {
             var bar = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Current.Sidebar, Margin = Padding.Empty };
 
-            var hello = new Label
+            var hello = new Panel { Dock = DockStyle.Top, Height = 74 };
+            hello.Controls.Add(new Avatar(_user.Name) { Bounds = new Rectangle(16, 20, 34, 34) });
+            hello.Controls.Add(new Label
             {
                 Text = "Hola, " + _user.Name,
-                Font = Ui.CardFigure,
+                Font = Ui.Strong,
                 ForeColor = Theme.Current.SidebarText,
-                Dock = DockStyle.Top,
-                Height = 64,
-                Padding = new Padding(16, 0, 8, 0),
-                TextAlign = ContentAlignment.MiddleLeft
-            };
+                Bounds = new Rectangle(58, 16, 138, 42), // sitio para dos líneas
+                TextAlign = ContentAlignment.MiddleLeft,
+                AutoEllipsis = true, // un nombre muy largo se recorta; entero está en Ajustes
+                UseMnemonic = false
+            });
 
-            _navIncome = SidebarButton("Ingresos y gastos");
-            _navSavings = SidebarButton("Ahorros");
-            _navIncome.Click += (s, e) => ShowPage(_incomePage, "Ingresos y gastos", _navIncome);
-            _navSavings.Click += (s, e) => ShowPage(_savingsPage, "Ahorros", _navSavings);
+            _navIncome.Dock = _navSavings.Dock = DockStyle.Top;
+            _navSettings.Dock = DockStyle.Bottom;
+            _navIncome.Click += (s, e) => ShowPage(_incomePage);
+            _navSavings.Click += (s, e) => ShowPage(_savingsPage);
+            _navSettings.Click += (s, e) => ShowPage(_settingsPage);
 
-            var balances = SidebarButton("Saldos de partida");
-            var backups = SidebarButton("Copias de seguridad");
-            var recovery = SidebarButton("Código de recuperación");
-            var logout = SidebarButton("Cerrar sesión");
-            balances.Dock = recovery.Dock = backups.Dock = logout.Dock = DockStyle.Bottom;
-            backups.Click += (s, e) => OpenBackups();
-            recovery.Click += (s, e) => ReplaceRecoveryCode();
-            balances.Click += (s, e) => EditInitialBalances();
-            logout.Click += (s, e) => { LoggedOut = true; Close(); };
-
-            // Lo último añadido se acopla primero: el saludo queda arriba y la sesión abajo.
+            // Lo último añadido se acopla primero. El tabulador va de arriba abajo.
+            bar.Padding = new Padding(0, 0, 0, 12);
             bar.Controls.Add(_navSavings);
             bar.Controls.Add(_navIncome);
             bar.Controls.Add(hello);
-            bar.Controls.Add(balances);
-            bar.Controls.Add(recovery);
-            bar.Controls.Add(backups);
-            bar.Controls.Add(logout);
+            bar.Controls.Add(_navSettings);
+            _navIncome.TabIndex = 0;
+            _navSavings.TabIndex = 1;
+            _navSettings.TabIndex = 2;
             return bar;
-        }
-
-        private static Button SidebarButton(string text)
-        {
-            var b = new Button
-            {
-                Text = text,
-                Dock = DockStyle.Top,
-                Height = 44,
-                FlatStyle = FlatStyle.Flat,
-                TextAlign = ContentAlignment.MiddleLeft,
-                Padding = new Padding(12, 0, 0, 0),
-                ForeColor = Theme.Current.SidebarText,
-                BackColor = Theme.Current.Sidebar,
-                UseVisualStyleBackColor = false,
-                Cursor = Cursors.Hand
-            };
-            b.FlatAppearance.BorderSize = 0;
-            b.FlatAppearance.MouseOverBackColor = b.FlatAppearance.MouseDownBackColor = Theme.Current.SidebarHover;
-            return b;
         }
 
         private Control BuildHeader()
@@ -134,6 +115,7 @@ namespace GestorFinancieroApp.UI
             var header = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
             header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            header.RowStyles.Add(new RowStyle(SizeType.Percent, 100)); // el título no se mueve al ocultar el mes
 
             _lblPage.Font = Ui.Title;
             _lblPage.AutoSize = true;
@@ -155,31 +137,29 @@ namespace GestorFinancieroApp.UI
             _lblMonth.Height = 40; // como los botones con su margen, para que queden a la misma altura
             _lblMonth.TextAlign = ContentAlignment.MiddleCenter;
 
-            var nav = new FlowLayoutPanel { AutoSize = true, Anchor = AnchorStyles.Right, WrapContents = false };
-            nav.Controls.AddRange(new Control[] { prev, _lblMonth, next, today });
+            _monthNav.Controls.AddRange(new Control[] { prev, _lblMonth, next, today });
 
             header.Controls.Add(_lblPage, 0, 0);
-            header.Controls.Add(nav, 1, 0);
+            header.Controls.Add(_monthNav, 1, 0);
             return header;
         }
 
         // ------------------------------------------------------------------ Navegación y datos
 
-        private void ShowPage(Control page, string title, Button nav)
+        private void ShowPage(Control page)
         {
             _incomePage.Visible = page == _incomePage;
             _savingsPage.Visible = page == _savingsPage;
-            _lblPage.Text = title;
+            _settingsPage.Visible = page == _settingsPage;
+            _navIncome.Active = page == _incomePage;
+            _navSavings.Active = page == _savingsPage;
+            _navSettings.Active = page == _settingsPage;
 
-            foreach (Button b in new[] { _navIncome, _navSavings })
-            {
-                bool active = b == nav;
-                b.BackColor = active ? Theme.Current.Highlight : Theme.Current.Sidebar;
-                b.ForeColor = active ? Theme.Current.HighlightText : Theme.Current.SidebarText;
-                b.FlatAppearance.MouseOverBackColor = b.FlatAppearance.MouseDownBackColor = active ? Theme.Current.Highlight : Theme.Current.SidebarHover;
-            }
-
-            if (IsHandleCreated) RefreshAll();
+            _lblPage.Text = page == _incomePage ? _navIncome.Text : page == _savingsPage ? _navSavings.Text : _navSettings.Text;
+            // Los ajustes no dependen del mes. El foco sale antes, para que el teclado no cambie un mes que no se ve.
+            if (page == _settingsPage && _monthNav.ContainsFocus) _navSettings.Focus();
+            _monthNav.Visible = page != _settingsPage;
+            if (IsHandleCreated && page != _settingsPage) RefreshAll();
         }
 
         private void RefreshAll()
@@ -200,29 +180,6 @@ namespace GestorFinancieroApp.UI
                 code = Repository.NewRecoveryCode();
             }) || code == null) return;
             using (var dlg = new RecoveryCodeDialog(code, false, () => Repository.SaveRecoveryCode(_user.Id, code, passwordHash)))
-                dlg.ShowDialog(this);
-        }
-
-        /// <summary>Crea otro código. Pide antes la contraseña, por si alguien usa la sesión de otra persona.</summary>
-        private void ReplaceRecoveryCode()
-        {
-            string password;
-            using (var ask = new CurrentPasswordDialog(_user, "Crear otro código de recuperación",
-                "Escribe tu contraseña actual para crear un código nuevo. Si ya tienes uno, dejará de valer cuando " +
-                "confirmes que has guardado el nuevo."))
-            {
-                if (ask.ShowDialog(this) != DialogResult.OK) return;
-                password = ask.Password;
-            }
-
-            string code = null;
-            bool hadCode = false;
-            if (!Ui.Guard(this, () =>
-            {
-                hadCode = Repository.HasRecoveryCode(_user.Id);
-                code = Repository.NewRecoveryCode();
-            })) return;
-            using (var dlg = new RecoveryCodeDialog(code, hadCode, () => Repository.ReplaceRecoveryCode(_user.Id, code, password)))
                 dlg.ShowDialog(this);
         }
 
@@ -253,30 +210,6 @@ namespace GestorFinancieroApp.UI
                     Ui.Guard(this, () => Repository.SkipIncomePrompt(_user.Id, thisMonth.Year, thisMonth.Month));
             }
             RefreshAll();
-        }
-
-        private void EditInitialBalances()
-        {
-            using (var dlg = new BalancesDialog(_user))
-                if (dlg.ShowDialog(this) == DialogResult.OK &&
-                    Ui.Guard(this, () => Repository.UpdateInitialBalances(_user.Id, dlg.InitialBalance, dlg.InitialSavings)))
-                {
-                    _user.InitialBalance = dlg.InitialBalance;
-                    _user.InitialSavings = dlg.InitialSavings;
-                    RefreshAll();
-                }
-        }
-
-        private void OpenBackups()
-        {
-            using (var dlg = new BackupDialog())
-            {
-                dlg.ShowDialog(this);
-                if (!dlg.Restored) return;
-            }
-            // Los datos ya son otros: hay que volver a entrar con una cuenta de la copia.
-            LoggedOut = true;
-            Close();
         }
 
         private void CheckCelebrations()

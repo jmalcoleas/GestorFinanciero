@@ -112,8 +112,8 @@ La app empieza en modo claro.
 2. **Mascota:** eliges una de las cinco y sale en tu perfil. Se puede quitar, y entonces vuelve a salir tu inicial.
 3. **Nombre:** se cambia directamente.
 4. **Correo o contraseña:** la app pide antes la contraseña actual. Si no es correcta, no cambia nada. El correo nuevo no puede ser el de otra cuenta.
-5. **Saldos de partida:** se corrigen igual que ahora.
-6. **Cerrar sesión:** vuelve al login.
+5. **Saldos de partida:** se corrigen con **Corregir saldos** ✅.
+6. **Cerrar sesión:** vuelve al login ✅.
 
 ## Recuperar la cuenta ✅
 
@@ -127,12 +127,12 @@ Sin la contraseña y sin el código, la cuenta no se puede recuperar.
 
 ## Crear otro código de recuperación ✅
 
-1. En la barra lateral, pulsas **Código de recuperación** y escribes tu contraseña actual.
+1. En **Ajustes**, pulsas **Crear código nuevo** y escribes tu contraseña actual.
 2. La app muestra un código nuevo. Al pulsar **Ya lo he guardado**, el anterior deja de valer. Con **Más tarde**, no cambia nada.
 
 ## Hacer y recuperar una copia de seguridad ✅
 
-Se abre con **Copias de seguridad**, en la barra lateral.
+Se abre en **Ajustes**, con **Hacer o recuperar copias**.
 
 1. **Hacer una copia:** eliges dónde guardarla. La app comprueba que ha quedado bien. Conviene que sea fuera del ordenador, por ejemplo en un USB.
 2. **Recuperar una copia:** eliges el archivo. La app comprueba que es válido y avisa de que sustituirá los datos actuales de todas las cuentas.

@@ -6,7 +6,7 @@
 
 **Estados:** ✅ funciona · 🕓 planeado · 💡 propuesta o idea, sin aprobar
 
-El estilo de este documento está aprobado y se está programando en la fase [Nuevo diseño](6-Plan-Implementacion.md#nuevo-diseño). Ya están los colores, los botones, las tarjetas, los campos de texto, las tablas, los avisos, los errores debajo de cada campo y el login ✅. El resto, todavía no 🕓. La app actual se describe [al final](#cómo-es-la-app-ahora-).
+El estilo de este documento está aprobado y se está programando en la fase [Nuevo diseño](6-Plan-Implementacion.md#nuevo-diseño). Ya están los colores, los botones, las tarjetas, los campos de texto, las tablas, los avisos, los errores debajo de cada campo, el login, la barra lateral y la página Ajustes ✅. El resto, todavía no 🕓. La app actual se describe [al final](#cómo-es-la-app-ahora-).
 
 # Parte 1. Guía de estilo
 
@@ -60,6 +60,7 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 | Título de página | 15 pt | Seminegrita |
 | Cifras de las tarjetas | 13 pt | Seminegrita |
 | Texto, botones y campos | 10 pt | Normal |
+| Saludo de la barra lateral | 10 pt | Seminegrita |
 | Etiquetas y ayudas | 9 pt | Normal |
 
 - Mayúscula solo en la primera palabra: "Nuevo gasto", no "Nuevo Gasto" ni "NUEVO GASTO".
@@ -80,7 +81,7 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 | **Botón principal** | Fondo Principal, sin borde. Uno por pantalla o cuadro |
 | **Botón secundario** | Sin fondo, con Borde de campo y Texto normal |
 | **Botón de texto** | Solo texto en color Principal, para acciones menores |
-| **Botón de eliminar** | Como el secundario, con el texto en color Mal. Siempre pide confirmación |
+| **Botón de eliminar** | Como el secundario, con el texto en color Mal. Eliminar siempre pide confirmación. También se usa para cerrar sesión, que no la pide |
 | **Campo** | Fondo Tarjeta y Borde de campo. Si no se puede cambiar, fondo Fondo. Al escribir en él, el borde pasa a Principal y se hace más grueso |
 | **Error en un campo** | Borde en color Mal y, justo debajo del campo, el mensaje del mismo color. En las listas y la fecha, de momento solo el mensaje |
 | **Tarjeta destacada** | Fondo Lateral, cifra en Destacado. Una por página |
@@ -88,10 +89,14 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 | **Etiqueta de estado** | Fondo Bien, Aviso o Mal, con su palabra |
 | **Barra de progreso** | 8 píxeles de alto, sobre fondo Línea. La marca del ritmo del mes es una raya en color Texto que sobresale por arriba y por abajo |
 | **Tabla** | Títulos en Texto suave, sin líneas verticales. Una línea fina entre filas. Fila elegida en Selección |
+| **Opción de la barra lateral** | Texto lateral sobre Lateral. La página abierta, en Destacado; con el ratón encima, en Lateral al pasar |
+| **Inicial del perfil** | Círculo Destacado con la primera letra del nombre |
 | **Selector** | Resumen, Movimientos, Presupuestos: la opción activa, en seminegrita y subrayada en Principal |
 | **Sin datos** | Una frase que explica qué hacer y un botón. Nunca una tabla o un gráfico vacíos |
 
-**Botones**: además del color, muestran si el ratón está encima y si se han elegido con el teclado, con un contorno en color Principal. Desactivados, usan Texto suave: el principal sobre fondo Selección y los demás con el contorno en Línea.
+**Botones en columna:** cuando van uno debajo de otro, como en Ajustes, todos tienen el ancho del más largo.
+
+**Botones**: además del color, muestran si el ratón está encima y si se han elegido con el teclado, con un contorno en color Principal. En la barra lateral, el contorno es del color del texto. Desactivados, usan Texto suave: el principal sobre fondo Selección y los demás con el contorno en Línea.
 
 **Gráficos:** barras lisas en Bien y Mal, con leyenda, sin cuadrícula ni efectos 3D. Los de ahorros usan Ahorro.
 
@@ -120,8 +125,8 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 
 ## Navegación
 
-- La barra lateral tiene **Mi mes** (antes "Ingresos y gastos") y **Ahorros**. Abajo, **Ajustes**.
-- Arriba aparece la cabeza de la mascota elegida, o la inicial del nombre si no se ha elegido ninguna.
+- La barra lateral tiene **Mi mes** (antes "Ingresos y gastos") y **Ahorros**. Abajo, **Ajustes** ✅.
+- Arriba aparece la inicial del nombre ✅. Cuando se pueda elegir mascota, saldrá su cabeza 🕓.
 
 ## Mi mes
 
@@ -184,7 +189,7 @@ Al llegar a una meta sale un mensaje de ánimo. Al llegar al final, confeti y fu
 
 ## Ajustes
 
-Una sola página, sin apartados. De arriba abajo:
+Una sola página, sin apartados ✅. Cada parte aparece cuando exista su función: faltan el aspecto, los botones del perfil y la contraseña 🕓. De arriba abajo:
 
 | Bloque | Contenido |
 |---|---|
@@ -214,9 +219,10 @@ Ventana de 1120 × 720 al abrir, y de 1020 × 640 como mínimo. Todo debe caber 
 
 # Cómo es la app ahora ✅
 
-Hasta que se programe el nuevo diseño:
+Hasta que se termine el nuevo diseño:
 
-- Barra lateral con Ingresos y gastos, Ahorros, Saldos de partida, Código de recuperación, Copias de seguridad y Cerrar sesión.
+- Barra lateral con Mi mes, Ahorros y, abajo, Ajustes.
+- Ajustes, con el perfil, los saldos de partida, el código de recuperación, las copias de seguridad y cerrar sesión.
 - Cinco tarjetas iguales: Cuenta, Ingresos, A ahorros, Gastos y Disponible.
 - Pestañas Movimientos y Presupuestos. El semáforo está en Presupuestos.
 - Ahorros, con dos tarjetas y dos pestañas provisionales.

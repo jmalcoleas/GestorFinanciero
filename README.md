@@ -57,7 +57,7 @@ Not yet available in the download.
 - [x] Versioned database updates that undo themselves if a step fails
 - [x] Automated tests for the business rules
 - [x] Correct rounding of amounts to the nearest cent
-- [x] Sidebar with separate pages for *Income and expenses* and *Savings*
+- [x] Sidebar with separate pages for *My month*, *Savings* and *Settings*
 - [x] Traffic-light summary moved to the *Budgets* tab for a cleaner main page
 - [x] Manual backup and restore, checked before replacing any data
 - [x] Stronger password protection and a waiting time after repeated failed logins
@@ -66,7 +66,7 @@ Not yet available in the download.
 
 **Planned, in this order**
 - [ ] New minimalist design with an optional dark mode
-- [ ] Settings page: profile with a choice of mascots, appearance, password and starting balances
+- [ ] More settings: profile with a choice of mascots, appearance, and changing the name, email and password
 - [ ] Charts: income versus expenses, and spending by category
 - [ ] Savings account with interest accrued daily and paid monthly
 - [ ] Moving money from savings back to the account for emergencies

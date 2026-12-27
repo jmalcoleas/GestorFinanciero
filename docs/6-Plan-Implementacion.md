@@ -46,7 +46,7 @@ Terminada, sin cambios en las tablas. El detalle de cada punto está en el [TRD]
 - Registro local de errores, sin importes ni datos personales.
 - Paquetes de pruebas actualizados y archivo de Dependabot. Los avisos empiezan cuando el archivo llegue a `master`, en la fase 7.
 
-Los botones de copia están en un cuadro propio, que se abre desde la barra lateral. Cuando exista la página Ajustes, se abrirá desde allí.
+Los botones de copia están en un cuadro propio, que se abre desde la página Ajustes.
 
 El bloqueo por inactividad y el cifrado del archivo quedan fuera por ahora.
 
@@ -65,7 +65,7 @@ Recuperar una copia de seguridad antigua recupera también la contraseña y el c
 El aspecto está definido en la [guía de estilo](3-UI-UX.md). Se hace en cuatro pasos, y cada uno se revisa por separado:
 
 1. **Colores y piezas.** `UI\Theme.cs` con los dos temas, y todas las pantallas sin colores escritos a mano ✅. Botones, tarjetas, campos de texto y tablas nuevos ✅. Avisos propios y errores debajo de cada campo ✅.
-2. **Mi mes, Ahorros y Ajustes.** Tarjeta destacada, resumen con presupuestos y los selectores de cada página. Ajustes empieza con los saldos de partida, el código de recuperación, las copias de seguridad y cerrar sesión. No se pierde ninguna función actual.
+2. **Mi mes, Ahorros y Ajustes.** Tarjeta destacada, resumen con presupuestos y los selectores de cada página. Ajustes empieza con los saldos de partida, el código de recuperación, las copias de seguridad y cerrar sesión ✅. No se pierde ninguna función actual.
 3. **Modo oscuro.** Interruptor en Ajustes, tema recordado y adaptación de las piezas que Windows dibuja en claro.
 4. **Perfil.** Elegir mascota y cambiar el nombre, el correo y la contraseña.
 

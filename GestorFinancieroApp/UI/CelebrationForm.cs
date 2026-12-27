@@ -34,6 +34,7 @@ namespace GestorFinancieroApp.UI
             {
                 Text = BuildMessage(userName, month, budgets),
                 Dock = DockStyle.Fill,
+                UseMnemonic = false, // un «&» del nombre se muestra tal cual
                 Padding = new Padding(24, 20, 24, 8)
             };
             var ok = Ui.PrimaryButton("¡Gracias!");
@@ -55,7 +56,7 @@ namespace GestorFinancieroApp.UI
             string[] templates =
             {
                 "¡Muy bien, {0}! Has cerrado {1} cumpliendo todos tus presupuestos y te han sobrado {2}. ¡Así se hace!",
-                "{0}, ¡lo has conseguido! {1} ha terminado con todos tus gastos bajo control y {2} de margen. Donde mejor lo has hecho: «{3}».",
+                "{0}, ¡lo has conseguido! Has terminado {1} con todos tus gastos bajo control y {2} de margen. Donde mejor lo has hecho: «{3}».",
                 "¡Mes redondo, {0}! Ninguna categoría se pasó de presupuesto en {1}. Te sobran {2}: ¡date un capricho (con cabeza)!"
             };
             return string.Format(templates[Rng.Next(templates.Length)], name, mes, savedText, best.CategoryName);

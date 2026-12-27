@@ -9,6 +9,7 @@ namespace GestorFinancieroApp.UI
     internal static class Ui
     {
         public static readonly Font Base = new Font("Segoe UI", 10f);
+        public static readonly Font Strong = new Font("Segoe UI Semibold", 10f);
         public static readonly Font Small = new Font("Segoe UI", 9f);
         public static readonly Font CardFigure = new Font("Segoe UI Semibold", 13f);
         public static readonly Font Title = new Font("Segoe UI Semibold", 15f);
@@ -53,7 +54,7 @@ namespace GestorFinancieroApp.UI
             return new AppButton(ButtonKind.Text, text);
         }
 
-        /// <summary>Para eliminar. La acción debe pedir siempre confirmación.</summary>
+        /// <summary>Para eliminar, siempre con confirmación, y para cerrar sesión.</summary>
         public static Button DangerButton(string text)
         {
             return new AppButton(ButtonKind.Danger, text);
