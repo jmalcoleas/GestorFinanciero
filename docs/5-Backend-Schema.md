@@ -112,6 +112,11 @@ Es un ajuste de la app y no de cada usuario, porque el login ya debe salir con e
 - `users` gana la columna `mascot`, con el nombre interno de la mascota elegida. Queda vacía si no se ha elegido ninguna. El recorrido de la fase 6 usará la misma.
 - El nombre, el correo y la contraseña usan las columnas que ya existen.
 
+### Presupuestos y semáforo
+
+- `budgets` gana la marca `is_fixed`, para los gastos fijos. Los presupuestos que ya existan quedan sin marcar.
+- Las categorías no cambian de tabla: que no se repitan se comprueba en el código, porque la base de datos no reconoce como iguales las tildes ni las mayúsculas con tilde. Las que ya estén repetidas se conservan.
+
 ### Fase 3: ahorros
 
 | Tabla | Qué guardará |
@@ -122,6 +127,7 @@ Es un ajuste de la app y no de cada usuario, porque el login ya debe salir con e
 - Cada `savings_amount` mayor que 0 se convierte en un `deposit` enlazado a su ingreso. Después, esa columna deja de usarse.
 - Editar o eliminar un ingreso actualiza su aportación.
 - Los totales deben ser idénticos antes y después.
+- 💡 Si se permite pasar a ahorros lo que sobró de un mes anterior, hay que poder distinguir esa aportación: no debe restar del disponible del mes en que se hace. Se decide antes de crear la tabla.
 
 ### Fase 4: inversiones
 

@@ -65,7 +65,9 @@ En un mismo ordenador puede haber varias cuentas de usuario, y cada una solo ve 
 |---|---|---|
 | E1 | Nuevo diseño minimalista, con lo que te queda este mes en primer plano | 🕓 Nuevo diseño |
 | E2 | Modo oscuro que el usuario activa o desactiva | 🕓 Nuevo diseño |
-| E3 | Página Ajustes con el perfil, el aspecto, los saldos de partida y cerrar sesión | 🕓 Nuevo diseño |
+| E3 | Página Ajustes con el perfil, la apariencia, los saldos de partida, la seguridad y los datos de la app | 🕓 Nuevo diseño |
+| E4 | Apuntar un gasto empezando por el importe y viendo cuánto quedaría | 🕓 Nuevo diseño |
+| E5 | Verse nítida con el escalado de Windows, y poder usarse con teclado y lector de pantalla | 🕓 Escalado y accesibilidad |
 
 ### Presupuestos
 
@@ -75,6 +77,10 @@ En un mismo ordenador puede haber varias cuentas de usuario, y cada una solo ve 
 | P2 | Copiar los presupuestos del mes anterior | ✅ |
 | P3 | Semáforo por categoría y del mes completo | ✅ |
 | P4 | Felicitación al cerrar un mes sin pasarse | ✅ |
+| P5 | Ver cuánto dinero está presupuestado y cuánto queda sin asignar, con aviso si se presupuesta de más | 🕓 Presupuestos y semáforo |
+| P6 | Marcar un presupuesto como gasto fijo, para que no altere el ritmo del mes | 🕓 Presupuestos y semáforo |
+| P7 | Ver los gastos que no tienen presupuesto | 🕓 Presupuestos y semáforo |
+| P8 | No crear dos veces la misma categoría por una tilde, una mayúscula o un espacio | 🕓 Presupuestos y semáforo |
 
 ### Ahorros e inversiones
 
@@ -106,6 +112,10 @@ En un mismo ordenador puede haber varias cuentas de usuario, y cada una solo ve 
 
 Un presupuesto es un límite: no mueve dinero.
 
+**Lo que sobra al acabar el mes** se queda en la cuenta. El disponible empieza de cero cada mes, con los ingresos de ese mes ✅. 💡 Al empezar el mes siguiente, la app podría ofrecer pasarlo a ahorros.
+
+**Sin asignar** 🕓 = ingresos − a ahorros − total presupuestado. Si es negativo, los presupuestos superan el dinero que hay para gastar.
+
 **Semáforo**
 
 | | Verde | Ámbar | Rojo |
@@ -114,6 +124,11 @@ Un presupuesto es un límite: no mueve dinero.
 | **Mes** | dentro del ritmo | más de 10 puntos por delante del ritmo del mes | más de 25 puntos por delante, o presupuesto total superado |
 
 Ejemplo del ritmo: si ha pasado el 50 % del mes y se ha gastado el 65 %, va 15 puntos por delante, así que está en ámbar.
+
+**Cambios previstos en el semáforo** 🕓
+- Los presupuestos marcados como gasto fijo, por ejemplo un alquiler que se paga el día 1, no cuentan para el ritmo. Sí cuentan para el total presupuestado.
+- Los gastos sin presupuesto se muestran aparte. Hoy el semáforo no los tiene en cuenta.
+- Si el disponible del mes es negativo, el semáforo nunca dice que vas bien.
 
 ## Qué debe cumplir siempre
 
@@ -142,6 +157,9 @@ Ejemplo del ritmo: si ha pasado el 50 % del mes y se ha gastado el 65 %, va 15 p
 
 | Decisión | Cuándo hace falta |
 |---|---|
+| 💡 Pasar a ahorros lo que sobró del mes anterior, y cómo se cuenta | Antes de la fase 3 |
+| 💡 Recorrido ascendente en lugar de en zigzag | Fase 6 |
+| 💡 Logo propio, separado de la mascota | Fase 6 |
 | Nombre de la mascota principal | Fase 6 |
 | Licencia del código | Fase 7 |
 | 💡 Versión para móvil | Después de publicar la versión 2 |

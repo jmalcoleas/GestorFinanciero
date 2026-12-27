@@ -67,6 +67,8 @@ Not yet available in the download.
 **Planned, in this order**
 - [ ] New minimalist design with an optional dark mode
 - [ ] More settings: profile with a choice of mascots, appearance, and changing the name, email and password
+- [ ] Sharp display with Windows scaling, plus keyboard and screen reader checks
+- [ ] Clearer budgets: unassigned money, fixed expenses and no duplicate categories
 - [ ] Charts: income versus expenses, and spending by category
 - [ ] Savings account with interest accrued daily and paid monthly
 - [ ] Moving money from savings back to the account for emergencies

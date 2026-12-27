@@ -83,7 +83,7 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 ## Normas técnicas
 
 **Dinero**
-- En el código se usa siempre `decimal`. En la base de datos se guarda como `REAL`.
+- En el código se usa siempre `decimal`. En la base de datos se guarda como `REAL`. No se cambia a céntimos enteros en la versión 2: los importes ya cuadran, porque se redondean al leerlos, y obligaría a rehacer todas las tablas. Se volverá a mirar si algún día se importan movimientos del banco.
 - Lo que escribe el usuario y lo que se lee de la base de datos se redondea a 2 decimales, con el 5 hacia arriba (`MidpointRounding.AwayFromZero`).
 - El importe máximo es 99.999.999,99 €.
 - Al escribir un importe, la coma separa los decimales. Los puntos separan miles si delante hay de una a tres cifras, sin empezar por 0, y detrás grupos de tres: `1.200` son mil doscientos. Si no, un punto solo separa decimales: `55.5` son 55,50, y `0.500`, 0,50. Cualquier otra mezcla de puntos y comas se rechaza, como `1,200.50` o `1.200.00`.
@@ -113,6 +113,13 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 - De momento siempre se usa Ciruela.
 - El cambio de tema se aplicará sin reiniciar 🕓.
 - Windows dibuja en claro algunas piezas: barra de título, barras de desplazamiento, listas desplegables y calendario. Hay que adaptarlas o sustituirlas por piezas propias 🕓. Es la parte más delicada del modo oscuro.
+
+**Escalado de Windows** 🕓
+- Hoy la app no declara que admite el escalado. Al 125 % o 150 %, Windows la amplía como una imagen y se ve borrosa.
+- Hay que declararlo y hacer que las medidas escritas en píxeles crezcan con la pantalla. Las piezas nuevas no deben añadir medidas que no se puedan ampliar.
+- Se comprueba al 100 %, 125 % y 150 %.
+
+**Iconos** 🕓: los de la letra `Segoe MDL2 Assets`, que viene con Windows 10 y 11. No hace falta añadir imágenes.
 
 **Mascotas** 🕓
 - Las imágenes van dentro del programa, reducidas para que no ocupe de más. No se aceptan imágenes del usuario.

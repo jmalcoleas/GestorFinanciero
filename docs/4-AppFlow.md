@@ -67,6 +67,8 @@ flowchart TD
 3. Si no hay ningún ingreso este mes y no lo has omitido antes, la app lo pide. Cerrar ese cuadro cuenta como omitirlo.
 4. Se revisan los 3 meses anteriores. Si alguno tenía presupuestos y no te pasaste en ninguno, te felicita una sola vez.
 
+Hoy pueden salir varios cuadros seguidos. En la fase 5 saldrá uno como máximo cada vez que entres, por este orden: código de recuperación, inicio de mes y felicitaciones, juntas si hay varias 🕓.
+
 ## 3. Apuntar un gasto o un ingreso ✅
 
 ```mermaid
@@ -88,6 +90,8 @@ flowchart TD
 3. Si la categoría no existe, se crea.
 4. Se guarda y se actualiza todo. Si la fecha es de otro mes, la app salta a ese mes.
 
+**Cambios previstos** 🕓: el cuadro empezará por el importe y dirá cuánto te quedaría después del gasto. Una categoría que solo se diferencie de otra en tildes, mayúsculas o espacios se tratará como la misma.
+
 **Desde Ahorros:** si aún no tienes ahorros, **Apuntar un ingreso** abre el mismo cuadro, pero la app se queda en Ahorros. Si lo guardado no lleva nada a ahorros, un aviso dice en qué mes de Mi mes está.
 
 **Editar:** elige una fila y pulsa Editar, haz doble clic o pulsa Intro.
@@ -99,6 +103,7 @@ flowchart TD
 2. **Copiar del mes anterior:** copia los que falten y respeta los que ya tengas.
 3. Cada gasto de esa categoría lo va consumiendo, y el semáforo cambia.
 4. **Eliminar:** borra el límite, no los gastos.
+5. **Gasto fijo** 🕓: al marcar un presupuesto como fijo, deja de contar para el ritmo del mes. Al copiar los presupuestos se copia también la marca.
 
 ## Cambiar a modo oscuro 🕓 Nuevo diseño
 
@@ -196,6 +201,8 @@ Sustituirá al cuadro que pide el ingreso principal al entrar:
 3. Recordatorio de la inversión: se apuntará sola, salvo que la saltes ese mes.
 
 También se podrá omitir el mes entero.
+
+💡 Si el mes anterior sobró dinero, el asistente podría ofrecer pasarlo a ahorros.
 
 ## 9. Recorrido de metas 🕓 Fase 6
 

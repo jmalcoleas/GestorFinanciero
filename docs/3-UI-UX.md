@@ -8,6 +8,8 @@
 
 El estilo de este documento está aprobado y se está programando en la fase [Nuevo diseño](6-Plan-Implementacion.md#nuevo-diseño). Ya están los colores, los botones, las tarjetas, los campos de texto, las tablas, los avisos, los errores debajo de cada campo, el login, la barra lateral, la página Ajustes, Mi mes y la tarjeta de Ahorros ✅. El resto, todavía no 🕓. La app actual se describe [al final](#cómo-es-la-app-ahora-).
 
+Si un boceto y este documento no coinciden, manda este documento.
+
 # Parte 1. Guía de estilo
 
 ## Los cinco principios
@@ -26,8 +28,8 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 |---|---|---|---|
 | Lateral | Barra lateral y tarjeta destacada | `#43213F` | `#100F24` |
 | Texto lateral | Texto sobre Lateral | `#EBDCE8` | `#C3C0E0` |
-| Lateral al pasar | Opción con el ratón encima | `#5A3155` | `#24224A` |
-| Destacado | Página activa y cifra principal | `#F2A65A` | `#7C6CF2` |
+| Lateral al pasar | Opción con el ratón encima, página activa y hueco de la barra de consumo | `#5A3155` | `#24224A` |
+| Destacado | Raya de la página activa, cifra principal y barra de consumo | `#F2A65A` | `#7C6CF2` |
 | Texto destacado | Texto sobre Destacado | `#3A1B36` | `#0D0C1D` |
 | Fondo | Fondo de la ventana | `#F4F1F5` | `#191833` |
 | Tarjeta | Tarjetas, tablas y cuadros | `#FFFFFF` | `#262449` |
@@ -89,8 +91,9 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 | **Tarjeta** | Etiqueta en Texto suave y la cifra debajo |
 | **Etiqueta de estado** | Fondo Bien, Aviso o Mal, con su palabra |
 | **Barra de progreso** | 8 píxeles de alto, sobre fondo Línea. La marca del ritmo del mes es una raya en color Texto que sobresale por arriba y por abajo |
+| **Barra de consumo** 🕓 | Solo en la tarjeta destacada de Mi mes. Relleno Destacado sobre Lateral al pasar, siempre del mismo color: no es otro semáforo |
 | **Tabla** | Títulos en Texto suave, sin líneas verticales. Una línea fina entre filas. Fila elegida en Selección |
-| **Opción de la barra lateral** | Texto lateral sobre Lateral. La página abierta, en Destacado; con el ratón encima, en Lateral al pasar |
+| **Opción de la barra lateral** | Texto lateral sobre Lateral ✅. Con un icono delante 🕓. Con el ratón encima, fondo Lateral al pasar ✅. La página abierta lleva ese mismo fondo, una raya Destacado a la izquierda y el texto en seminegrita 🕓. Hasta entonces, va entera en Destacado |
 | **Inicial del perfil** | Círculo Destacado con la primera letra del nombre |
 | **Selector** | Resumen, Movimientos, Presupuestos: la opción activa, en seminegrita y subrayada en Principal |
 | **Etiqueta de estado en tablas** | 22 píxeles de alto y el mismo ancho en todas |
@@ -100,7 +103,7 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 
 **Botones**: además del color, muestran si el ratón está encima y si se han elegido con el teclado, con un contorno en color Principal. En la barra lateral, el contorno es del color del texto. Desactivados, usan Texto suave: el principal sobre fondo Selección y los demás con el contorno en Línea.
 
-**Gráficos:** barras lisas en Bien y Mal, con leyenda, sin cuadrícula ni efectos 3D. Los de ahorros usan Ahorro.
+**Gráficos:** barras lisas en Bien y Mal, con leyenda y sin efectos 3D. Dos o tres importes redondos de referencia a la izquierda, cada uno con una línea fina en color Línea, sin más cuadrícula. Los de ahorros usan Ahorro.
 
 **Iconos:** de línea fina, de un solo color y siempre con texto al lado.
 
@@ -115,6 +118,7 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 
 - Hay cinco mascotas originales, creadas con IA para esta app: yorky, ardilla, mapache, toro y zorro. Tienen líneas finas y colores planos.
 - La principal es el yorky. El icono de la app será siempre él.
+- 💡 Propuesta sin decidir: usar un símbolo sencillo como icono y dejar las mascotas para el perfil, el recorrido y las celebraciones, porque a 16 píxeles la cara apenas se distingue.
 - El icono lleva la cabeza sobre el color Lateral de Ciruela. En los tamaños pequeños se acerca a la cara para que se distinga.
 - En Ajustes se elige una, y la misma sirve para el perfil y para el recorrido. Sin elegir ninguna, el perfil muestra la inicial del nombre y el recorrido, el yorky.
 - Se podrán añadir más en el futuro.
@@ -122,6 +126,21 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 - Deben verse bien sobre los fondos de los dos temas.
 - Aparecen en el icono, la barra lateral, Ajustes, el recorrido y las celebraciones. En el resto de pantallas no, para no distraer.
 - No se parecerán a personajes de series ni llevarán elementos de ellas.
+
+## Cómo se diseña una pantalla nueva
+
+Las pantallas que ya existen se mejoran directamente en la app. Las que aún no existen se dibujan antes de programarlas:
+
+1. Se prepara un primer boceto con estos colores y piezas, y con datos inventados.
+2. Se prueban alternativas en **Figma**, si ayuda a decidir. Es opcional.
+3. La versión elegida se guarda como imagen y lo decidido se escribe en este documento.
+4. Se programa con las piezas comunes de la app.
+
+**Para que todo tenga la misma estética**
+- El archivo de Figma tiene tres páginas: **Piezas**, con los dos temas; **Referencia**, con Mi mes y Ahorros como son en la app; y **Pantallas nuevas**.
+- Una pantalla nueva solo usa piezas de este documento. Si falta una, primero se añade aquí.
+- Cambiar una pieza la cambia en toda la app, no solo en la pantalla nueva.
+- Figma es un borrador: manda este documento.
 
 # Parte 2. Pantallas nuevas 🕓
 
@@ -134,31 +153,34 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 
 ```
 ┌──────────────┬────────────────────────────────────────────────────┐
-│ Hola, Ana    │ ‹ Diciembre 2026 ›   Hoy     Nuevo ingreso [Gasto] │
+│ Hola, Ana    │ ‹ Diciembre 2026 ›  Este mes  Nuevo ingreso [Gasto]│
 │              │ Resumen   Movimientos   Presupuestos               │
 │ ▌Mi mes      │ ┌──────────────────┐ ┌────────────┐ ┌────────────┐ │
 │  Ahorros     │ │ Te quedan        │ │ Ingresos   │ │ Gastos     │ │
 │              │ │ este mes         │ ├────────────┤ ├────────────┤ │
 │              │ │ 412,50 €         │ │ A ahorros  │ │ Tu ritmo   │ │
+│              │ │ ▓▓▓▓▓▓░░░        │ │            │ │            │ │
 │              │ │ En la cuenta: …  │ └────────────┘ └────────────┘ │
 │              │ └──────────────────┘                               │
-│              │ ┌─────────────────┐ ┌──────────────────────────┐   │
-│              │ │ Últimos 6 meses │ │ Presupuestos             │   │
-│ Ajustes      │ │ (barras)        │ │ Ocio  ▓▓▓▓▓░ Casi agotado│   │
+│              │ ┌──────────────────────────┐ ┌─────────────────┐   │
+│              │ │ Presupuestos             │ │ Últimos 6 meses │   │
+│ Ajustes      │ │ Ocio  ▓▓▓▓▓░ Casi agotado│ │ (barras)        │   │
 └──────────────┴────────────────────────────────────────────────────┘
 ```
 
-Todo funciona ya, menos los gráficos ✅.
+Funciona ya ✅, menos los gráficos, la barra de consumo, **Este mes** (hoy el botón se llama «Hoy») y los iconos 🕓.
 
 **Resumen** es lo que se ve al abrir:
-- Tarjeta destacada: "Te quedan este mes", o "Te has pasado este mes" si es negativo, y, debajo, el total de la cuenta.
+- Tarjeta destacada: "Te quedan este mes", o "Te has pasado este mes" si es negativo, y, debajo, el total de la cuenta ✅.
+- Dentro de ella, la barra de consumo con su frase: «Has gastado 787,50 € de 1.200,00 €» 🕓. Los 1.200,00 € son los ingresos menos lo que va a ahorros. Sin ingresos ese mes, no sale.
+- El total de la cuenta aclara que incluye los meses anteriores, para no confundirlo con lo que queda este mes 🕓.
 - Cuatro tarjetas: Ingresos, Gastos, A ahorros y Tu ritmo (el semáforo del mes, con palabras).
 - Los presupuestos del mes con su barra. Primero, los que están peor. **Ver todos** lleva a Presupuestos.
-- Los gráficos, desde la fase 2 🕓. Hasta entonces, los presupuestos ocupan todo el ancho.
+- Los gráficos, desde la fase 2 🕓. Van a la derecha y son más estrechos que los presupuestos, que ayudan más a decidir. Hasta entonces, los presupuestos ocupan todo el ancho.
 
-**Movimientos:** la lista completa del mes, con Editar y Eliminar al elegir una fila. Con el teclado, Intro edita y Supr elimina. Después de cada cambio se conservan la fila elegida y el sitio en la lista.
+**Movimientos:** la lista completa del mes, con Editar y Eliminar al elegir una fila. Con el teclado, Intro edita y Supr elimina. Después de cada cambio se conservan la fila elegida y el sitio en la lista ✅. Se quitará la columna Tipo, porque el signo y el color del importe ya dicen si es un ingreso o un gasto 🕓.
 
-**Presupuestos:** el semáforo del mes con su detalle y la lista completa, con Editar, Eliminar, Apuntar gasto y Copiar del mes anterior. Se usa igual que la lista de Movimientos.
+**Presupuestos:** el semáforo del mes con su detalle y la lista completa, con Editar, Eliminar, Apuntar gasto y Copiar del mes anterior. Se usa igual que la lista de Movimientos ✅. Se añadirán el dinero para gastar, el presupuestado y el que queda sin asignar, con un aviso si se presupuesta de más, y los gastos sin presupuesto 🕓.
 
 **Nuevo gasto** es el botón principal, porque es lo que más se usa. **Nuevo ingreso** va al lado, como secundario. En Presupuestos, el botón principal pasa a ser **Nuevo presupuesto**.
 
@@ -172,7 +194,7 @@ La posición de las listas y los botones se ajustará al verlo funcionando.
 │              │ Resumen   Cuenta de ahorro   Inversiones           │
 │  Mi mes      │ ┌──────────────────┐ ┌────────────┐ ┌────────────┐ │
 │ ▌Ahorros     │ │ Has ahorrado     │ │ Interés    │ │ Intereses  │ │
-│              │ │ 1.760,00 €       │ │ estimado   │ │ acumulados │ │
+│              │ │ 1.760,00 €       │ │ estimado   │ │ cobrados   │ │
 │              │ │ Este mes: +300 € │ ├────────────┤ ├────────────┤ │
 │              │ │                  │ │ Invertido  │ │ Valor      │ │
 │              │ └──────────────────┘ └────────────┘ └────────────┘ │
@@ -187,22 +209,23 @@ Se divide en **Resumen**, **Cuenta de ahorro** e **Inversiones**. Cada tarjeta, 
 De momento está la tarjeta destacada, a todo el ancho ✅. Pasará a su sitio del dibujo cuando lleguen las demás. Si aún no hay ahorros, debajo sale una frase que explica cómo empezar, con el botón **Apuntar un ingreso** ✅.
 
 - **Resumen:** tarjeta destacada con el total ahorrado y lo aportado este mes, cuatro tarjetas y el recorrido.
-- **Cuenta de ahorro** (fase 3): interés estimado del mes, intereses acumulados, tipo de interés e historial. Botón principal: Aportar. Secundarios: Retirar y Cambiar el tipo.
-- **Inversiones** (fase 4): total invertido, valor actual, ganancia o pérdida y aportaciones. Botón principal: Anotar valor. Secundarios: Aportación puntual y Editar el plan.
-- **Recorrido** (fase 6, en el Resumen): camino en zigzag en color Ahorro, con las metas conseguidas, la siguiente y el objetivo final. Indica cuánto falta y se ve entero sin desplazarse.
+- **Cuenta de ahorro** (fase 3): interés estimado del mes, intereses cobrados, tipo de interés e historial. Lo estimado siempre lleva la palabra «estimado». Botón principal: Aportar. Secundarios: Retirar y Cambiar el tipo.
+- **Inversiones** (fase 4): total invertido, valor actual, ganancia o pérdida y aportaciones. Junto al valor sale la fecha en que se anotó. La próxima aportación se muestra aparte de las ya apuntadas, y las que apuntó la app sola lo dicen. Botón principal: Anotar valor. Secundarios: Aportación puntual y Editar el plan.
+- **Recorrido** (fase 6, en el Resumen): camino en zigzag en color Ahorro, con las metas conseguidas, la siguiente y el objetivo final. Indica cuánto falta y se ve entero sin desplazarse. 💡 Propuesta sin decidir: un camino que sube por etapas, porque en zigzag la mitad de las metas quedan más abajo que la anterior y parece que se pierde dinero.
 
 Al llegar a una meta sale un mensaje de ánimo. Al llegar al final, confeti y fuegos artificiales que se paran solos y se pueden cerrar.
 
 ## Ajustes
 
-Una sola página, sin apartados ✅. Cada parte aparece cuando exista su función: faltan el aspecto, los botones del perfil y la contraseña 🕓. De arriba abajo:
+Una sola página, sin apartados ✅. Hoy tiene tres bloques: Perfil, Dinero y seguridad, y Sesión. Con el modo oscuro y los cambios del perfil pasará a cinco 🕓. De arriba abajo:
 
 | Bloque | Contenido |
 |---|---|
 | **Perfil** | Mascota o inicial, nombre y correo. Botones: Elegir mascota y Editar |
-| **Aspecto** | Interruptor de modo oscuro. El cambio es inmediato y se recuerda, también en el login |
-| **Dinero y seguridad** | Saldos de partida, contraseña, código de recuperación y copias de seguridad, cada uno con su botón |
-| **Sesión** | Cerrar sesión, con el texto en color Mal |
+| **Apariencia** | Interruptor de modo oscuro. El cambio es inmediato y se recuerda, también en el login |
+| **Dinero** | Saldos de partida |
+| **Seguridad y datos** | Contraseña, código de recuperación y copias de seguridad, cada uno con su botón |
+| **Acerca de y sesión** | Versión de la app, dónde se guardan los datos y qué protege la contraseña, explicado sin tecnicismos. Al final, Cerrar sesión, con el texto en color Mal |
 
 - No tiene botón principal: nada aquí es urgente.
 - Al elegir mascota se ven las cinco cabezas y la opción de volver a la inicial.
@@ -213,6 +236,8 @@ Una sola página, sin apartados ✅. Cada parte aparece cuando exista su funció
 - Todos los cuadros tienen el mismo aspecto: título, campos, ayuda corta y los botones abajo a la derecha.
 - Los avisos de la app siguen el tema, en lugar de usar los cuadros estándar de Windows ✅.
 - **Intro** guarda y **Escape** cancela. En las preguntas que borran o sustituyen datos, Intro cancela.
+- **Nuevo gasto y Nuevo ingreso** 🕓: el título dice cuál de los dos es. El importe es el primer campo y el cursor empieza en él. Al escribir un gasto, una línea dice cuánto quedaría: «Te quedarán 367,50 € este mes».
+- **Al entrar sale como máximo un cuadro** 🕓. Lo demás espera a la próxima vez o se muestra dentro de la página.
 - El login usa una tarjeta centrada sobre el fondo, con el nombre de la app. El error de cada campo sale debajo de él, y el de entrar, debajo de los dos campos, sin abrir otra ventana ✅. Debajo, como botón de texto, «He olvidado mi correo o mi contraseña» ✅.
 - **Recuperar la cuenta** (ya funciona con el aspecto actual): dos pasos en el mismo cuadro. Primero el código. Si es correcto, el correo y los campos de la contraseña nueva.
 - **Inicio de mes** (fase 5): tres pasos cortos, uno por pantalla: ingreso, parte a ahorros y recordatorio de la inversión.
@@ -222,6 +247,8 @@ Una sola página, sin apartados ✅. Cada parte aparece cuando exista su funció
 ## Tamaño
 
 Ventana de 1120 × 720 al abrir, y de 1020 × 640 como mínimo. Todo debe caber en el tamaño mínimo.
+
+Con el escalado de Windows al 125 % y 150 % debe verse nítida y sin textos cortados 🕓. Si la pantalla es más pequeña que la ventana, se abre ajustada a la pantalla.
 
 # Cómo es la app ahora ✅
 
