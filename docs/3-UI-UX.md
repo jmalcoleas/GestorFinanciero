@@ -241,7 +241,7 @@ Una sola página, sin apartados ✅. Hoy tiene tres bloques: Perfil, Dinero y se
 - **Intro** guarda y **Escape** cancela. En las preguntas que borran o sustituyen datos, Intro cancela.
 - **Nuevo gasto y Nuevo ingreso** 🕓: el título dice cuál de los dos es. El importe es el primer campo y el cursor empieza en él. Al escribir un gasto, una línea dice cuánto quedaría: «Te quedarán 367,50 € este mes».
 - **Al entrar sale como máximo un cuadro** 🕓. Lo demás espera a la próxima vez o se muestra dentro de la página.
-- El login usa una tarjeta centrada sobre el fondo, con el nombre de la app. El error de cada campo sale debajo de él, y el de entrar, debajo de los dos campos, sin abrir otra ventana ✅. Debajo, como botón de texto, «He olvidado mi correo o mi contraseña» ✅.
+- El login usa una tarjeta centrada sobre el fondo, con el nombre de la app. El error de cada campo sale debajo de él, y el de entrar, debajo de los dos campos, sin abrir otra ventana ✅. Debajo, como botón de texto, «He olvidado mi correo o mi contraseña» ✅. Los textos empiezan donde las etiquetas y el botón principal termina donde los campos ✅.
 - **Recuperar la cuenta** (ya funciona con el aspecto actual): dos pasos en el mismo cuadro. Primero el código. Si es correcto, el correo y los campos de la contraseña nueva.
 - **Inicio de mes** (fase 5): tres pasos cortos, uno por pantalla: ingreso, parte a ahorros y recordatorio de la inversión.
 - **Tu código de recuperación** (ya funciona con el aspecto actual): el código en grande, con Copiar debajo, y tres avisos cortos. Botones: Ya lo he guardado y Más tarde. Aquí Intro no confirma, para que nadie acepte sin leer. Para crear otro, antes se pide la contraseña actual en un cuadro aparte.

@@ -66,24 +66,45 @@ namespace GestorFinancieroApp.UI
             _pass.TextChanged += (s, e) => _grid.ClearError(_pass2); // si no coincidían, puede que ahora sí
 
             // El orden de alta importa: lo último añadido se acopla primero.
-            var forgotBar = Ui.ButtonBar(_forgot);
-            forgotBar.FlowDirection = FlowDirection.LeftToRight;
-            forgotBar.Padding = new Padding(4, 0, 12, 0);
-            var buttons = Ui.ButtonBar(_submit, _toggle);
+            Control actions = BuildActions();
             var card = new CardPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, Location = new Point(24, 24) };
+            card.Margin = Padding.Empty; // el mismo fondo por los cuatro lados
             card.Padding = new Padding(8); // para que el contenido no tape las esquinas redondeadas
             card.Controls.Add(_grid);
-            card.Controls.Add(forgotBar);
-            card.Controls.Add(buttons);
+            card.Controls.Add(actions);
             card.Controls.Add(title);
             Padding = new Padding(24);
             Controls.Add(card);
-            // Con el tabulador, después de la contraseña va Entrar.
             _grid.TabIndex = 0;
-            buttons.TabIndex = 1;
-            forgotBar.TabIndex = 2;
+            actions.TabIndex = 1;
             AcceptButton = _submit;
             SetMode(false);
+        }
+
+        /// <summary>
+        /// Los botones de texto empiezan donde las etiquetas y el principal termina donde los campos, para que todo
+        /// quede en los mismos dos márgenes.
+        /// </summary>
+        private Control BuildActions()
+        {
+            var actions = new TableLayoutPanel { Dock = DockStyle.Bottom, AutoSize = true, ColumnCount = 2, RowCount = 2 };
+            actions.Padding = new Padding(_grid.Padding.Left - AppButton.TextInset, 0, _grid.Padding.Right, 12);
+            actions.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+            actions.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
+            actions.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            actions.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            _forgot.Margin = _toggle.Margin = _submit.Margin = new Padding(0, 4, 0, 4);
+            _forgot.Anchor = _toggle.Anchor = AnchorStyles.Left;
+            _submit.Anchor = AnchorStyles.Right;
+            actions.Controls.Add(_forgot, 0, 0);
+            actions.SetColumnSpan(_forgot, 2);
+            actions.Controls.Add(_toggle, 0, 1);
+            actions.Controls.Add(_submit, 1, 1);
+            // Con el tabulador, después de la contraseña va Entrar.
+            _submit.TabIndex = 0;
+            _toggle.TabIndex = 1;
+            _forgot.TabIndex = 2;
+            return actions;
         }
 
         private void SetMode(bool register)

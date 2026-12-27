@@ -73,6 +73,9 @@ namespace GestorFinancieroApp.UI
     /// <summary>Botón de la app. Cambia con el ratón encima, al llegar con el teclado y al desactivarse.</summary>
     internal sealed class AppButton : Button
     {
+        /// <summary>Aire que deja un botón de texto a cada lado de sus letras.</summary>
+        internal const int TextInset = 8;
+
         private const int ButtonHeight = 34;
         private const int Radius = 6;
 
@@ -93,7 +96,7 @@ namespace GestorFinancieroApp.UI
         public override Size GetPreferredSize(Size proposedSize)
         {
             int text = TextRenderer.MeasureText(Text, Font, Size.Empty, TextFormatFlags.NoPrefix).Width;
-            return new Size(text + (_kind == ButtonKind.Text ? 16 : 28), ButtonHeight);
+            return new Size(text + (_kind == ButtonKind.Text ? 2 * TextInset : 28), ButtonHeight);
         }
 
         protected override void OnMouseEnter(EventArgs e)

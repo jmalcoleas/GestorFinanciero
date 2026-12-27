@@ -171,12 +171,12 @@ La app no se conecta a internet, así que no necesita cifrado de comunicaciones.
 
 ## Pruebas
 
-Hay 259 pruebas automáticas. Cubren:
+Hay 262 pruebas automáticas. Cubren:
 
 - Migraciones: base nueva, base existente, fallo a mitad, versión más nueva y segundo arranque.
 - Semáforo, con palabras y con el orden del resumen, y mes cumplido.
 - Colores: los dos temas completos y con el contraste mínimo de la guía de estilo.
-- Piezas: botones, contornos, campos que se ocultan, errores debajo del campo, avisos, barra de progreso y opción de la barra lateral.
+- Piezas: botones, contornos, campos que se ocultan, errores debajo del campo, avisos, barra de progreso, opción de la barra lateral y alineación y orden del tabulador del login.
 - Navegación: la barra lateral abre una sola página, y Ajustes muestra el perfil y cierra la sesión.
 - Mi mes: un solo botón principal, Editar y Eliminar solo con una fila elegida, frase cuando no hay datos, importes grandes sin cortar, barra de consumo solo si había dinero para gastar y siempre del mismo color, teclas Intro y Supr, y fila elegida y foco después de cada cambio.
 - Ahorros: el total y lo aportado este mes, frase cuando no hay ahorros, apuntar desde ella un ingreso e importes grandes sin cortar.
