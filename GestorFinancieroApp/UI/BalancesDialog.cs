@@ -17,12 +17,7 @@ namespace GestorFinancieroApp.UI
         public BalancesDialog(User user)
         {
             Text = "Saldos de partida";
-            Font = Ui.Base;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            StartPosition = FormStartPosition.CenterParent;
-            MaximizeBox = MinimizeBox = ShowInTaskbar = false;
-            AutoSize = true;
-            AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            Ui.SetUpDialog(this);
 
             _balance.Text = user.InitialBalance.ToString("0.00", Money.Es);
             _savings.Text = user.InitialSavings.ToString("0.00", Money.Es);
@@ -35,7 +30,7 @@ namespace GestorFinancieroApp.UI
                 AutoSize = false,
                 Height = 50,
                 Width = 360,
-                ForeColor = Indicator.Muted
+                ForeColor = Theme.Current.MutedText
             };
             grid.SetColumnSpan(hint, 2);
             grid.Controls.Add(hint, 0, grid.RowCount++);

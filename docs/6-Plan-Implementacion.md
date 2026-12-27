@@ -14,7 +14,7 @@
 | 1. Dos páginas | Barra lateral, Ingresos y gastos, y Ahorros | ✅ |
 | Seguridad | Copias a mano, errores claros y contraseñas más fuertes | ✅ |
 | Código de recuperación | Volver a entrar sin el correo o la contraseña | ✅ |
-| Nuevo diseño | Mi mes, Ahorros, Ajustes y modo oscuro | 🕓 **Siguiente** |
+| Nuevo diseño | Mi mes, Ahorros, Ajustes y modo oscuro | 🕓 **En curso** |
 | 2. Gráficos | Ingresos y gastos, y gastos por categoría | 🕓 |
 | 3. Ahorros e intereses | Intereses, aportaciones y retiradas | 🕓 |
 | 4. Inversiones | Aportación mensual y valor actual | 🕓 |
@@ -64,7 +64,7 @@ Recuperar una copia de seguridad antigua recupera también la contraseña y el c
 
 El aspecto está definido en la [guía de estilo](3-UI-UX.md). Se hace en cuatro pasos, y cada uno se revisa por separado:
 
-1. **Colores y piezas.** `UI\Theme.cs` con los dos temas, y botones, tarjetas, campos, tablas y avisos nuevos en `Ui.cs`. Todas las pantallas dejan de usar colores escritos a mano.
+1. **Colores y piezas.** `UI\Theme.cs` con los dos temas, y todas las pantallas sin colores escritos a mano ✅. Botones, tarjetas, campos, tablas y avisos nuevos 🕓.
 2. **Mi mes, Ahorros y Ajustes.** Tarjeta destacada, resumen con presupuestos y los selectores de cada página. Ajustes empieza con los saldos de partida, el código de recuperación, las copias de seguridad y cerrar sesión. No se pierde ninguna función actual.
 3. **Modo oscuro.** Interruptor en Ajustes, tema recordado y adaptación de las piezas que Windows dibuja en claro.
 4. **Perfil.** Elegir mascota y cambiar el nombre, el correo y la contraseña.

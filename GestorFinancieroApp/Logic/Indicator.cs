@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Drawing;
 using System.Globalization;
 using System.Linq;
 using GestorFinancieroApp.Data;
@@ -12,11 +11,6 @@ namespace GestorFinancieroApp.Logic
     /// <summary>Reglas del semáforo de gastos y utilidades de formato.</summary>
     internal static class Indicator
     {
-        public static readonly Color Good = Color.FromArgb(46, 160, 67);
-        public static readonly Color Warn = Color.FromArgb(217, 130, 0);
-        public static readonly Color Bad = Color.FromArgb(209, 52, 56);
-        public static readonly Color Muted = Color.FromArgb(110, 118, 129);
-
         /// <summary>Por categoría: rojo si te pasas, ámbar si has gastado el 80 % o más.</summary>
         public static Level ForCategory(decimal budget, decimal spent)
         {
@@ -54,17 +48,6 @@ namespace GestorFinancieroApp.Logic
         public static bool MonthSuccess(IList<BudgetRow> budgets)
         {
             return budgets.Count > 0 && budgets.All(b => b.Spent <= b.Amount);
-        }
-
-        public static Color ColorOf(Level level)
-        {
-            switch (level)
-            {
-                case Level.Good: return Good;
-                case Level.Warning: return Warn;
-                case Level.Over: return Bad;
-                default: return Muted;
-            }
         }
     }
 

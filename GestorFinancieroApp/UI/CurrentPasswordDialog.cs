@@ -1,4 +1,3 @@
-using System.Drawing;
 using System.Windows.Forms;
 using GestorFinancieroApp.Data;
 using GestorFinancieroApp.Security;
@@ -18,15 +17,10 @@ namespace GestorFinancieroApp.UI
         {
             _user = user;
             Text = title;
-            Font = Ui.Base;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            StartPosition = FormStartPosition.CenterParent;
-            MaximizeBox = MinimizeBox = ShowInTaskbar = false;
-            AutoSize = true;
-            AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            Ui.SetUpDialog(this);
 
             var grid = Ui.NewFormGrid(260);
-            Ui.AddWide(grid, Ui.Paragraph(explanation, SystemColors.ControlText, 390));
+            Ui.AddWide(grid, Ui.Paragraph(explanation, Theme.Current.Text, 390));
             Ui.AddRow(grid, "Contraseña actual", _pass);
             Ui.AddWide(grid, _error);
 

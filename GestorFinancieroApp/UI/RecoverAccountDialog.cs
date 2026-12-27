@@ -1,4 +1,3 @@
-using System.Drawing;
 using System.Windows.Forms;
 using GestorFinancieroApp.Data;
 using GestorFinancieroApp.Logic;
@@ -18,10 +17,10 @@ namespace GestorFinancieroApp.UI
         private readonly TextBox _email = new TextBox { ReadOnly = true };
         private readonly TextBox _pass = new TextBox { UseSystemPasswordChar = true, MaxLength = 100 };
         private readonly TextBox _pass2 = new TextBox { UseSystemPasswordChar = true, MaxLength = 100 };
-        private readonly Label _intro = Ui.Paragraph("", SystemColors.ControlText, TextWidth);
+        private readonly Label _intro = Ui.Paragraph("", Theme.Current.Text, TextWidth);
         private readonly Label _note = Ui.Paragraph(
             "Al guardar, este código deja de valer y te daremos otro. Si solo habías olvidado el correo, pulsa Cancelar " +
-            "y entra con tu contraseña de siempre: el código seguirá valiendo.", Indicator.Muted, TextWidth);
+            "y entra con tu contraseña de siempre: el código seguirá valiendo.", Theme.Current.MutedText, TextWidth);
         private readonly AttemptLabel _error = new AttemptLabel();
         private readonly Button _next = Ui.PrimaryButton("Continuar");
         private readonly Label _codeLabel, _emailLabel, _passLabel, _pass2Label;
@@ -36,12 +35,7 @@ namespace GestorFinancieroApp.UI
         public RecoverAccountDialog()
         {
             Text = "Recuperar la cuenta";
-            Font = Ui.Base;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            StartPosition = FormStartPosition.CenterParent;
-            MaximizeBox = MinimizeBox = ShowInTaskbar = false;
-            AutoSize = true;
-            AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            Ui.SetUpDialog(this);
 
             var grid = Ui.NewFormGrid(280);
             Ui.AddWide(grid, _intro);

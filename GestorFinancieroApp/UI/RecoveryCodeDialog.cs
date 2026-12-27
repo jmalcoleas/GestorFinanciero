@@ -27,18 +27,14 @@ namespace GestorFinancieroApp.UI
             _save = save;
 
             Text = "Tu código de recuperación";
-            Font = Ui.Base;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            StartPosition = FormStartPosition.CenterParent;
-            MaximizeBox = MinimizeBox = ShowInTaskbar = false;
-            AutoSize = true;
-            AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            Ui.SetUpDialog(this);
 
             var box = new CodeBox
             {
                 Text = code,
                 ReadOnly = true,
-                BackColor = Color.White,
+                BackColor = Theme.Current.Card,
+                ForeColor = Theme.Current.Text,
                 Font = new Font("Segoe UI", 16f, FontStyle.Bold),
                 TextAlign = HorizontalAlignment.Center,
                 Width = TextWidth,
@@ -53,16 +49,16 @@ namespace GestorFinancieroApp.UI
                 WrapContents = false,
                 Padding = new Padding(16, 12, 16, 4)
             };
-            body.Controls.Add(Ui.Paragraph("Sirve para volver a entrar si olvidas tu correo o tu contraseña.", SystemColors.ControlText, TextWidth));
+            body.Controls.Add(Ui.Paragraph("Sirve para volver a entrar si olvidas tu correo o tu contraseña.", Theme.Current.Text, TextWidth));
             body.Controls.Add(box);
             body.Controls.Add(_copy);
             body.Controls.Add(Ui.Paragraph("Guárdalo fuera de este ordenador, por ejemplo en un papel. No volverá a mostrarse, " +
-                                        "y quien lo tenga puede entrar en tu cuenta.", SystemColors.ControlText, TextWidth));
-            body.Controls.Add(Ui.Paragraph("Si pierdes la contraseña y también el código, no podrás recuperar la cuenta.", Indicator.Bad, TextWidth));
+                                        "y quien lo tenga puede entrar en tu cuenta.", Theme.Current.Text, TextWidth));
+            body.Controls.Add(Ui.Paragraph("Si pierdes la contraseña y también el código, no podrás recuperar la cuenta.", Theme.Current.Bad, TextWidth));
             body.Controls.Add(Ui.Paragraph(keepsPrevious
                 ? "Si lo dejas para más tarde, este código no valdrá y seguirá valiendo el que ya tenías."
                 : "Si lo dejas para más tarde, este código no valdrá y te daremos otro la próxima vez que entres.",
-                Indicator.Muted, TextWidth));
+                Theme.Current.MutedText, TextWidth));
 
             var saved = Ui.PrimaryButton("Ya lo he guardado");
             var later = Ui.SecondaryButton("Más tarde");

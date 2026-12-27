@@ -21,8 +21,8 @@ namespace GestorFinancieroApp.UI
             var cards = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
             cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
-            cards.Controls.Add(Ui.Card("Ahorros (total)", _lblTotal, Ui.Savings), 0, 0);
-            cards.Controls.Add(Ui.Card("A ahorros este mes", _lblMonth, Ui.Savings), 1, 0);
+            cards.Controls.Add(Ui.Card("Ahorros (total)", _lblTotal, Theme.Current.Savings), 0, 0);
+            cards.Controls.Add(Ui.Card("A ahorros este mes", _lblMonth, Theme.Current.Savings), 1, 0);
 
             var tabs = new TabControl { Dock = DockStyle.Fill };
             tabs.TabPages.Add(Placeholder("Cuenta de ahorro", "Aquí estarán el saldo, los intereses y el historial."));
@@ -50,13 +50,13 @@ namespace GestorFinancieroApp.UI
 
         private static TabPage Placeholder(string title, string text)
         {
-            var page = new TabPage(title);
+            var page = new TabPage(title) { BackColor = Theme.Current.Card };
             page.Controls.Add(new Label
             {
                 Text = text,
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleCenter,
-                ForeColor = Indicator.Muted
+                ForeColor = Theme.Current.MutedText
             });
             return page;
         }

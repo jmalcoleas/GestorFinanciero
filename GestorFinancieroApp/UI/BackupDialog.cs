@@ -18,12 +18,7 @@ namespace GestorFinancieroApp.UI
         public BackupDialog()
         {
             Text = "Copias de seguridad";
-            Font = Ui.Base;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            StartPosition = FormStartPosition.CenterParent;
-            MaximizeBox = MinimizeBox = ShowInTaskbar = false;
-            AutoSize = true;
-            AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            Ui.SetUpDialog(this);
 
             var create = Ui.PrimaryButton("Hacer una copia");
             var restore = Ui.SecondaryButton("Recuperar una copia");
@@ -46,13 +41,13 @@ namespace GestorFinancieroApp.UI
                 Padding = new Padding(16, 12, 16, 4)
             };
             body.Controls.Add(Ui.Paragraph("Guarda todos los datos en un archivo. Conviene hacerlo de vez en cuando y dejarlo " +
-                                        "fuera de este ordenador, por ejemplo en un USB.", Indicator.Muted, TextWidth));
+                                        "fuera de este ordenador, por ejemplo en un USB.", Theme.Current.MutedText, TextWidth));
             body.Controls.Add(create);
             body.Controls.Add(Ui.Paragraph("La copia no va cifrada: quien tenga el archivo puede leer tus cuentas. " +
-                                        "Guárdala en un sitio de confianza.", Indicator.Muted, TextWidth));
-            body.Controls.Add(new Label { AutoSize = false, Width = TextWidth, Height = 1, BackColor = Color.Gainsboro, Margin = new Padding(3, 12, 3, 12) });
+                                        "Guárdala en un sitio de confianza.", Theme.Current.MutedText, TextWidth));
+            body.Controls.Add(new Label { AutoSize = false, Width = TextWidth, Height = 1, BackColor = Theme.Current.Line, Margin = new Padding(3, 12, 3, 12) });
             body.Controls.Add(Ui.Paragraph("Sustituye los datos actuales de todas las cuentas por los de una copia. " +
-                                        "Los actuales se guardan antes, por si te arrepientes.", Indicator.Muted, TextWidth));
+                                        "Los actuales se guardan antes, por si te arrepientes.", Theme.Current.MutedText, TextWidth));
             body.Controls.Add(restore);
 
             Controls.Add(body);

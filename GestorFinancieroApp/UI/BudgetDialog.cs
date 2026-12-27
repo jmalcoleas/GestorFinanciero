@@ -21,12 +21,7 @@ namespace GestorFinancieroApp.UI
         {
             _userId = userId;
             Text = (existing == null ? "Nuevo presupuesto" : "Editar presupuesto") + " · " + Money.MonthName(month);
-            Font = Ui.Base;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            StartPosition = FormStartPosition.CenterParent;
-            MaximizeBox = MinimizeBox = ShowInTaskbar = false;
-            AutoSize = true;
-            AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            Ui.SetUpDialog(this);
 
             Ui.Guard(this, () => _category.Items.AddRange(
                 Repository.GetCategories(userId, "expense").Select(c => (object)c.Name).ToArray()));
@@ -40,7 +35,7 @@ namespace GestorFinancieroApp.UI
                 AutoSize = false,
                 Anchor = AnchorStyles.Left | AnchorStyles.Right,
                 Height = 44,
-                ForeColor = Indicator.Muted
+                ForeColor = Theme.Current.MutedText
             };
             grid.Controls.Add(hint, 1, grid.RowCount++);
 

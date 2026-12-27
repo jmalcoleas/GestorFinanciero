@@ -54,11 +54,11 @@ namespace GestorFinancieroApp.UI
             // La primera tarjeta acumula todos los meses; las demás son del mes que estás viendo.
             var t = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 5, RowCount = 1 };
             for (int i = 0; i < 5; i++) t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / 5));
-            t.Controls.Add(Ui.Card("Cuenta (total)", _lblAccount, Ui.Accent), 0, 0);
-            t.Controls.Add(Ui.Card("Ingresos del mes", _lblIncome, Indicator.Good), 1, 0);
-            t.Controls.Add(Ui.Card("A ahorros este mes", _lblMonthSavings, Ui.Savings), 2, 0);
-            t.Controls.Add(Ui.Card("Gastos del mes", _lblExpenses, Indicator.Bad), 3, 0);
-            t.Controls.Add(Ui.Card("Disponible del mes", _lblAvailable, Ui.Accent), 4, 0);
+            t.Controls.Add(Ui.Card("Cuenta (total)", _lblAccount, Theme.Current.Primary), 0, 0);
+            t.Controls.Add(Ui.Card("Ingresos del mes", _lblIncome, Theme.Current.Good), 1, 0);
+            t.Controls.Add(Ui.Card("A ahorros este mes", _lblMonthSavings, Theme.Current.Savings), 2, 0);
+            t.Controls.Add(Ui.Card("Gastos del mes", _lblExpenses, Theme.Current.Bad), 3, 0);
+            t.Controls.Add(Ui.Card("Disponible del mes", _lblAvailable, Theme.Current.Primary), 4, 0);
             return t;
         }
 
@@ -68,7 +68,7 @@ namespace GestorFinancieroApp.UI
             {
                 Dock = DockStyle.Top,
                 Height = 96,
-                BackColor = Color.White,
+                BackColor = Theme.Current.Card,
                 ColumnCount = 1,
                 RowCount = 3,
                 Padding = new Padding(12, 6, 12, 6)
@@ -82,7 +82,7 @@ namespace GestorFinancieroApp.UI
             _bar.Dock = DockStyle.Fill;
             _bar.Margin = new Padding(0, 3, 0, 3);
             _lblStatusDetail.Dock = DockStyle.Fill;
-            _lblStatusDetail.ForeColor = Indicator.Muted;
+            _lblStatusDetail.ForeColor = Theme.Current.MutedText;
 
             panel.Controls.Add(_lblStatusTitle, 0, 0);
             panel.Controls.Add(_bar, 0, 1);
@@ -94,7 +94,7 @@ namespace GestorFinancieroApp.UI
         {
             var tabs = new TabControl { Dock = DockStyle.Fill };
 
-            var txTab = new TabPage("Movimientos");
+            var txTab = new TabPage("Movimientos") { BackColor = Theme.Current.Card };
             var addIncome = Ui.PrimaryButton("Nuevo ingreso");
             var addExpense = Ui.PrimaryButton("Nuevo gasto");
             var editTx = Ui.SecondaryButton("Editar");
@@ -108,7 +108,7 @@ namespace GestorFinancieroApp.UI
             txTab.Controls.Add(_gridTx);
             txTab.Controls.Add(Ui.Toolbar(addIncome, addExpense, editTx, deleteTx));
 
-            var budgetsTab = new TabPage("Presupuestos");
+            var budgetsTab = new TabPage("Presupuestos") { BackColor = Theme.Current.Card };
             var addBudget = Ui.PrimaryButton("Nuevo presupuesto");
             var editBudget = Ui.SecondaryButton("Editar");
             var deleteBudget = Ui.SecondaryButton("Eliminar");
@@ -141,7 +141,7 @@ namespace GestorFinancieroApp.UI
                 decimal account, totalSavings;
                 Repository.GetTotals(_user.Id, out account, out totalSavings);
                 _lblAccount.Text = Money.Format(account);
-                _lblAccount.ForeColor = account < 0 ? Indicator.Bad : Color.Black;
+                _lblAccount.ForeColor = account < 0 ? Theme.Current.Bad : Theme.Current.Text;
 
                 // Disponible del mes = ingresos - lo destinado a ahorros - gastos.
                 decimal income, savings, expenses;
@@ -151,7 +151,7 @@ namespace GestorFinancieroApp.UI
                 _lblExpenses.Text = Money.Format(expenses);
                 decimal available = income - savings - expenses;
                 _lblAvailable.Text = Money.Format(available);
-                _lblAvailable.ForeColor = available < 0 ? Indicator.Bad : Color.Black;
+                _lblAvailable.ForeColor = available < 0 ? Theme.Current.Bad : Theme.Current.Text;
 
                 var budgets = Repository.GetBudgets(_user.Id, y, m);
                 FillBudgets(budgets);
@@ -172,11 +172,11 @@ namespace GestorFinancieroApp.UI
 
                 DataGridViewRow row = _gridBudgets.Rows[i];
                 row.Tag = b;
-                if (b.Remaining < 0) row.Cells[3].Style.ForeColor = Indicator.Bad;
+                if (b.Remaining < 0) Ui.ColorText(row.Cells[3], Theme.Current.Bad);
                 DataGridViewCell cell = row.Cells[5];
-                Color c = Indicator.ColorOf(level);
+                Color c = Theme.Current.OfLevel(level);
                 cell.Style.BackColor = cell.Style.SelectionBackColor = c;
-                cell.Style.ForeColor = cell.Style.SelectionForeColor = Color.White;
+                cell.Style.ForeColor = cell.Style.SelectionForeColor = Theme.Current.TagText;
                 cell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
             }
             _gridBudgets.ClearSelection();
@@ -193,7 +193,7 @@ namespace GestorFinancieroApp.UI
                     (t.IsIncome ? "+" : "−") + Money.Format(t.Amount));
                 DataGridViewRow row = _gridTx.Rows[i];
                 row.Tag = t;
-                row.Cells[5].Style.ForeColor = t.IsIncome ? Indicator.Good : Indicator.Bad;
+                Ui.ColorText(row.Cells[5], t.IsIncome ? Theme.Current.Good : Theme.Current.Bad);
             }
             _gridTx.ClearSelection();
         }
@@ -206,7 +206,7 @@ namespace GestorFinancieroApp.UI
             Level level = Indicator.Overall(totalBudget, spent, _month, today);
             double expected = Indicator.ExpectedRatio(_month, today);
             bool closed = Indicator.IsClosed(_month, today);
-            Color color = Indicator.ColorOf(level);
+            Color color = Theme.Current.OfLevel(level);
 
             _lblStatusTitle.ForeColor = color;
             if (level == Level.None)

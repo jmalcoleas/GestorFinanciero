@@ -9,27 +9,21 @@ namespace GestorFinancieroApp.UI
     internal static class Ui
     {
         public static readonly Font Base = new Font("Segoe UI", 10f);
-        public static readonly Color Accent = Color.FromArgb(31, 111, 235);
-        public static readonly Color Surface = Color.FromArgb(244, 246, 249);
-        public static readonly Color Savings = Color.FromArgb(130, 80, 223);
 
         /// <summary>Icono del ejecutable, para la barra de título y la barra de tareas.</summary>
         public static readonly Icon AppIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
 
-        public static Form NewDialog(string title)
+        /// <summary>Aspecto común de todos los cuadros.</summary>
+        public static void SetUpDialog(Form f)
         {
-            return new Form
-            {
-                Text = title,
-                Font = Base,
-                FormBorderStyle = FormBorderStyle.FixedDialog,
-                StartPosition = FormStartPosition.CenterParent,
-                MaximizeBox = false,
-                MinimizeBox = false,
-                ShowInTaskbar = false,
-                AutoSize = true,
-                AutoSizeMode = AutoSizeMode.GrowAndShrink
-            };
+            f.Font = Base;
+            f.BackColor = Theme.Current.Card;
+            f.ForeColor = Theme.Current.Text;
+            f.FormBorderStyle = FormBorderStyle.FixedDialog;
+            f.StartPosition = FormStartPosition.CenterParent;
+            f.MaximizeBox = f.MinimizeBox = f.ShowInTaskbar = false;
+            f.AutoSize = true;
+            f.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         }
 
         public static TableLayoutPanel NewFormGrid(int minInputWidth)
@@ -81,11 +75,12 @@ namespace GestorFinancieroApp.UI
                 AutoSize = true,
                 Padding = new Padding(10, 3, 10, 3),
                 FlatStyle = FlatStyle.Flat,
-                BackColor = Accent,
-                ForeColor = Color.White,
+                BackColor = Theme.Current.Primary,
+                ForeColor = Theme.Current.PrimaryText,
                 UseVisualStyleBackColor = false
             };
             b.FlatAppearance.BorderSize = 0;
+            b.FlatAppearance.MouseOverBackColor = b.FlatAppearance.MouseDownBackColor = Theme.Current.PrimaryHover;
             return b;
         }
 
@@ -114,7 +109,7 @@ namespace GestorFinancieroApp.UI
             var card = new Panel
             {
                 Dock = DockStyle.Fill,
-                BackColor = Color.White,
+                BackColor = Theme.Current.Card,
                 Margin = new Padding(0, 8, 8, 8),
                 Padding = new Padding(16, 10, 10, 6)
             };
@@ -127,7 +122,7 @@ namespace GestorFinancieroApp.UI
                 Text = caption,
                 Dock = DockStyle.Top,
                 Height = 24,
-                ForeColor = Color.FromArgb(110, 118, 129)
+                ForeColor = Theme.Current.MutedText
             };
             card.Controls.Add(value);
             card.Controls.Add(cap);
@@ -159,15 +154,19 @@ namespace GestorFinancieroApp.UI
                 RowHeadersVisible = false,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 MultiSelect = false,
-                BackgroundColor = Color.White,
+                BackgroundColor = Theme.Current.Card,
+                GridColor = Theme.Current.Line,
                 BorderStyle = BorderStyle.None,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
                 EnableHeadersVisualStyles = false,
                 RowTemplate = { Height = 30 }
             };
-            g.ColumnHeadersDefaultCellStyle.BackColor = Surface;
-            g.ColumnHeadersDefaultCellStyle.SelectionBackColor = Surface;
-            g.ColumnHeadersDefaultCellStyle.ForeColor = Color.FromArgb(60, 64, 70);
+            g.ColumnHeadersDefaultCellStyle.BackColor = Theme.Current.Background;
+            g.ColumnHeadersDefaultCellStyle.SelectionBackColor = Theme.Current.Background;
+            g.ColumnHeadersDefaultCellStyle.ForeColor = g.ColumnHeadersDefaultCellStyle.SelectionForeColor = Theme.Current.Text;
+            g.DefaultCellStyle.BackColor = Theme.Current.Card;
+            g.DefaultCellStyle.ForeColor = g.DefaultCellStyle.SelectionForeColor = Theme.Current.Text;
+            g.DefaultCellStyle.SelectionBackColor = Theme.Current.Selection;
             g.ColumnHeadersHeight = 32;
             g.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             return g;
@@ -183,6 +182,12 @@ namespace GestorFinancieroApp.UI
                 if (h == "Descripción" || h == "Destino") col.FillWeight = 160;
                 g.Columns.Add(col);
             }
+        }
+
+        /// <summary>Color del texto de una celda, que se mantiene al elegir la fila.</summary>
+        public static void ColorText(DataGridViewCell cell, Color color)
+        {
+            cell.Style.ForeColor = cell.Style.SelectionForeColor = color;
         }
 
         public static void Warn(IWin32Window owner, string message)
@@ -221,7 +226,7 @@ namespace GestorFinancieroApp.UI
     internal sealed class ColorBar : Control
     {
         private double _ratio, _expected = -1;
-        private Color _fill = Color.Gray;
+        private Color _fill = Theme.Current.MutedText;
 
         public ColorBar()
         {
@@ -239,13 +244,13 @@ namespace GestorFinancieroApp.UI
 
         protected override void OnPaint(PaintEventArgs e)
         {
-            e.Graphics.Clear(Color.FromArgb(225, 229, 234));
+            e.Graphics.Clear(Theme.Current.Line);
             int w = (int)Math.Round(Math.Min(_ratio, 1.0) * Width);
             using (var b = new SolidBrush(_fill)) e.Graphics.FillRectangle(b, 0, 0, w, Height);
             if (_expected > 0 && _expected < 1)
             {
                 int x = (int)Math.Round(_expected * Width);
-                using (var p = new Pen(Color.FromArgb(60, 64, 70), 2)) e.Graphics.DrawLine(p, x, 0, x, Height);
+                using (var p = new Pen(Theme.Current.Text, 2)) e.Graphics.DrawLine(p, x, 0, x, Height);
             }
         }
     }

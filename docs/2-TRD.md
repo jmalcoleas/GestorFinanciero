@@ -70,7 +70,8 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | `CurrentPasswordDialog.cs` | Pide la contraseña actual antes de un cambio delicado |
 | `AttemptLabel.cs` | Aviso en rojo y cuenta atrás de la espera, comunes a las pantallas que piden contraseña o código |
 | `CelebrationForm.cs` | Felicitación por mes cumplido |
-| `Ui.cs` | Colores, botones, tarjetas, tablas y avisos comunes |
+| `Theme.cs` | Los colores de los dos temas |
+| `Ui.cs` | Botones, tarjetas, tablas y avisos comunes |
 | **database** | |
 | `schema.sql` | Tablas de la versión 1. No se modifica |
 | `GestionFinanciera2.sql` | Prototipo antiguo de SQL Server, solo histórico |
@@ -100,10 +101,11 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 - Antes de actualizar una base existente se guarda una copia en `datos/copias`.
 - La app no abre datos creados con una versión más nueva.
 
-**Colores y temas** 🕓
-- Un archivo nuevo, `UI\Theme.cs`, guarda los colores de los dos temas con los nombres de la [guía de estilo](3-UI-UX.md#colores). Las pantallas los piden por su nombre.
-- El cambio de tema se aplica sin reiniciar.
-- Windows dibuja en claro algunas piezas: barra de título, barras de desplazamiento, listas desplegables, calendario y avisos. Hay que adaptarlas o sustituirlas por piezas propias. Es la parte más delicada del modo oscuro.
+**Colores y temas**
+- `UI\Theme.cs` guarda los colores de los dos temas, con las mismas piezas que la [guía de estilo](3-UI-UX.md#colores) ✅. Las pantallas los piden por su nombre a `Theme.Current` y nunca escriben un código de color. Las reglas de `Logic` no saben de colores.
+- De momento siempre se usa Ciruela.
+- El cambio de tema se aplicará sin reiniciar 🕓.
+- Windows dibuja en claro algunas piezas: barra de título, barras de desplazamiento, listas desplegables, calendario y avisos. Hay que adaptarlas o sustituirlas por piezas propias 🕓. Es la parte más delicada del modo oscuro.
 
 **Mascotas** 🕓
 - Las imágenes van dentro del programa, reducidas para que no ocupe de más. No se aceptan imágenes del usuario.
@@ -146,10 +148,11 @@ La app no se conecta a internet, así que no necesita cifrado de comunicaciones.
 
 ## Pruebas
 
-Hay 99 pruebas automáticas. Cubren:
+Hay 107 pruebas automáticas. Cubren:
 
 - Migraciones: base nueva, base existente, fallo a mitad, versión más nueva y segundo arranque.
 - Semáforo y mes cumplido.
+- Colores: los dos temas completos y con el contraste mínimo de la guía de estilo.
 - Lectura de importes escritos por el usuario.
 - Contraseñas: comprobación, renovación de las antiguas y datos manipulados.
 - Código de recuperación: formato, código incorrecto, guardado protegido y actualización de datos anteriores.

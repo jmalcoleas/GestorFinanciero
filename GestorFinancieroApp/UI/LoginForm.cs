@@ -27,6 +27,8 @@ namespace GestorFinancieroApp.UI
             Text = "Gestor Financiero";
             Icon = Ui.AppIcon;
             Font = Ui.Base;
+            BackColor = Theme.Current.Card;
+            ForeColor = Theme.Current.Text;
             FormBorderStyle = FormBorderStyle.FixedDialog;
             StartPosition = FormStartPosition.CenterScreen;
             MaximizeBox = false;
@@ -37,7 +39,7 @@ namespace GestorFinancieroApp.UI
             {
                 Text = "Gestor Financiero",
                 Font = new Font("Segoe UI", 18f, FontStyle.Bold),
-                ForeColor = Ui.Accent,
+                ForeColor = Theme.Current.Primary,
                 AutoSize = true,
                 Dock = DockStyle.Top,
                 Padding = new Padding(16, 16, 16, 0)
@@ -81,7 +83,7 @@ namespace GestorFinancieroApp.UI
 
         private static Button LinkButton(string text)
         {
-            var b = new Button { Text = text, AutoSize = true, FlatStyle = FlatStyle.Flat, ForeColor = Ui.Accent };
+            var b = new Button { Text = text, AutoSize = true, FlatStyle = FlatStyle.Flat, ForeColor = Theme.Current.Primary };
             b.FlatAppearance.BorderSize = 0;
             return b;
         }

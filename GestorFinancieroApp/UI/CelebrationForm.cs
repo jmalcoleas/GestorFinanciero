@@ -16,10 +16,8 @@ namespace GestorFinancieroApp.UI
         public CelebrationForm(string userName, DateTime month, IList<BudgetRow> budgets)
         {
             Text = "¡Mes cumplido!";
-            Font = Ui.Base;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            StartPosition = FormStartPosition.CenterParent;
-            MaximizeBox = MinimizeBox = ShowInTaskbar = false;
+            Ui.SetUpDialog(this);
+            AutoSize = false;
             ClientSize = new Size(440, 300);
 
             var header = new Label
@@ -28,8 +26,8 @@ namespace GestorFinancieroApp.UI
                 Dock = DockStyle.Top,
                 Height = 70,
                 TextAlign = ContentAlignment.MiddleCenter,
-                BackColor = Indicator.Good,
-                ForeColor = Color.White,
+                BackColor = Theme.Current.Good,
+                ForeColor = Theme.Current.TagText,
                 Font = new Font("Segoe UI", 20f, FontStyle.Bold)
             };
             var body = new Label

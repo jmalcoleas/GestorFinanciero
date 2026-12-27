@@ -19,7 +19,7 @@ namespace GestorFinancieroApp.UI
         private readonly DateTimePicker _date = new DateTimePicker { Format = DateTimePickerFormat.Short };
         private readonly TextBox _amount = new TextBox();
         private readonly TextBox _savings = new TextBox { Text = "0" };
-        private readonly Label _split = new Label { AutoSize = false, Height = 22, ForeColor = Indicator.Muted };
+        private readonly Label _split = new Label { AutoSize = false, Height = 22, ForeColor = Theme.Current.MutedText };
         private readonly TextBox _description = new TextBox { MaxLength = 255 };
         private Label _savingsLabel;
 
@@ -38,12 +38,7 @@ namespace GestorFinancieroApp.UI
             _userId = userId;
             Text = monthPrompt.HasValue ? "Ingreso principal de " + Money.MonthName(monthPrompt.Value).ToLower(Money.Es)
                  : existing == null ? "Nuevo movimiento" : "Editar movimiento";
-            Font = Ui.Base;
-            FormBorderStyle = FormBorderStyle.FixedDialog;
-            StartPosition = FormStartPosition.CenterParent;
-            MaximizeBox = MinimizeBox = ShowInTaskbar = false;
-            AutoSize = true;
-            AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            Ui.SetUpDialog(this);
 
             _type.Items.AddRange(new object[] { "Gasto", "Ingreso" });
             _type.SelectedIndex = (monthPrompt.HasValue || (existing != null ? existing.IsIncome : income)) ? 1 : 0;
@@ -60,7 +55,7 @@ namespace GestorFinancieroApp.UI
                     AutoSize = false,
                     Height = 50,
                     Anchor = AnchorStyles.Left | AnchorStyles.Right,
-                    ForeColor = Indicator.Muted
+                    ForeColor = Theme.Current.MutedText
                 };
                 grid.SetColumnSpan(intro, 2);
                 grid.Controls.Add(intro, 0, grid.RowCount++);
@@ -116,12 +111,12 @@ namespace GestorFinancieroApp.UI
             if (Money.TryParse(_amount.Text, out amount) && Money.TryParse(_savings.Text, out savings) &&
                 savings >= 0 && savings <= amount)
             {
-                _split.ForeColor = Indicator.Muted;
+                _split.ForeColor = Theme.Current.MutedText;
                 _split.Text = "A la cuenta: " + Money.Format(amount - savings);
             }
             else
             {
-                _split.ForeColor = Indicator.Bad;
+                _split.ForeColor = Theme.Current.Bad;
                 _split.Text = "Los ahorros no pueden superar el importe";
             }
         }

@@ -6,7 +6,7 @@
 
 **Estados:** ✅ funciona · 🕓 planeado · 💡 propuesta o idea, sin aprobar
 
-El estilo de este documento está aprobado, pero **todavía no está programado** 🕓. Se aplica en la fase [Nuevo diseño](6-Plan-Implementacion.md#nuevo-diseño). La app actual se describe [al final](#cómo-es-la-app-ahora-).
+El estilo de este documento está aprobado y se está programando en la fase [Nuevo diseño](6-Plan-Implementacion.md#nuevo-diseño). Los colores ya están ✅; el resto, todavía no 🕓. La app actual se describe [al final](#cómo-es-la-app-ahora-).
 
 # Parte 1. Guía de estilo
 
@@ -37,7 +37,7 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 | Principal al pasar | Botón con el ratón encima | `#672455` | `#FFD67F` |
 | Texto principal | Texto sobre Principal | `#FFFFFF` | `#1B1A33` |
 | Bien | Ingresos y buen estado | `#256F4D` | `#6FD39B` |
-| Aviso | Casi agotado | `#9A5B00` | `#FFB454` |
+| Aviso | Casi agotado | `#995A00` | `#FFB454` |
 | Mal | Gastos y excedido | `#B8323F` | `#FF8A8A` |
 | Ahorro | Ahorros y recorrido | `#4C5FA8` | `#6EC6F5` |
 | Texto de etiqueta | Texto sobre Bien, Aviso y Mal | `#FFFFFF` | `#191833` |
@@ -48,7 +48,7 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 **Reglas**
 - En el código, las pantallas piden el color por su nombre de pieza. Nunca escriben un código de color. Así, cambiar de tema cambia todo.
 - No se añaden colores nuevos sin apuntarlos en esta tabla.
-- Los textos alcanzan un contraste mínimo de 4,5 y los contornos de campos y botones, de 3. Está comprobado en los dos temas.
+- Los textos alcanzan un contraste mínimo de 4,5 y los contornos de campos y botones, de 3. Lo comprueba una prueba automática en los dos temas.
 
 ## Letra
 
@@ -220,5 +220,4 @@ Hasta que se programe el nuevo diseño:
 - Cinco tarjetas iguales: Cuenta, Ingresos, A ahorros, Gastos y Disponible.
 - Pestañas Movimientos y Presupuestos. El semáforo está en Presupuestos.
 - Ahorros, con dos tarjetas y dos pestañas provisionales.
-- Azul como color principal y sin modo oscuro.
-- El texto blanco sobre verde (contraste 3,4) y sobre ámbar (2,9) se lee con dificultad. El nuevo diseño lo corrige.
+- Colores del tema Ciruela, todavía sin modo oscuro.

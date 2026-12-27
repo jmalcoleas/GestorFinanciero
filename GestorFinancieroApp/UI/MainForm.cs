@@ -10,9 +10,6 @@ namespace GestorFinancieroApp.UI
     /// <summary>Marco de la aplicación: barra lateral, selector de mes y las dos páginas.</summary>
     internal sealed class MainForm : Form
     {
-        private static readonly Color Sidebar = Color.FromArgb(24, 32, 46);
-        private static readonly Color SidebarText = Color.FromArgb(205, 213, 224);
-
         private readonly User _user;
         private DateTime _month = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
 
@@ -33,7 +30,8 @@ namespace GestorFinancieroApp.UI
             ClientSize = new Size(1120, 720);
             MinimumSize = new Size(1020, 640);
             StartPosition = FormStartPosition.CenterScreen;
-            BackColor = Ui.Surface;
+            BackColor = Theme.Current.Background;
+            ForeColor = Theme.Current.Text;
 
             _incomePage = new IncomeExpensesPage(user);
             _savingsPage = new SavingsPage(user);
@@ -72,13 +70,13 @@ namespace GestorFinancieroApp.UI
 
         private Control BuildSidebar()
         {
-            var bar = new Panel { Dock = DockStyle.Fill, BackColor = Sidebar, Margin = Padding.Empty };
+            var bar = new Panel { Dock = DockStyle.Fill, BackColor = Theme.Current.Sidebar, Margin = Padding.Empty };
 
             var hello = new Label
             {
                 Text = "Hola, " + _user.Name,
                 Font = new Font("Segoe UI", 13f, FontStyle.Bold),
-                ForeColor = Color.White,
+                ForeColor = Theme.Current.SidebarText,
                 Dock = DockStyle.Top,
                 Height = 64,
                 Padding = new Padding(16, 0, 8, 0),
@@ -121,13 +119,13 @@ namespace GestorFinancieroApp.UI
                 FlatStyle = FlatStyle.Flat,
                 TextAlign = ContentAlignment.MiddleLeft,
                 Padding = new Padding(12, 0, 0, 0),
-                ForeColor = SidebarText,
-                BackColor = Sidebar,
+                ForeColor = Theme.Current.SidebarText,
+                BackColor = Theme.Current.Sidebar,
                 UseVisualStyleBackColor = false,
                 Cursor = Cursors.Hand
             };
             b.FlatAppearance.BorderSize = 0;
-            b.FlatAppearance.MouseOverBackColor = Color.FromArgb(40, 51, 70);
+            b.FlatAppearance.MouseOverBackColor = b.FlatAppearance.MouseDownBackColor = Theme.Current.SidebarHover;
             return b;
         }
 
@@ -176,9 +174,9 @@ namespace GestorFinancieroApp.UI
             foreach (Button b in new[] { _navIncome, _navSavings })
             {
                 bool active = b == nav;
-                b.BackColor = active ? Ui.Accent : Sidebar;
-                b.ForeColor = active ? Color.White : SidebarText;
-                b.FlatAppearance.MouseOverBackColor = active ? Ui.Accent : Color.FromArgb(40, 51, 70);
+                b.BackColor = active ? Theme.Current.Highlight : Theme.Current.Sidebar;
+                b.ForeColor = active ? Theme.Current.HighlightText : Theme.Current.SidebarText;
+                b.FlatAppearance.MouseOverBackColor = b.FlatAppearance.MouseDownBackColor = active ? Theme.Current.Highlight : Theme.Current.SidebarHover;
             }
 
             if (IsHandleCreated) RefreshAll();

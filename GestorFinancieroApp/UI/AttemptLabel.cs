@@ -1,7 +1,6 @@
 using System;
 using System.Windows.Forms;
 using GestorFinancieroApp.Data;
-using GestorFinancieroApp.Logic;
 using GestorFinancieroApp.Security;
 
 namespace GestorFinancieroApp.UI
@@ -20,7 +19,7 @@ namespace GestorFinancieroApp.UI
             // El alto es fijo para que la ventana no salte.
             AutoSize = false;
             Height = 44;
-            ForeColor = Indicator.Bad;
+            ForeColor = Theme.Current.Bad;
             Anchor = AnchorStyles.Left | AnchorStyles.Right;
             Margin = new Padding(0, 6, 0, 0);
             _timer.Tick += (s, e) => UpdateWait();
