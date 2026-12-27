@@ -236,10 +236,13 @@ Una sola página, sin apartados ✅. Hoy tiene tres bloques: Perfil, Dinero y se
 
 ## Cuadros y login
 
-- Todos los cuadros tienen el mismo aspecto: título, campos, ayuda corta y los botones abajo a la derecha.
+- Todos los cuadros tienen el mismo aspecto: título, campos, ayuda corta y los botones abajo a la derecha. El primer botón termina donde los campos ✅.
 - Los avisos de la app siguen el tema, en lugar de usar los cuadros estándar de Windows ✅.
 - **Intro** guarda y **Escape** cancela. En las preguntas que borran o sustituyen datos, Intro cancela.
-- **Nuevo gasto y Nuevo ingreso** 🕓: el título dice cuál de los dos es. El importe es el primer campo y el cursor empieza en él. Al escribir un gasto, una línea dice cuánto quedaría: «Te quedarán 367,50 € este mes».
+- **Nuevo gasto y Nuevo ingreso** ✅: el título dice cuál de los dos es, también al editar. El importe es el primer campo y el cursor empieza en él. Debajo, una línea en Texto suave:
+  - En un gasto, cuánto quedaría: «Te quedarán 367,50 € este mes». Si no llega, «Te pasarás 32,50 € este mes». Si la fecha es de otro mes, dice cuál: «en noviembre», o «en noviembre 2025» si es de otro año.
+  - En un ingreso, la parte que entra en la cuenta. El campo de lo que va a ahorros está entre el importe y esta línea.
+  - Si falta el importe o algo no se entiende, se queda vacía sin mover los demás campos. Solo pasa a una segunda línea con importes muy grandes. Lo que esté mal se explica al guardar.
 - **Al entrar sale como máximo un cuadro** 🕓. Lo demás espera a la próxima vez o se muestra dentro de la página.
 - El login usa una tarjeta centrada sobre el fondo, con el nombre de la app. El error de cada campo sale debajo de él, y el de entrar, debajo de los dos campos, sin abrir otra ventana ✅. Debajo, como botón de texto, «He olvidado mi correo o mi contraseña» ✅. Los textos empiezan donde las etiquetas y el botón principal termina donde los campos ✅.
 - **Recuperar la cuenta** (ya funciona con el aspecto actual): dos pasos en el mismo cuadro. Primero el código. Si es correcto, el correo y los campos de la contraseña nueva.

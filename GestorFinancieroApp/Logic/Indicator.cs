@@ -56,6 +56,31 @@ namespace GestorFinancieroApp.Logic
             return toSpend > 0 ? (double)(spent / toSpend) : (double?)null;
         }
 
+        /// <summary>Lo que quedaría en el mes de un gasto después de apuntarlo.</summary>
+        /// <param name="available">Lo que queda ahora en el mes de la fecha.</param>
+        /// <param name="previous">
+        /// El movimiento que se está editando, tal como está guardado, o null si es nuevo. Si es de ese mes ya está
+        /// contado en lo que queda, así que primero se deshace. Puede ser un ingreso que se está cambiando a gasto.
+        /// </param>
+        public static decimal AvailableAfterExpense(decimal available, decimal expense, DateTime date, TransactionRow previous)
+        {
+            if (previous != null && SameMonth(previous.Date, date))
+                available -= previous.IsIncome ? previous.Amount - previous.Savings : -previous.Amount;
+            return available - expense;
+        }
+
+        /// <summary>Lo anterior en una frase. Si el gasto no es del mes actual, dice de qué mes habla, y el año si es otro.</summary>
+        public static string AfterExpenseText(decimal left, DateTime date, DateTime today)
+        {
+            string when = SameMonth(date, today) ? " este mes" : " en " + date.ToString(date.Year == today.Year ? "MMMM" : "MMMM yyyy", Money.Es);
+            return (left < 0 ? "Te pasarás " : "Te quedarán ") + Money.Format(Math.Abs(left)) + when;
+        }
+
+        private static bool SameMonth(DateTime a, DateTime b)
+        {
+            return a.Year == b.Year && a.Month == b.Month;
+        }
+
         /// <summary>Global del mes: compara lo gastado con el ritmo esperado, y con el total presupuestado.</summary>
         public static Level Overall(decimal budget, decimal spent, DateTime month, DateTime today)
         {

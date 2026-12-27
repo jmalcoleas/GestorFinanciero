@@ -71,7 +71,7 @@ El aspecto está definido en la [guía de estilo](3-UI-UX.md). Se hace en cinco 
 3. **Retoques.** Antes del modo oscuro, para no adaptar estas piezas dos veces:
    - Barra lateral con iconos y la página abierta más discreta ✅.
    - Mi mes con la barra de consumo, el botón **Este mes**, el total de la cuenta mejor explicado y la tabla sin la columna Tipo ✅.
-   - Formularios que empiezan por el importe y dicen cuánto quedaría.
+   - Formularios que empiezan por el importe y dicen cuánto quedaría ✅.
 4. **Modo oscuro.** Adaptación de las piezas que Windows dibuja en claro, hecha antes que los retoques ✅, interruptor en Ajustes y tema recordado. Bloques Apariencia y Acerca de.
 5. **Perfil.** Cambiar el nombre, el correo y la contraseña, y elegir mascota. Bloque Seguridad y datos.
 

@@ -96,6 +96,41 @@ namespace GestorFinancieroApp.Tests
         }
 
         [TestMethod]
+        // Quedan 400,00 € en octubre, contando ya el movimiento guardado, si lo hay.
+        [DataRow(null, 0, 0, 0, 150, 250)] // nuevo
+        [DataRow(null, 0, 0, 0, 450, -50)] // nuevo y no llega
+        [DataRow("expense", 10, 100, 0, 150, 350)] // se cambia el importe: los 100 de antes no cuentan dos veces
+        [DataRow("expense", 10, 100, 0, 100, 400)] // sin cambios
+        [DataRow("expense", 9, 100, 0, 150, 250)] // venía de septiembre: octubre no lo tenía contado
+        [DataRow("income", 10, 300, 50, 150, 0)] // era un ingreso con parte a ahorros
+        public void LoQueQuedaria_DescuentaElMovimientoQueSeEdita(string tipo, int mes, int importe, int aAhorros, int gasto, int esperado)
+        {
+            TransactionRow anterior = tipo == null ? null
+                : new TransactionRow { Type = tipo, Date = new DateTime(2026, mes, 3), Amount = importe, Savings = aAhorros };
+            Assert.AreEqual(esperado, Indicator.AvailableAfterExpense(400, gasto, new DateTime(2026, 10, 31), anterior));
+        }
+
+        [TestMethod]
+        public void LoQueQuedaria_ElMismoMesDeOtroAñoNoCuenta()
+        {
+            var anterior = new TransactionRow { Type = "expense", Date = new DateTime(2025, 10, 3), Amount = 100 };
+            Assert.AreEqual(250, Indicator.AvailableAfterExpense(400, 150, new DateTime(2026, 10, 3), anterior));
+        }
+
+        [TestMethod]
+        [DataRow(367.5, 2026, 10, "Te quedarán 367,50 € este mes")]
+        [DataRow(0.0, 2026, 10, "Te quedarán 0,00 € este mes")]
+        [DataRow(-32.5, 2026, 10, "Te pasarás 32,50 € este mes")]
+        [DataRow(120.0, 2026, 9, "Te quedarán 120,00 € en septiembre")]
+        [DataRow(-5.0, 2027, 1, "Te pasarás 5,00 € en enero 2027")]
+        [DataRow(80.0, 2025, 10, "Te quedarán 80,00 € en octubre 2025")]
+        public void LoQueQuedaria_DiceDeQueMesHabla(double queda, int año, int mes, string frase)
+        {
+            string texto = Indicator.AfterExpenseText((decimal)queda, new DateTime(año, mes, 1), new DateTime(2026, 10, 15));
+            Assert.AreEqual(frase, texto.Replace('\u00A0', ' ')); // el espacio de antes del € es especial
+        }
+
+        [TestMethod]
         public void MesCumplido_ExigeQueNingunPresupuestoSeExceda()
         {
             var bien = new BudgetRow { Amount = 55m, Spent = 55m };

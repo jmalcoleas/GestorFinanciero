@@ -93,7 +93,7 @@ namespace GestorFinancieroApp.UI
             return false;
         }
 
-        /// <summary>Barra inferior de botones alineados a la derecha.</summary>
+        /// <summary>Barra inferior de botones. El primero termina donde los campos y los textos del cuadro.</summary>
         public static FlowLayoutPanel ButtonBar(params Button[] buttons)
         {
             var p = new FlowLayoutPanel
@@ -101,7 +101,9 @@ namespace GestorFinancieroApp.UI
                 Dock = DockStyle.Bottom,
                 AutoSize = true,
                 FlowDirection = FlowDirection.RightToLeft,
-                Padding = new Padding(12, 8, 12, 12)
+                // Al colocar de derecha a izquierda, Windows suma el margen izquierdo al derecho: por eso el izquierdo es 0.
+                // Los 3 píxeles que faltan hasta los 16 del cuadro son el margen del botón.
+                Padding = new Padding(0, 8, 13, 12)
             };
             foreach (Button b in buttons) p.Controls.Add(b);
             return p;

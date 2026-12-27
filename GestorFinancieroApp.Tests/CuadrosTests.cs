@@ -78,6 +78,209 @@ namespace GestorFinancieroApp.Tests
         }
 
         [TestMethod]
+        [DataRow(false, "Nuevo gasto", "Nuevo ingreso")]
+        [DataRow(true, "Nuevo ingreso", "Nuevo gasto")]
+        public void ElFormulario_EmpiezaPorElImporteYSuTituloDiceQueEs(bool ingreso, string titulo, string alCambiarElTipo)
+        {
+            User ana = NuevoUsuario("ana@test.local");
+            using (var cuadro = new TransactionDialog(ana.Id, null, ingreso, null, DateTime.Today))
+            {
+                Mostrar(cuadro);
+                Assert.AreEqual(titulo, cuadro.Text);
+                TextBox importe = Campo(cuadro, "Importe (€)");
+                Assert.AreSame(importe, cuadro.ActiveControl);
+                Control[] campos = Todos(cuadro).OfType<FieldFrame>().Where(f => f.Visible).OrderBy(f => f.Top).ToArray();
+                Assert.IsTrue(campos[0].Contains(importe), "El importe no es el primer campo.");
+                CollectionAssert.AreEqual(campos, campos.OrderBy(f => f.TabIndex).ToArray(), "El tabulador no sigue el orden que se ve.");
+
+                Tipo(cuadro).SelectedIndex = ingreso ? 0 : 1;
+                Assert.AreEqual(alCambiarElTipo, cuadro.Text);
+                Assert.AreEqual(!ingreso, Campo(cuadro, "De ello a ahorros (€)").Visible);
+            }
+        }
+
+        [TestMethod]
+        public void AlEditarYEnElIngresoPrincipal_ElTituloTambienLoDice()
+        {
+            User ana = ConUnGasto();
+            TransactionRow gasto = Repository.GetTransactions(ana.Id, DateTime.Today.Year, DateTime.Today.Month).Single();
+            using (var cuadro = new TransactionDialog(ana.Id, gasto, false, null, gasto.Date)) Assert.AreEqual("Editar gasto", cuadro.Text);
+            using (var cuadro = new TransactionDialog(ana.Id, null, true, null, new DateTime(2026, 5, 4), new DateTime(2026, 5, 1)))
+                Assert.AreEqual("Ingreso principal de mayo 2026", cuadro.Text);
+        }
+
+        [TestMethod]
+        public void AlEscribirUnGasto_SeVeLoQueQuedariaEnElMesDeSuFecha()
+        {
+            User ana = NuevoUsuario("ana@test.local");
+            int salario = Repository.GetOrCreateCategory(ana.Id, "Salario", "income"), cenas = Repository.GetOrCreateCategory(ana.Id, "Cenas", "expense");
+            DateTime hoy = DateTime.Today, mesPasado = hoy.AddMonths(-1);
+            Repository.AddTransaction(ana.Id, salario, hoy, 1000, 300, "");
+            Repository.AddTransaction(ana.Id, cenas, hoy, 200, 0, "");
+            Repository.AddTransaction(ana.Id, salario, mesPasado, 100, 0, "");
+            string enElPasado = " en " + mesPasado.ToString(mesPasado.Year == hoy.Year ? "MMMM" : "MMMM yyyy", Money.Es);
+
+            using (var cuadro = new TransactionDialog(ana.Id, null, false, null, hoy))
+            {
+                Mostrar(cuadro);
+                TextBox importe = Campo(cuadro, "Importe (€)");
+                Assert.IsNull(Resultado(cuadro)); // sin importe no hay nada que decir
+                int alto = cuadro.Height;
+                importe.Text = "150";
+                Assert.AreEqual("Te quedarán " + Money.Format(350) + " este mes", Resultado(cuadro));
+                Assert.AreEqual(alto, cuadro.Height, "Los campos se mueven al escribir.");
+                Todos(cuadro).OfType<DateBox>().Single().SetDate(mesPasado);
+                Assert.AreEqual("Te pasarás " + Money.Format(50) + enElPasado, Resultado(cuadro));
+
+                foreach (string mal in new[] { "", "0", "hola", "1.2.3", "100.000.000" })
+                {
+                    importe.Text = mal;
+                    Assert.IsNull(Resultado(cuadro), mal);
+                }
+                importe.Text = "20";
+                Todos(cuadro).OfType<DateBox>().Single().Text = "31/2/2026";
+                Assert.IsNull(Resultado(cuadro));
+
+                Tipo(cuadro).SelectedIndex = 1;
+                Assert.AreEqual("A la cuenta: " + Money.Format(20), Resultado(cuadro));
+            }
+
+            TransactionRow gasto = Repository.GetTransactions(ana.Id, hoy.Year, hoy.Month).Single(t => !t.IsIncome);
+            using (var cuadro = new TransactionDialog(ana.Id, gasto, false, null, gasto.Date))
+            {
+                Mostrar(cuadro);
+                Assert.AreEqual("Te quedarán " + Money.Format(500) + " este mes", Resultado(cuadro)); // lo mismo que sin abrirlo
+                Campo(cuadro, "Importe (€)").Text = "250";
+                Assert.AreEqual("Te quedarán " + Money.Format(450) + " este mes", Resultado(cuadro));
+                Todos(cuadro).OfType<DateBox>().Single().SetDate(mesPasado);
+                Assert.AreEqual("Te pasarás " + Money.Format(150) + enElPasado, Resultado(cuadro));
+            }
+        }
+
+        [TestMethod]
+        public void EnLosCuadrosConCampos_ElBotonPrincipalTerminaDondeLosCampos()
+        {
+            User ana = NuevoUsuario("ana@test.local");
+            foreach (Form nuevo in new Form[]
+            {
+                new TransactionDialog(ana.Id, null, false, null, DateTime.Today), new BudgetDialog(ana.Id, null, DateTime.Today),
+                new BalancesDialog(ana), new CurrentPasswordDialog(ana, "Prueba", "Explicación"), new RecoverAccountDialog(),
+                new RecoveryCodeDialog("ABCD-EFGH-JKLM-NPQR-STUV", false, () => true)
+            })
+                using (nuevo)
+                {
+                    Mostrar(nuevo);
+                    Button principal = Todos(nuevo).OfType<AppButton>().Single(b => b.Visible && b.Kind == ButtonKind.Primary);
+                    FieldFrame campo = Todos(nuevo).OfType<FieldFrame>().First(f => f.Visible);
+                    Assert.AreEqual(Derecha(campo, nuevo), Derecha(principal, nuevo), nuevo.Text);
+                    foreach (Button b in Todos(nuevo).OfType<Button>().Where(b => b.Visible))
+                        Assert.IsTrue(b.Left >= 0, nuevo.Text + ": " + b.Text);
+                }
+        }
+
+        [TestMethod]
+        public void EnCopiasDeSeguridad_ElBotonTerminaDondeElContenido()
+        {
+            using (var cuadro = new BackupDialog())
+            {
+                Mostrar(cuadro);
+                Label raya = Todos(cuadro).OfType<Label>().Single(l => l.Height == 1);
+                Assert.AreEqual(Derecha(raya, cuadro), Derecha(Boton(cuadro, "Cerrar"), cuadro));
+            }
+        }
+
+        [TestMethod]
+        public void ConUnMesLargoDeOtroAño_LosCamposNoSeMueven()
+        {
+            User ana = NuevoUsuario("ana@test.local");
+            int salario = Repository.GetOrCreateCategory(ana.Id, "Salario", "income");
+            var fecha = new DateTime(2025, 9, 1);
+            using (var cuadro = new TransactionDialog(ana.Id, null, false, null, fecha))
+            {
+                Mostrar(cuadro);
+                int alto = cuadro.Height;
+                Campo(cuadro, "Importe (€)").Text = "8888,88";
+                StringAssert.StartsWith(Resultado(cuadro), "Te pasarás");
+                Assert.AreEqual(alto, cuadro.Height);
+            }
+            Repository.AddTransaction(ana.Id, salario, fecha, 8889.88m, 0, "");
+            using (var cuadro = new TransactionDialog(ana.Id, null, false, null, fecha))
+            {
+                Mostrar(cuadro);
+                int alto = cuadro.Height;
+                Campo(cuadro, "Importe (€)").Text = "1";
+                Assert.AreEqual("Te quedarán " + Money.Format(8888.88m) + " en septiembre 2025", Resultado(cuadro));
+                Assert.AreEqual(alto, cuadro.Height);
+            }
+        }
+
+        [TestMethod]
+        public void AlGuardarVacio_SeAvisaPrimeroDelImporte()
+        {
+            User ana = NuevoUsuario("ana@test.local");
+            using (var cuadro = new TransactionDialog(ana.Id, null, false, null, DateTime.Today))
+            {
+                Mostrar(cuadro);
+                FormGrid filas = Todos(cuadro).OfType<FormGrid>().Single();
+                DropList categoria = Todos(cuadro).OfType<DropList>().Single(l => l.AccessibleName == "Categoría");
+                Boton(cuadro, "Guardar").PerformClick();
+                Assert.AreNotEqual("", filas.ErrorOf(Campo(cuadro, "Importe (€)")));
+                Assert.AreEqual("", filas.ErrorOf(categoria));
+                Campo(cuadro, "Importe (€)").Text = "12";
+                Boton(cuadro, "Guardar").PerformClick();
+                Assert.AreNotEqual("", filas.ErrorOf(categoria));
+            }
+        }
+
+        [TestMethod]
+        public void SiNoSePuedeLeerLoQueQueda_LaLineaSeQuedaVaciaSinAvisar()
+        {
+            User ana = NuevoUsuario("ana@test.local");
+            using (var cuadro = new TransactionDialog(ana.Id, null, false, null, DateTime.Today))
+            {
+                Mostrar(cuadro);
+                Sql(Db.DatabasePath, "DROP TABLE transactions"); // la base de datos es temporal
+                int ventanas = Application.OpenForms.Count;
+                Campo(cuadro, "Importe (€)").Text = "12";
+                Assert.IsNull(Resultado(cuadro));
+                Assert.AreEqual(ventanas, Application.OpenForms.Count);
+            }
+        }
+
+        [TestMethod]
+        public void ElFormulario_NoCortaImportesGrandes()
+        {
+            User ana = NuevoUsuario("ana@test.local");
+            int cenas = Repository.GetOrCreateCategory(ana.Id, "Cenas", "expense");
+            var fecha = new DateTime(2025, 9, 1); // el mes con el nombre más largo, y con su año
+            Repository.AddTransaction(ana.Id, cenas, fecha, Money.Max, 0, "");
+            using (var cuadro = new TransactionDialog(ana.Id, null, false, null, fecha))
+            {
+                Mostrar(cuadro);
+                Campo(cuadro, "Importe (€)").Text = "99999999,99";
+                Label linea = Todos(cuadro).OfType<Label>().Single(l => l.Visible && l.Text.StartsWith("Te pasarás"));
+                Assert.IsTrue(linea.Right <= linea.Parent.ClientSize.Width && linea.Bottom <= linea.Parent.ClientSize.Height, linea.Bounds.ToString());
+            }
+        }
+
+        private static int Derecha(Control c, Form cuadro)
+        {
+            return cuadro.PointToClient(c.PointToScreen(new Point(c.Width, 0))).X;
+        }
+
+        private static DropList Tipo(Control cuadro)
+        {
+            return Todos(cuadro).OfType<DropList>().Single(l => l.AccessibleName == "Tipo");
+        }
+
+        /// <summary>La línea de debajo del importe, o null si está vacía.</summary>
+        private static string Resultado(Control cuadro)
+        {
+            return Todos(cuadro).OfType<Label>().Where(l => l.Visible).Select(l => l.Text)
+                .SingleOrDefault(t => t.StartsWith("Te quedarán") || t.StartsWith("Te pasarás") || t.StartsWith("A la cuenta"));
+        }
+
+        [TestMethod]
         public void LaBarraLateral_AbreUnaSolaPaginaYSoloMiMesTieneMes()
         {
             User ana = NuevoUsuario("ana@test.local");

@@ -86,11 +86,12 @@ flowchart TD
 ```
 
 1. Pulsas **Nuevo gasto** o **Nuevo ingreso**. En el apartado Presupuestos, **Apuntar gasto** ya trae la categoría de la fila elegida.
+   - El cuadro empieza por el importe. En un gasto, dice cuánto te quedaría en el mes de la fecha. Al editar uno, el importe de antes no se cuenta dos veces.
 2. La app comprueba que haya categoría, que la fecha se entienda y esté entre 2000 y 2100, que el importe sea mayor que 0 y que lo destinado a ahorros no supere el ingreso.
 3. Si la categoría no existe, se crea.
 4. Se guarda y se actualiza todo. Si la fecha es de otro mes, la app salta a ese mes.
 
-**Cambios previstos** 🕓: el cuadro empezará por el importe y dirá cuánto te quedaría después del gasto. Una categoría que solo se diferencie de otra en tildes, mayúsculas o espacios se tratará como la misma.
+**Cambios previstos** 🕓: una categoría que solo se diferencie de otra en tildes, mayúsculas o espacios se tratará como la misma.
 
 **Desde Ahorros:** si aún no tienes ahorros, **Apuntar un ingreso** abre el mismo cuadro, pero la app se queda en Ahorros. Si lo guardado no lleva nada a ahorros, un aviso dice en qué mes de Mi mes está.
 

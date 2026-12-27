@@ -45,7 +45,7 @@ namespace GestorFinancieroApp.UI
                 AutoSize = true,
                 FlowDirection = FlowDirection.TopDown,
                 WrapContents = false,
-                Padding = new Padding(16, 12, 16, 4)
+                Padding = new Padding(13, 12, 13, 4) // con los 3 del margen de cada pieza, los 16 de los demás cuadros
             };
             body.Controls.Add(Ui.Paragraph("Sirve para volver a entrar si olvidas tu correo o tu contraseña.", Theme.Current.Text, TextWidth));
             body.Controls.Add(frame);

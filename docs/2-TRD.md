@@ -51,7 +51,7 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | `Repository.cs` | Todas las consultas |
 | **Logic** | |
 | `Dates.cs` | Lee las fechas escritas y dice con qué día empieza la hoja del calendario |
-| `Indicator.cs` | Semáforo y parte gastada del mes (`Indicator`), y formato del dinero (`Money`) |
+| `Indicator.cs` | Semáforo, parte gastada del mes y lo que quedaría tras un gasto (`Indicator`), y formato del dinero (`Money`) |
 | `Validation.cs` | Reglas que cumplen los datos antes de guardarse, y `UserException`, el error con mensaje para el usuario |
 | **Security** | |
 | `LoginThrottle.cs` | Espera tras varias contraseñas o códigos incorrectos |
@@ -171,12 +171,13 @@ La app no se conecta a internet, así que no necesita cifrado de comunicaciones.
 
 ## Pruebas
 
-Hay 262 pruebas automáticas. Cubren:
+Hay 285 pruebas automáticas. Cubren:
 
 - Migraciones: base nueva, base existente, fallo a mitad, versión más nueva y segundo arranque.
 - Semáforo, con palabras y con el orden del resumen, y mes cumplido.
 - Colores: los dos temas completos y con el contraste mínimo de la guía de estilo.
-- Piezas: botones, contornos, campos que se ocultan, errores debajo del campo, avisos, barra de progreso, opción de la barra lateral y alineación y orden del tabulador del login.
+- Piezas: botones, contornos, campos que se ocultan, errores debajo del campo, avisos, barra de progreso, opción de la barra lateral, orden del tabulador del login y alineación de los botones en el login y en los cuadros con campos.
+- Formularios: título, orden de los campos con el cursor en el importe, y lo que quedaría en el mes al escribir un gasto, al editarlo y al cambiar la fecha.
 - Navegación: la barra lateral abre una sola página, y Ajustes muestra el perfil y cierra la sesión.
 - Mi mes: un solo botón principal, Editar y Eliminar solo con una fila elegida, frase cuando no hay datos, importes grandes sin cortar, barra de consumo solo si había dinero para gastar y siempre del mismo color, teclas Intro y Supr, y fila elegida y foco después de cada cambio.
 - Ahorros: el total y lo aportado este mes, frase cuando no hay ahorros, apuntar desde ella un ingreso e importes grandes sin cortar.

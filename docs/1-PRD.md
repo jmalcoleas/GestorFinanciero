@@ -66,7 +66,7 @@ En un mismo ordenador puede haber varias cuentas de usuario, y cada una solo ve 
 | E1 | Nuevo diseño minimalista, con lo que te queda este mes en primer plano | 🕓 Nuevo diseño |
 | E2 | Modo oscuro que el usuario activa o desactiva | 🕓 Nuevo diseño |
 | E3 | Página Ajustes con el perfil, la apariencia, los saldos de partida, la seguridad y los datos de la app | 🕓 Nuevo diseño |
-| E4 | Apuntar un gasto empezando por el importe y viendo cuánto quedaría | 🕓 Nuevo diseño |
+| E4 | Apuntar un gasto empezando por el importe y viendo cuánto quedaría | ✅ |
 | E5 | Verse nítida con el escalado de Windows, y poder usarse con teclado y lector de pantalla | 🕓 Escalado y accesibilidad |
 
 ### Presupuestos
