@@ -61,6 +61,17 @@ namespace GestorFinancieroApp.Tests
             CollectionAssert.AreEqual(new[] { "Cenas", "Transporte", "Casa", "Ocio" }, orden.Select(b => b.CategoryName).ToArray());
         }
 
+        [TestMethod]
+        [DataRow(1200, 787.5, 0.65625)]
+        [DataRow(1200, 0, 0.0)]
+        [DataRow(100, 150, 1.5)]
+        [DataRow(0, 50, null)]
+        [DataRow(0, 0, null)]
+        public void Consumo_ComparaLoGastadoConLoQueHabiaParaGastar(double paraGastar, double gastado, double? esperado)
+        {
+            Assert.AreEqual(esperado, Indicator.SpentRatio((decimal)paraGastar, (decimal)gastado));
+        }
+
         private static readonly DateTime Octubre = new DateTime(2026, 10, 1);
 
         [TestMethod]

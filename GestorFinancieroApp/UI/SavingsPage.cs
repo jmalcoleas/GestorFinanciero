@@ -32,7 +32,7 @@ namespace GestorFinancieroApp.UI
 
             var root = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
             root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            root.RowStyles.Add(new RowStyle(SizeType.Absolute, 168)); // la misma altura que en Mi mes
+            root.RowStyles.Add(new RowStyle(SizeType.Absolute, Ui.HighlightRowHeight));
             root.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             root.Controls.Add(main, 0, 0);
             root.Controls.Add(_emptyCard, 0, 1);

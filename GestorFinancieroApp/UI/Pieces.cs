@@ -476,6 +476,40 @@ namespace GestorFinancieroApp.UI
         }
     }
 
+    /// <summary>
+    /// Frase que acaba en un importe. Si no cabe a lo ancho, el importe pasa entero a la línea siguiente: Windows lo
+    /// partiría por el signo menos o por el símbolo del euro.
+    /// </summary>
+    internal sealed class AmountLabel : Label
+    {
+        private const int TextLeft = 4, LineGap = 3; // en línea con los demás textos de la tarjeta
+
+        /// <summary>El texto en una línea o, si no cabe en ese ancho, en dos.</summary>
+        internal string Fit(int width)
+        {
+            int euro = Text.LastIndexOf('€');
+            int cut = euro < 2 ? -1 : Text.LastIndexOf(' ', euro - 2); // el espacio de antes del importe, no el que lleva el €
+            return cut < 0 || Measure(Text).Width <= width ? Text : Text.Substring(0, cut) + "\n" + Text.Substring(cut + 1);
+        }
+
+        private Size Measure(string text)
+        {
+            return TextRenderer.MeasureText(text, Font, Size.Empty, TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix) + new Size(TextLeft, LineGap);
+        }
+
+        public override Size GetPreferredSize(Size proposedSize)
+        {
+            // Windows pregunta con 0 o 1 cuando no hay límite de ancho.
+            return Measure(Fit(proposedSize.Width <= 1 ? int.MaxValue : proposedSize.Width));
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            TextRenderer.DrawText(e.Graphics, Fit(Width), Font, new Point(TextLeft, 0), ForeColor,
+                TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix);
+        }
+    }
+
     /// <summary>Fondo de tarjeta con las esquinas redondeadas.</summary>
     internal sealed class CardPanel : Panel
     {
@@ -495,16 +529,21 @@ namespace GestorFinancieroApp.UI
         }
     }
 
-    /// <summary>Barra de progreso con color propio y una marca con el ritmo esperado del mes.</summary>
+    /// <summary>Barra de progreso con color propio y, si se indica, una marca con el ritmo esperado del mes.</summary>
     internal sealed class ColorBar : Control
     {
         private const int BarHeight = 8;
 
         private double _ratio, _expected = -1;
         private Color _fill = Theme.Current.MutedText;
+        private readonly Color _track;
 
-        public ColorBar()
+        public ColorBar() : this(Theme.Current.Line) { }
+
+        /// <param name="track">Color del hueco, la parte sin llenar.</param>
+        public ColorBar(Color track)
         {
+            _track = track;
             DoubleBuffered = true;
             ResizeRedraw = true;
             SetStyle(ControlStyles.Selectable, false); // no se usa con el teclado
@@ -513,10 +552,10 @@ namespace GestorFinancieroApp.UI
         }
 
         /// <summary>Dibuja la barra centrada en el espacio indicado. También la usan las tablas.</summary>
-        public static void Draw(Graphics g, Rectangle r, double ratio, Color fill)
+        public static void Draw(Graphics g, Rectangle r, double ratio, Color fill, Color track)
         {
             int y = r.Y + (r.Height - BarHeight) / 2;
-            Shapes.Fill(g, new RectangleF(r.X, y, r.Width, BarHeight), BarHeight / 2f, Theme.Current.Line);
+            Shapes.Fill(g, new RectangleF(r.X, y, r.Width, BarHeight), BarHeight / 2f, track);
             float done = (float)(Math.Min(ratio, 1.0) * r.Width);
             // Con muy poco gastado, un punto del ancho de la barra: menos no se vería redondeado.
             if (ratio > 0) Shapes.Fill(g, new RectangleF(r.X, y, Math.Max(done, BarHeight), BarHeight), BarHeight / 2f, fill);
@@ -534,7 +573,7 @@ namespace GestorFinancieroApp.UI
         {
             Graphics g = e.Graphics;
             g.Clear(Shapes.Behind(this));
-            Draw(g, ClientRectangle, _ratio, _fill);
+            Draw(g, ClientRectangle, _ratio, _fill, _track);
             if (_expected > 0 && _expected < 1)
             {
                 // Sobresale de la barra para que se vea igual sobre la parte llena y la vacía.

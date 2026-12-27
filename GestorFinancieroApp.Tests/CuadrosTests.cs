@@ -91,7 +91,7 @@ namespace GestorFinancieroApp.Tests
                     Assert.AreEqual(pagina, Todos(ventana).OfType<SidebarButton>().Single(b => b.Active).Text);
                     string titulo = pagina == "Mi mes" ? Money.MonthName(DateTime.Today) : pagina;
                     Assert.IsTrue(Todos(ventana).OfType<Label>().Any(l => l.Visible && l.Text == titulo), "Título de " + pagina);
-                    Assert.AreEqual(pagina == "Mi mes", Boton(ventana, "Hoy").Visible);
+                    Assert.AreEqual(pagina == "Mi mes", Boton(ventana, "Este mes").Visible);
                 }
             }
         }
@@ -113,7 +113,7 @@ namespace GestorFinancieroApp.Tests
                 foreach (string texto in new[] { "Ahorros", Money.Format(987.65m) })
                     Assert.IsTrue(Todos(ventana).OfType<Label>().Any(l => l.Visible && l.Text == texto), texto);
                 Boton(ventana, "Mi mes").PerformClick();
-                foreach (string texto in new[] { mes, "Total en la cuenta: " + Money.Format(4321.5m) })
+                foreach (string texto in new[] { mes, "En la cuenta, con todos los meses: " + Money.Format(4321.5m) })
                     Assert.IsTrue(Todos(ventana).OfType<Label>().Any(l => l.Visible && l.Text == texto), texto);
             }
         }
@@ -471,18 +471,89 @@ namespace GestorFinancieroApp.Tests
             User ana = ConUnGasto();
             int salario = Repository.GetOrCreateCategory(ana.Id, "Salario", "income"), piso = Repository.GetOrCreateCategory(ana.Id, "Piso", "expense");
             Repository.UpdateInitialBalances(ana.Id, 0, 0);
-            Repository.AddTransaction(ana.Id, salario, DateTime.Today, 88888888.88m, 88888888.88m, "");
-            Repository.AddTransaction(ana.Id, piso, DateTime.Today, 88888888.88m, 0, "");
+            for (int i = 0; i < 2; i++) // solo un ingreso va a ahorros: así sale la barra, y la cifra principal es negativa y enorme
+            {
+                Repository.AddTransaction(ana.Id, salario, DateTime.Today, 88888888.88m, i * 88888888.88m, "");
+                Repository.AddTransaction(ana.Id, piso, DateTime.Today, 88888888.88m, 0, "");
+            }
             using (MainForm ventana = AbrirMiMes(ana, "Resumen"))
             {
                 ventana.Size = ventana.MinimumSize;
                 IncomeExpensesPage pagina = Todos(ventana).OfType<IncomeExpensesPage>().Single();
                 Label[] importes = Todos(pagina).OfType<Label>().Where(l => l.Visible && l.Text.Contains("€")).ToArray();
-                Assert.AreEqual(5, importes.Length);
-                foreach (Label l in importes)
+                Assert.AreEqual(6, importes.Length);
+                foreach (Label l in importes) CabeEntero(l);
+                Assert.AreEqual(2, importes.Count(l => l is AmountLabel), "Las dos frases no deben partir su importe.");
+            }
+        }
+
+        // Las frases de la tarjeta destacada pueden ocupar dos líneas.
+        private static void CabeEntero(Label l)
+        {
+            Size texto = l.GetPreferredSize(new Size(l.Width, 0));
+            Assert.IsTrue(texto.Width <= l.Width && texto.Height <= l.Height && l.Parent.ClientRectangle.Contains(l.Bounds),
+                l.Text + ": " + texto + " en " + l.Bounds + " de " + l.Parent.ClientSize);
+        }
+
+        [TestMethod]
+        [DataRow(1500, 300, 787.5, "Has gastado 787,50 € de 1.200,00 €")]
+        [DataRow(1000, 0, 0, "Has gastado 0,00 € de 1.000,00 €")]
+        [DataRow(100, 0, 150, "Has gastado 150,00 € de 100,00 €")]
+        [DataRow(0, 0, 50, null)] // sin ingresos
+        [DataRow(100, 100, 50, null)] // todo va a ahorros
+        public void LaBarraDeConsumo_SaleSoloSiHabiaDineroParaGastar(double ingreso, double aAhorros, double gasto, string frase)
+        {
+            User ana = NuevoUsuario("ana@test.local");
+            int salario = Repository.GetOrCreateCategory(ana.Id, "Salario", "income"), piso = Repository.GetOrCreateCategory(ana.Id, "Piso", "expense");
+            if (ingreso > 0) Repository.AddTransaction(ana.Id, salario, DateTime.Today, (decimal)ingreso, (decimal)aAhorros, "");
+            if (gasto > 0) Repository.AddTransaction(ana.Id, piso, DateTime.Today, (decimal)gasto, 0, "");
+            using (MainForm ventana = AbrirMiMes(ana, "Resumen"))
+            {
+                // Sin presupuestos, la única barra que puede verse es la de la tarjeta destacada.
+                Assert.AreEqual(frase == null ? 0 : 1, Todos(ventana).OfType<ColorBar>().Count(b => b.Visible));
+                Assert.AreEqual(frase, Todos(ventana).OfType<Label>().Where(l => l.Visible && l.Text.StartsWith("Has gastado"))
+                    .Select(l => l.Text.Replace('\u00A0', ' ')).SingleOrDefault());
+            }
+        }
+
+        [TestMethod]
+        public void LaBarraDeConsumo_SiempreEsDelMismoColor()
+        {
+            foreach (decimal gasto in new[] { 60m, 200m })
+            {
+                User ana = NuevoUsuario("ana" + gasto + "@test.local");
+                Repository.AddTransaction(ana.Id, Repository.GetOrCreateCategory(ana.Id, "Salario", "income"), DateTime.Today, 100, 0, "");
+                Repository.AddTransaction(ana.Id, Repository.GetOrCreateCategory(ana.Id, "Piso", "expense"), DateTime.Today, gasto, 0, "");
+                using (MainForm ventana = AbrirMiMes(ana, "Resumen"))
                 {
-                    int ancho = l.PreferredWidth;
-                    Assert.IsTrue(ancho <= l.Width && l.Right <= l.Parent.ClientSize.Width, l.Text + ": " + ancho + " en " + l.Bounds);
+                    ColorBar barra = Todos(ventana).OfType<ColorBar>().Single(b => b.Visible);
+                    using (var imagen = new Bitmap(barra.Width, barra.Height))
+                    {
+                        barra.DrawToBitmap(imagen, new Rectangle(Point.Empty, barra.Size));
+                        Assert.AreEqual(Theme.Current.Highlight.ToArgb(), imagen.GetPixel(barra.Width / 2, 4).ToArgb());
+                        Color final = gasto > 100 ? Theme.Current.Highlight : Theme.Current.SidebarHover;
+                        Assert.AreEqual(final.ToArgb(), imagen.GetPixel(barra.Width * 9 / 10, 4).ToArgb());
+                    }
+                }
+            }
+        }
+
+        [TestMethod]
+        public void Movimientos_DistingueIngresosYGastosPorElSignoYElColor()
+        {
+            User ana = ConUnGasto();
+            Repository.AddTransaction(ana.Id, Repository.GetOrCreateCategory(ana.Id, "Salario", "income"), DateTime.Today, 100, 20, "Nómina");
+            using (MainForm ventana = AbrirMiMes(ana, "Movimientos"))
+            {
+                DataGridView tabla = Tabla(ventana);
+                CollectionAssert.AreEqual(new[] { "Fecha", "Descripción", "Categoría", "A ahorros", "Importe" },
+                    tabla.Columns.Cast<DataGridViewColumn>().Select(c => c.HeaderText).ToArray());
+                foreach (DataGridViewRow fila in tabla.Rows)
+                {
+                    bool ingreso = (string)fila.Cells[1].Value == "Nómina";
+                    Assert.AreEqual(ingreso ? "20,00 €" : "", ((string)fila.Cells[3].Value).Replace('\u00A0', ' '));
+                    Assert.AreEqual(ingreso ? "+100,00 €" : "−12,50 €", ((string)fila.Cells[4].Value).Replace('\u00A0', ' '));
+                    Assert.AreEqual(ingreso ? Theme.Current.Good : Theme.Current.Bad, fila.Cells[4].InheritedStyle.ForeColor);
                 }
             }
         }
@@ -509,7 +580,7 @@ namespace GestorFinancieroApp.Tests
             using (var ventana = new MainForm(NuevoUsuario("ana@test.local")))
             {
                 Mostrar(ventana);
-                foreach (string texto in new[] { "‹", "›", "Hoy" })
+                foreach (string texto in new[] { "‹", "›", "Este mes" })
                 {
                     Button boton = Boton(ventana, texto);
                     Assert.IsTrue(boton.Parent.ClientRectangle.Contains(boton.Bounds), texto + ": " + boton.Bounds + " en " + boton.Parent.ClientRectangle);

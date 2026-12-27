@@ -47,6 +47,15 @@ namespace GestorFinancieroApp.Logic
             return (available < 0 ? "Te has pasado" : "Te quedan") + when;
         }
 
+        /// <summary>
+        /// Parte gastada de lo que había para gastar en el mes, es decir, los ingresos menos lo que va a ahorros. Pasa de 1
+        /// si se ha gastado más. Null si no había nada para gastar: sin ingresos, o si todo va a ahorros.
+        /// </summary>
+        public static double? SpentRatio(decimal toSpend, decimal spent)
+        {
+            return toSpend > 0 ? (double)(spent / toSpend) : (double?)null;
+        }
+
         /// <summary>Global del mes: compara lo gastado con el ritmo esperado, y con el total presupuestado.</summary>
         public static Level Overall(decimal budget, decimal spent, DateTime month, DateTime today)
         {

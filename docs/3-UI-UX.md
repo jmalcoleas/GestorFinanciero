@@ -90,11 +90,11 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 | **Lista desplegable** | Como un campo, con una flecha a la derecha. Al abrirla, la opción elegida va en Selección. Si no se puede cambiar, sin flecha |
 | **Fecha** | Como un campo, con el icono de un calendario a la derecha. Se puede escribir, cambiar de día con las flechas arriba y abajo, o elegir en el calendario con el icono, F4 o Alt+flecha abajo |
 | **Calendario** | Fondo Tarjeta y Borde de campo. La semana empieza en lunes. El día elegido va en Principal y los de otros meses, en Texto suave. Abajo, **Hoy** |
-| **Tarjeta destacada** | Fondo Lateral, cifra en Destacado. Una por página |
+| **Tarjeta destacada** | Fondo Lateral, cifra en Destacado. Una por página. Si una frase no cabe, su importe pasa entero a la línea siguiente |
 | **Tarjeta** | Etiqueta en Texto suave y la cifra debajo |
 | **Etiqueta de estado** | Fondo Bien, Aviso o Mal, con su palabra |
 | **Barra de progreso** | 8 píxeles de alto, sobre fondo Línea. La marca del ritmo del mes es una raya en color Texto que sobresale por arriba y por abajo |
-| **Barra de consumo** 🕓 | Solo en la tarjeta destacada de Mi mes. Relleno Destacado sobre Lateral al pasar, siempre del mismo color: no es otro semáforo |
+| **Barra de consumo** | Solo en la tarjeta destacada de Mi mes, con su frase debajo. Relleno Destacado sobre Lateral al pasar, siempre del mismo color: no es otro semáforo. Si se gasta de más, se queda llena ✅ |
 | **Tabla** | Títulos en Texto suave, sin líneas verticales. Una línea fina entre filas. Fila elegida en Selección |
 | **Opción de la barra lateral** | Un icono y el texto, en Texto lateral sobre Lateral. Con el ratón encima, fondo Lateral al pasar. La página abierta lleva ese mismo fondo, una raya Destacado de 4 píxeles a la izquierda y el texto en seminegrita ✅ |
 | **Inicial del perfil** | Círculo Destacado con la primera letra del nombre |
@@ -171,17 +171,17 @@ Las pantallas que ya existen se mejoran directamente en la app. Las que aún no 
 └──────────────┴────────────────────────────────────────────────────┘
 ```
 
-Funciona ya ✅, menos los gráficos, la barra de consumo y **Este mes** (hoy el botón se llama «Hoy») 🕓.
+Funciona ya ✅, menos los gráficos 🕓. **Este mes** vuelve al mes actual.
 
 **Resumen** es lo que se ve al abrir:
 - Tarjeta destacada: "Te quedan este mes", o "Te has pasado este mes" si es negativo, y, debajo, el total de la cuenta ✅.
-- Dentro de ella, la barra de consumo con su frase: «Has gastado 787,50 € de 1.200,00 €» 🕓. Los 1.200,00 € son los ingresos menos lo que va a ahorros. Sin ingresos ese mes, no sale.
-- El total de la cuenta aclara que incluye los meses anteriores, para no confundirlo con lo que queda este mes 🕓.
+- Dentro de ella, la barra de consumo con su frase: «Has gastado 787,50 € de 1.200,00 €» ✅. Los 1.200,00 € son los ingresos menos lo que va a ahorros. Sin ingresos ese mes, o si todo va a ahorros, no sale.
+- El total aclara que no es solo del mes que se ve, para no confundirlo con lo que queda: «En la cuenta, con todos los meses: 2.340,00 €» ✅.
 - Cuatro tarjetas: Ingresos, Gastos, A ahorros y Tu ritmo (el semáforo del mes, con palabras).
 - Los presupuestos del mes con su barra. Primero, los que están peor. **Ver todos** lleva a Presupuestos.
 - Los gráficos, desde la fase 2 🕓. Van a la derecha y son más estrechos que los presupuestos, que ayudan más a decidir. Hasta entonces, los presupuestos ocupan todo el ancho.
 
-**Movimientos:** la lista completa del mes, con Editar y Eliminar al elegir una fila. Con el teclado, Intro edita y Supr elimina. Después de cada cambio se conservan la fila elegida y el sitio en la lista ✅. Se quitará la columna Tipo, porque el signo y el color del importe ya dicen si es un ingreso o un gasto 🕓.
+**Movimientos:** la lista completa del mes, con Editar y Eliminar al elegir una fila. Con el teclado, Intro edita y Supr elimina. Después de cada cambio se conservan la fila elegida y el sitio en la lista ✅. No hay columna Tipo, porque el signo y el color del importe ya dicen si es un ingreso o un gasto ✅.
 
 **Presupuestos:** el semáforo del mes con su detalle y la lista completa, con Editar, Eliminar, Apuntar gasto y Copiar del mes anterior. Se usa igual que la lista de Movimientos ✅. Se añadirán el dinero para gastar, el presupuestado y el que queda sin asignar, con un aviso si se presupuesta de más, y los gastos sin presupuesto 🕓.
 

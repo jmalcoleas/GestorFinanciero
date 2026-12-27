@@ -61,7 +61,7 @@ namespace GestorFinancieroApp.Tests
             Theme t = Temas[nombre];
             Contraste(3, t.Border, t.Background, "Borde de campo sobre Fondo");
             Contraste(3, t.Border, t.Card, "Borde de campo sobre Tarjeta");
-            Contraste(3, t.Highlight, t.SidebarHover, "Raya de la página abierta sobre Lateral al pasar");
+            Contraste(3, t.Highlight, t.SidebarHover, "Raya de la página abierta y barra de consumo sobre Lateral al pasar");
         }
 
         [TestMethod]
@@ -320,6 +320,24 @@ namespace GestorFinancieroApp.Tests
                 for (int x = 0; x < 4; x++) Assert.AreEqual(t.Highlight.ToArgb(), Pixel(opcion, x, medio), "Raya en " + x);
                 for (int x = 4; x < 7; x++) Assert.AreEqual(t.SidebarHover.ToArgb(), Pixel(opcion, x, medio), "Separación en " + x);
                 Assert.AreEqual(t.SidebarText.ToArgb(), Pixel(opcion, 7, medio), "Falta el contorno.");
+            }
+        }
+
+        [TestMethod]
+        [DataRow("En la cuenta, con todos los meses: ", 2340)]
+        [DataRow("En la cuenta, con todos los meses: ", -2340)]
+        [DataRow("Has gastado 1.234.567,00 € de ", 1234567)]
+        public void SiUnaFraseNoCabe_ElImportePasaEnteroALaLineaSiguiente(string frase, int cantidad)
+        {
+            string importe = Money.Format(cantidad);
+            using (var texto = new AmountLabel { Font = Ui.Base, Text = frase + importe })
+            {
+                Size entera = texto.GetPreferredSize(Size.Empty);
+                Assert.AreEqual(frase + importe, texto.Fit(entera.Width));
+                Assert.AreEqual(frase.TrimEnd() + "\n" + importe, texto.Fit(entera.Width - 1));
+
+                Size partida = texto.GetPreferredSize(new Size(entera.Width - 1, 0));
+                Assert.IsTrue(partida.Width < entera.Width && partida.Height > entera.Height, partida + " y " + entera);
             }
         }
 

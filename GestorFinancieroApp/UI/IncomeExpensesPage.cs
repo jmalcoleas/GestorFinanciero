@@ -27,7 +27,9 @@ namespace GestorFinancieroApp.UI
         // Resumen
         private readonly Label _lblAvailableCaption = new Label();
         private readonly Label _lblAvailable = new Label();
-        private readonly Label _lblAccount = new Label();
+        private readonly ColorBar _spentBar = new ColorBar(Theme.Current.SidebarHover) { Height = 8, Margin = new Padding(0, 4, 8, 4) };
+        private readonly Label _lblSpent = new AmountLabel();
+        private readonly Label _lblAccount = new AmountLabel();
         private readonly Label _lblIncome = new Label();
         private readonly Label _lblExpenses = new Label();
         private readonly Label _lblMonthSavings = new Label();
@@ -120,12 +122,12 @@ namespace GestorFinancieroApp.UI
         {
             Button prev = ActionButton("‹", () => ShowMonth(_month.AddMonths(-1)));
             Button next = ActionButton("›", () => ShowMonth(_month.AddMonths(1)));
-            Button today = ActionButton("Hoy", () => ShowMonth(DateTime.Today));
+            Button current = ActionButton("Este mes", () => ShowMonth(DateTime.Today));
             prev.AccessibleName = "Mes anterior";
             next.AccessibleName = "Mes siguiente";
 
             var nav = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, WrapContents = false };
-            nav.Controls.AddRange(new Control[] { prev, _lblMonth, next, today });
+            nav.Controls.AddRange(new Control[] { prev, _lblMonth, next, current });
             foreach (Control part in nav.Controls) part.Margin = new Padding(0, 0, 8, 0);
 
             _addExpense.Click += (s, e) => AddTransaction(false, null);
@@ -144,7 +146,7 @@ namespace GestorFinancieroApp.UI
             cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 30));
             cards.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
             cards.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-            Control main = Ui.HighlightCard(_lblAvailableCaption, _lblAvailable, _lblAccount);
+            Control main = Ui.HighlightCard(_lblAvailableCaption, _lblAvailable, _spentBar, _lblSpent, _lblAccount);
             AddCard(cards, main, 0, 0);
             cards.SetRowSpan(main, 2);
             AddCard(cards, Ui.Card("Ingresos", _lblIncome, Theme.Current.Good), 2, 0);
@@ -170,7 +172,7 @@ namespace GestorFinancieroApp.UI
 
             var view = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2 };
             view.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-            view.RowStyles.Add(new RowStyle(SizeType.Absolute, 168));
+            view.RowStyles.Add(new RowStyle(SizeType.Absolute, Ui.HighlightRowHeight));
             view.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             view.Controls.Add(cards, 0, 0);
             view.Controls.Add(card, 0, 1);
@@ -193,7 +195,7 @@ namespace GestorFinancieroApp.UI
             _editTx.Click += (s, e) => EditTransaction();
             _deleteTx.Click += (s, e) => DeleteTransaction();
             SetUpList(_gridTx, EditTransaction, DeleteTransaction, _editTx, _deleteTx);
-            Ui.AddGridColumns(_gridTx, "Fecha", "Descripción", "Categoría", "Tipo", "A ahorros", "Importe");
+            Ui.AddGridColumns(_gridTx, "Fecha", "Descripción", "Categoría", "A ahorros", "Importe");
 
             var card = NewCard();
             _toolbarTx = Ui.Toolbar(_editTx, _deleteTx);
@@ -330,9 +332,15 @@ namespace GestorFinancieroApp.UI
                 decimal account, totalSavings, income, savings, expenses;
                 Repository.GetTotals(_user.Id, out account, out totalSavings);
                 Repository.GetSummary(_user.Id, y, m, out income, out savings, out expenses);
-                _lblAvailableCaption.Text = Indicator.AvailableCaption(income - savings - expenses, _month, DateTime.Today);
-                _lblAvailable.Text = Money.Format(income - savings - expenses);
-                _lblAccount.Text = "Total en la cuenta: " + Money.Format(account);
+                decimal toSpend = income - savings;
+                _lblAvailableCaption.Text = Indicator.AvailableCaption(toSpend - expenses, _month, DateTime.Today);
+                _lblAvailable.Text = Money.Format(toSpend - expenses);
+                double? spentRatio = Indicator.SpentRatio(toSpend, expenses);
+                _spentBar.Visible = _lblSpent.Visible = spentRatio.HasValue;
+                _spentBar.Set(spentRatio ?? 0, -1, Theme.Current.Highlight); // siempre del mismo color: no es otro semáforo
+                _lblSpent.Text = "Has gastado " + Money.Format(expenses) + " de " + Money.Format(toSpend);
+                // El total no es solo del mes que se ve: si no se dice, parece que no cuadra con la cifra de arriba.
+                _lblAccount.Text = "En la cuenta, con todos los meses: " + Money.Format(account);
                 _lblIncome.Text = Money.Format(income);
                 _lblExpenses.Text = Money.Format(expenses);
                 _lblMonthSavings.Text = Money.Format(savings);
@@ -394,12 +402,11 @@ namespace GestorFinancieroApp.UI
             foreach (TransactionRow t in items)
             {
                 int i = _gridTx.Rows.Add(t.Date.ToString("dd/MM/yyyy"), t.Description, t.CategoryName,
-                    t.IsIncome ? "Ingreso" : "Gasto",
                     t.IsIncome && t.Savings > 0 ? Money.Format(t.Savings) : "",
                     (t.IsIncome ? "+" : "−") + Money.Format(t.Amount));
                 DataGridViewRow row = _gridTx.Rows[i];
                 row.Tag = t;
-                Ui.ColorText(row.Cells[5], t.IsIncome ? Theme.Current.Good : Theme.Current.Bad);
+                Ui.ColorText(row.Cells[4], t.IsIncome ? Theme.Current.Good : Theme.Current.Bad);
             }
         }
 

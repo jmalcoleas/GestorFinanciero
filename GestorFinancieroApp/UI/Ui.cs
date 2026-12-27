@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using GestorFinancieroApp.Data;
 using GestorFinancieroApp.Logic;
@@ -10,6 +11,9 @@ namespace GestorFinancieroApp.UI
     internal static class Ui
     {
         private const int TagHeight = 22;
+
+        /// <summary>Alto de la fila de la tarjeta destacada, con el hueco de debajo. Es el mismo en todas las páginas.</summary>
+        public const int HighlightRowHeight = 200;
 
         public static readonly Font Base = new Font("Segoe UI", 10f);
         public static readonly Font Strong = new Font("Segoe UI Semibold", 10f);
@@ -153,20 +157,27 @@ namespace GestorFinancieroApp.UI
             return card;
         }
 
-        /// <summary>Tarjeta destacada, una por página: la cifra más importante, en grande y en color Destacado.</summary>
-        public static Control HighlightCard(Label caption, Label value, Label detail)
+        /// <summary>
+        /// Tarjeta destacada, una por página: la cifra más importante, en grande y en color Destacado. Debajo van sus textos
+        /// y, si la hay, su barra. Lo que se oculta no deja hueco.
+        /// </summary>
+        public static Control HighlightCard(Label caption, Label value, params Control[] details)
         {
-            var content = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 5 };
+            Control[] lines = new Control[] { caption, value }.Concat(details).ToArray();
+            var content = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = lines.Length + 2 };
             content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             content.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-            for (int i = 0; i < 3; i++) content.RowStyles.Add(new RowStyle(SizeType.AutoSize));
+            for (int i = 0; i < lines.Length; i++) content.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             content.RowStyles.Add(new RowStyle(SizeType.Percent, 50));
-            Label[] lines = { caption, value, detail };
             for (int i = 0; i < lines.Length; i++)
             {
-                lines[i].AutoSize = true;
-                lines[i].Margin = Padding.Empty;
-                lines[i].ForeColor = Theme.Current.SidebarText;
+                if (lines[i] is Label)
+                {
+                    lines[i].AutoSize = true;
+                    lines[i].Margin = Padding.Empty;
+                    lines[i].ForeColor = Theme.Current.SidebarText;
+                }
+                else lines[i].Anchor = AnchorStyles.Left | AnchorStyles.Right;
                 content.Controls.Add(lines[i], 0, i + 1);
             }
             value.Font = MainFigure;
@@ -245,7 +256,7 @@ namespace GestorFinancieroApp.UI
                     col.Width = 112;
                 }
                 if (numeric && h != "Uso") col.MinimumWidth = MoneyWidth; // ningún importe se corta en la ventana más pequeña
-                if (h == "Fecha" || h == "Tipo" || h == "Uso") col.FillWeight = 70;
+                if (h == "Fecha" || h == "Uso") col.FillWeight = 70;
                 if (h == "Fecha") col.MinimumWidth = 84;
                 if (h == "Uso") col.MinimumWidth = 64;
                 if (h == "Descripción" || h == "Destino") col.FillWeight = 160;
@@ -287,7 +298,7 @@ namespace GestorFinancieroApp.UI
             if (bar)
             {
                 var progress = (KeyValuePair<double, Color>)tag;
-                ColorBar.Draw(e.Graphics, Rectangle.Inflate(e.CellBounds, -8, 0), progress.Key, progress.Value);
+                ColorBar.Draw(e.Graphics, Rectangle.Inflate(e.CellBounds, -8, 0), progress.Key, progress.Value, Theme.Current.Line);
                 return;
             }
             // Mide lo mismo en todas las tablas, aunque las filas sean más altas.

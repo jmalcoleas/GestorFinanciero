@@ -51,7 +51,7 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | `Repository.cs` | Todas las consultas |
 | **Logic** | |
 | `Dates.cs` | Lee las fechas escritas y dice con qué día empieza la hoja del calendario |
-| `Indicator.cs` | Semáforo (`Indicator`) y formato del dinero (`Money`) |
+| `Indicator.cs` | Semáforo y parte gastada del mes (`Indicator`), y formato del dinero (`Money`) |
 | `Validation.cs` | Reglas que cumplen los datos antes de guardarse, y `UserException`, el error con mensaje para el usuario |
 | **Security** | |
 | `LoginThrottle.cs` | Espera tras varias contraseñas o códigos incorrectos |
@@ -77,7 +77,7 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | `DropList.cs` | Lista desplegable con los colores de la app |
 | `DateBox.cs` | Campo de fecha y su calendario |
 | `WindowsTheme.cs` | Pide a Windows que oscurezca las barras de título y de desplazamiento |
-| `Pieces.cs` | Piezas dibujadas por la app: botón, contorno de campo, tarjeta, barra de progreso, opción de la barra lateral, selector de apartados, frase para las listas vacías e inicial del perfil |
+| `Pieces.cs` | Piezas dibujadas por la app: botón, contorno de campo, tarjeta, barra de progreso, opción de la barra lateral, selector de apartados, frase con importe de la tarjeta destacada, frase para las listas vacías e inicial del perfil |
 | `Theme.cs` | Los colores de los dos temas |
 | `Ui.cs` | Letras, cuadros, botones, tablas y formas de abrir un aviso |
 | **database** | |
@@ -171,14 +171,14 @@ La app no se conecta a internet, así que no necesita cifrado de comunicaciones.
 
 ## Pruebas
 
-Hay 244 pruebas automáticas. Cubren:
+Hay 259 pruebas automáticas. Cubren:
 
 - Migraciones: base nueva, base existente, fallo a mitad, versión más nueva y segundo arranque.
 - Semáforo, con palabras y con el orden del resumen, y mes cumplido.
 - Colores: los dos temas completos y con el contraste mínimo de la guía de estilo.
 - Piezas: botones, contornos, campos que se ocultan, errores debajo del campo, avisos, barra de progreso y opción de la barra lateral.
 - Navegación: la barra lateral abre una sola página, y Ajustes muestra el perfil y cierra la sesión.
-- Mi mes: un solo botón principal, Editar y Eliminar solo con una fila elegida, frase cuando no hay datos, importes grandes sin cortar, teclas Intro y Supr, y fila elegida y foco después de cada cambio.
+- Mi mes: un solo botón principal, Editar y Eliminar solo con una fila elegida, frase cuando no hay datos, importes grandes sin cortar, barra de consumo solo si había dinero para gastar y siempre del mismo color, teclas Intro y Supr, y fila elegida y foco después de cada cambio.
 - Ahorros: el total y lo aportado este mes, frase cuando no hay ahorros, apuntar desde ella un ingreso e importes grandes sin cortar.
 - Lectura de importes escritos por el usuario, con miles y decimales.
 - Lectura de fechas escritas, calendario con el teclado y el ratón, y listas sin partes claras en el modo oscuro.
