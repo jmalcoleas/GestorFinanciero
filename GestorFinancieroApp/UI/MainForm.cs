@@ -75,7 +75,7 @@ namespace GestorFinancieroApp.UI
             var hello = new Label
             {
                 Text = "Hola, " + _user.Name,
-                Font = new Font("Segoe UI", 13f, FontStyle.Bold),
+                Font = Ui.CardFigure,
                 ForeColor = Theme.Current.SidebarText,
                 Dock = DockStyle.Top,
                 Height = 64,
@@ -135,7 +135,7 @@ namespace GestorFinancieroApp.UI
             header.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
             header.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
-            _lblPage.Font = new Font("Segoe UI", 15f, FontStyle.Bold);
+            _lblPage.Font = Ui.Title;
             _lblPage.AutoSize = true;
             _lblPage.Anchor = AnchorStyles.Left;
 
@@ -149,10 +149,10 @@ namespace GestorFinancieroApp.UI
                 _month = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
                 RefreshAll();
             };
-            _lblMonth.Font = new Font("Segoe UI", 12f, FontStyle.Bold);
+            _lblMonth.Font = Ui.CardFigure;
             _lblMonth.AutoSize = false;
             _lblMonth.Width = 180;
-            _lblMonth.Height = 32;
+            _lblMonth.Height = 40; // como los botones con su margen, para que queden a la misma altura
             _lblMonth.TextAlign = ContentAlignment.MiddleCenter;
 
             var nav = new FlowLayoutPanel { AutoSize = true, Anchor = AnchorStyles.Right, WrapContents = false };

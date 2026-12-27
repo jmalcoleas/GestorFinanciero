@@ -1,0 +1,239 @@
+using System;
+using System.Drawing;
+using System.Drawing.Drawing2D;
+using System.Windows.Forms;
+
+namespace GestorFinancieroApp.UI
+{
+    /// <summary>Dibujo de las formas redondeadas de la guía de estilo.</summary>
+    internal static class Shapes
+    {
+        public static void Fill(Graphics g, RectangleF r, float radius, Color color)
+        {
+            if (r.Width <= 0 || r.Height <= 0) return;
+            GraphicsState before = Smooth(g);
+            using (GraphicsPath path = Rounded(r, radius))
+            using (var brush = new SolidBrush(color)) g.FillPath(brush, path);
+            g.Restore(before);
+        }
+
+        /// <summary>Contorno por dentro del rectángulo, para que no se corte en los bordes de la pieza.</summary>
+        public static void Outline(Graphics g, Rectangle r, float radius, Color color, float width)
+        {
+            var inner = new RectangleF(r.X + width / 2, r.Y + width / 2, r.Width - width, r.Height - width);
+            if (inner.Width <= 0 || inner.Height <= 0) return;
+            GraphicsState before = Smooth(g);
+            using (GraphicsPath path = Rounded(inner, radius))
+            using (var pen = new Pen(color, width)) g.DrawPath(pen, path);
+            g.Restore(before);
+        }
+
+        // Half hace que los bordes rectos coincidan con los píxeles: sin él, el trazo cae entre dos y sale a medio color.
+        private static GraphicsState Smooth(Graphics g)
+        {
+            GraphicsState before = g.Save();
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            g.PixelOffsetMode = PixelOffsetMode.Half;
+            return before;
+        }
+
+        /// <summary>Color que hay detrás de una pieza, para pintar lo que queda fuera de sus esquinas.</summary>
+        public static Color Behind(Control c)
+        {
+            return c.Parent == null ? Theme.Current.Card : c.Parent.BackColor;
+        }
+
+        private static GraphicsPath Rounded(RectangleF r, float radius)
+        {
+            float d = Math.Min(radius * 2, Math.Min(r.Width, r.Height));
+            var path = new GraphicsPath();
+            path.AddArc(r.X, r.Y, d, d, 180, 90);
+            path.AddArc(r.Right - d, r.Y, d, d, 270, 90);
+            path.AddArc(r.Right - d, r.Bottom - d, d, d, 0, 90);
+            path.AddArc(r.X, r.Bottom - d, d, d, 90, 90);
+            path.CloseFigure();
+            return path;
+        }
+    }
+
+    internal enum ButtonKind { Primary, Secondary, Text, Danger }
+
+    /// <summary>Botón de la app. Cambia con el ratón encima, al llegar con el teclado y al desactivarse.</summary>
+    internal sealed class AppButton : Button
+    {
+        private const int ButtonHeight = 34;
+        private const int Radius = 6;
+
+        private readonly ButtonKind _kind;
+        private bool _hover;
+
+        public AppButton(ButtonKind kind, string text)
+        {
+            _kind = kind;
+            SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
+            AutoSize = true;
+            AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            Text = text;
+        }
+
+        public override Size GetPreferredSize(Size proposedSize)
+        {
+            int text = TextRenderer.MeasureText(Text, Font, Size.Empty, TextFormatFlags.NoPrefix).Width;
+            return new Size(text + (_kind == ButtonKind.Text ? 16 : 28), ButtonHeight);
+        }
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            _hover = true;
+            base.OnMouseEnter(e);
+            Invalidate();
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            _hover = false;
+            base.OnMouseLeave(e);
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Theme t = Theme.Current;
+            Graphics g = e.Graphics;
+            Color behind = Shapes.Behind(this);
+            bool focused = Focused && ShowFocusCues;
+            Rectangle all = ClientRectangle;
+            g.Clear(behind);
+
+            Color text;
+            if (_kind == ButtonKind.Primary)
+            {
+                // Con el teclado se separa el contorno del botón, porque los dos son del mismo color.
+                Rectangle body = focused ? Rectangle.Inflate(all, -3, -3) : all;
+                Shapes.Fill(g, body, Radius, !Enabled ? t.Selection : _hover ? t.PrimaryHover : t.Primary);
+                text = Enabled ? t.PrimaryText : t.MutedText;
+            }
+            else
+            {
+                if (_hover && Enabled) Shapes.Fill(g, all, Radius, t.Selection);
+                if (_kind != ButtonKind.Text && !focused) Shapes.Outline(g, all, Radius, Enabled ? t.Border : t.Line, 1);
+                text = !Enabled ? t.MutedText : _kind == ButtonKind.Text ? t.Primary : _kind == ButtonKind.Danger ? t.Bad : t.Text;
+            }
+            if (focused) Shapes.Outline(g, all, Radius, t.Primary, 2);
+
+            TextRenderer.DrawText(g, Text, Font, all, text,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine | TextFormatFlags.NoPrefix);
+        }
+    }
+
+    /// <summary>Contorno redondeado de un campo de texto. Al escribir en él pasa a Principal y se hace más grueso.</summary>
+    internal sealed class FieldFrame : Panel
+    {
+        private const int Radius = 6;
+        private const int SidePadding = 10;
+
+        private readonly TextBox _box;
+
+        public FieldFrame(TextBox box, int height = 34)
+        {
+            _box = box;
+            DoubleBuffered = true;
+            ResizeRedraw = true;
+            Height = height;
+            Cursor = Cursors.IBeam;
+
+            box.BorderStyle = BorderStyle.None;
+            box.ForeColor = Theme.Current.Text;
+            box.BackColor = Fill;
+            box.GotFocus += (s, e) => Invalidate();
+            box.LostFocus += (s, e) => Invalidate();
+            Controls.Add(box);
+        }
+
+        // Un campo que no se puede cambiar toma el color del fondo de la ventana.
+        private Color Fill { get { return _box.ReadOnly ? Theme.Current.Background : Theme.Current.Card; } }
+
+        protected override void OnLayout(LayoutEventArgs e)
+        {
+            base.OnLayout(e);
+            int height = _box.PreferredHeight;
+            _box.SetBounds(SidePadding, (Height - height) / 2, Math.Max(0, Width - 2 * SidePadding), height);
+        }
+
+        protected override void OnMouseDown(MouseEventArgs e)
+        {
+            base.OnMouseDown(e);
+            _box.Focus();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            e.Graphics.Clear(Shapes.Behind(this));
+            Shapes.Fill(e.Graphics, ClientRectangle, Radius, Fill);
+            Shapes.Outline(e.Graphics, ClientRectangle, Radius,
+                _box.Focused ? Theme.Current.Primary : Theme.Current.Border, _box.Focused ? 2 : 1);
+        }
+    }
+
+    /// <summary>Fondo de tarjeta con las esquinas redondeadas.</summary>
+    internal sealed class CardPanel : Panel
+    {
+        private const int Radius = 10;
+
+        public CardPanel()
+        {
+            DoubleBuffered = true;
+            ResizeRedraw = true;
+            BackColor = Theme.Current.Card;
+        }
+
+        protected override void OnPaintBackground(PaintEventArgs e)
+        {
+            e.Graphics.Clear(Shapes.Behind(this));
+            Shapes.Fill(e.Graphics, ClientRectangle, Radius, BackColor);
+        }
+    }
+
+    /// <summary>Barra de progreso con color propio y una marca con el ritmo esperado del mes.</summary>
+    internal sealed class ColorBar : Control
+    {
+        private const int BarHeight = 8;
+
+        private double _ratio, _expected = -1;
+        private Color _fill = Theme.Current.MutedText;
+
+        public ColorBar()
+        {
+            DoubleBuffered = true;
+            ResizeRedraw = true;
+            SetStyle(ControlStyles.Selectable, false); // no se usa con el teclado
+            TabStop = false;
+            Height = 18;
+        }
+
+        public void Set(double ratio, double expected, Color fill)
+        {
+            _ratio = Math.Max(0, ratio);
+            _expected = expected;
+            _fill = fill;
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            g.Clear(Shapes.Behind(this));
+            int y = (Height - BarHeight) / 2;
+            Shapes.Fill(g, new RectangleF(0, y, Width, BarHeight), BarHeight / 2f, Theme.Current.Line);
+            float done = (float)(Math.Min(_ratio, 1.0) * Width);
+            // Con muy poco gastado, un punto del ancho de la barra: menos no se vería redondeado.
+            if (_ratio > 0) Shapes.Fill(g, new RectangleF(0, y, Math.Max(done, BarHeight), BarHeight), BarHeight / 2f, _fill);
+            if (_expected > 0 && _expected < 1)
+            {
+                // Sobresale de la barra para que se vea igual sobre la parte llena y la vacía.
+                int x = Math.Max(1, Math.Min(Width - 1, (int)Math.Round(_expected * Width)));
+                using (var p = new Pen(Theme.Current.Text, 2)) g.DrawLine(p, x, 0, x, Height);
+            }
+        }
+    }
+}

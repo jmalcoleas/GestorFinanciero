@@ -6,7 +6,7 @@
 
 **Estados:** ✅ funciona · 🕓 planeado · 💡 propuesta o idea, sin aprobar
 
-El estilo de este documento está aprobado y se está programando en la fase [Nuevo diseño](6-Plan-Implementacion.md#nuevo-diseño). Los colores ya están ✅; el resto, todavía no 🕓. La app actual se describe [al final](#cómo-es-la-app-ahora-).
+El estilo de este documento está aprobado y se está programando en la fase [Nuevo diseño](6-Plan-Implementacion.md#nuevo-diseño). Ya están los colores, los botones, las tarjetas, los campos de texto y las tablas ✅. El resto, todavía no 🕓. La app actual se describe [al final](#cómo-es-la-app-ahora-).
 
 # Parte 1. Guía de estilo
 
@@ -81,17 +81,17 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 | **Botón secundario** | Sin fondo, con Borde de campo y Texto normal |
 | **Botón de texto** | Solo texto en color Principal, para acciones menores |
 | **Botón de eliminar** | Como el secundario, con el texto en color Mal. Siempre pide confirmación |
-| **Campo** | Fondo Tarjeta y Borde de campo. Al escribir en él, el borde pasa a Principal y se hace más grueso |
+| **Campo** | Fondo Tarjeta y Borde de campo. Si no se puede cambiar, fondo Fondo. Al escribir en él, el borde pasa a Principal y se hace más grueso |
 | **Error en un campo** | Borde y mensaje en color Mal, justo debajo del campo |
 | **Tarjeta destacada** | Fondo Lateral, cifra en Destacado. Una por página |
 | **Tarjeta** | Etiqueta en Texto suave y la cifra debajo |
 | **Etiqueta de estado** | Fondo Bien, Aviso o Mal, con su palabra |
-| **Barra de progreso** | 8 píxeles de alto, sobre fondo Línea |
-| **Tabla** | Sin líneas verticales. Una línea fina entre filas. Fila elegida en Selección |
+| **Barra de progreso** | 8 píxeles de alto, sobre fondo Línea. La marca del ritmo del mes es una raya en color Texto que sobresale por arriba y por abajo |
+| **Tabla** | Títulos en Texto suave, sin líneas verticales. Una línea fina entre filas. Fila elegida en Selección |
 | **Selector** | Resumen, Movimientos, Presupuestos: la opción activa, en seminegrita y subrayada en Principal |
 | **Sin datos** | Una frase que explica qué hacer y un botón. Nunca una tabla o un gráfico vacíos |
 
-**Botones**: además del color, muestran si el ratón está encima y si se han elegido con el teclado, con un contorno en color Principal.
+**Botones**: además del color, muestran si el ratón está encima y si se han elegido con el teclado, con un contorno en color Principal. Desactivados, usan Texto suave: el principal sobre fondo Selección y los demás con el contorno en Línea.
 
 **Gráficos:** barras lisas en Bien y Mal, con leyenda, sin cuadrícula ni efectos 3D. Los de ahorros usan Ahorro.
 
@@ -221,3 +221,4 @@ Hasta que se programe el nuevo diseño:
 - Pestañas Movimientos y Presupuestos. El semáforo está en Presupuestos.
 - Ahorros, con dos tarjetas y dos pestañas provisionales.
 - Colores del tema Ciruela, todavía sin modo oscuro.
+- Las listas desplegables, la fecha, las pestañas y los avisos aún tienen el aspecto de Windows.

@@ -46,7 +46,6 @@ namespace GestorFinancieroApp.UI
             Ui.AddWide(grid, _note);
             Ui.AddWide(grid, _error);
 
-            _next.AutoSizeMode = AutoSizeMode.GrowAndShrink; // el texto cambia de un paso a otro
             var cancel = Ui.SecondaryButton("Cancelar");
             cancel.DialogResult = DialogResult.Cancel;
             _next.Click += (s, e) => { if (_codeAccepted) SavePassword(); else CheckCode(); };
@@ -66,10 +65,10 @@ namespace GestorFinancieroApp.UI
             _intro.Text = codeAccepted
                 ? "El código es correcto. Pon una contraseña nueva para entrar. Tus datos no cambian."
                 : "Escribe el código de recuperación que guardaste. Da igual si usas mayúsculas, minúsculas o guiones.";
-            _code.Visible = _codeLabel.Visible = !codeAccepted;
-            _email.Visible = _emailLabel.Visible = codeAccepted;
-            _pass.Visible = _passLabel.Visible = codeAccepted;
-            _pass2.Visible = _pass2Label.Visible = codeAccepted;
+            Ui.ShowRow(_codeLabel, _code, !codeAccepted);
+            Ui.ShowRow(_emailLabel, _email, codeAccepted);
+            Ui.ShowRow(_passLabel, _pass, codeAccepted);
+            Ui.ShowRow(_pass2Label, _pass2, codeAccepted);
             _note.Visible = codeAccepted;
             _next.Text = codeAccepted ? "Guardar y entrar" : "Continuar";
             _error.Applies = !codeAccepted;

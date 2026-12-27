@@ -100,7 +100,8 @@ namespace GestorFinancieroApp.UI
 
         private void UpdateSavingsVisibility()
         {
-            _savings.Visible = _savingsLabel.Visible = _split.Visible = IsIncome;
+            Ui.ShowRow(_savingsLabel, _savings, IsIncome);
+            _split.Visible = IsIncome;
             UpdateSplit();
         }
 

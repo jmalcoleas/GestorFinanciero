@@ -9,6 +9,9 @@ namespace GestorFinancieroApp.UI
     internal static class Ui
     {
         public static readonly Font Base = new Font("Segoe UI", 10f);
+        public static readonly Font Small = new Font("Segoe UI", 9f);
+        public static readonly Font CardFigure = new Font("Segoe UI Semibold", 13f);
+        public static readonly Font Title = new Font("Segoe UI Semibold", 15f);
 
         /// <summary>Icono del ejecutable, para la barra de título y la barra de tareas.</summary>
         public static readonly Icon AppIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
@@ -42,6 +45,9 @@ namespace GestorFinancieroApp.UI
 
         public static Label AddRow(TableLayoutPanel t, string label, Control input)
         {
+            input.AccessibleName = label; // para los lectores de pantalla
+            var box = input as TextBox;
+            if (box != null) input = new FieldFrame(box);
             int row = t.RowCount++;
             t.RowStyles.Add(new RowStyle(SizeType.AutoSize));
             var l = new Label { Text = label, AutoSize = true, Anchor = AnchorStyles.Left, Margin = new Padding(0, 8, 14, 8) };
@@ -50,6 +56,13 @@ namespace GestorFinancieroApp.UI
             t.Controls.Add(l, 0, row);
             t.Controls.Add(input, 1, row);
             return l;
+        }
+
+        /// <summary>Muestra u oculta una fila hecha con AddRow, con su etiqueta y el contorno del campo.</summary>
+        public static void ShowRow(Label label, Control input, bool visible)
+        {
+            label.Visible = visible;
+            (input.Parent as FieldFrame ?? input).Visible = visible;
         }
 
         /// <summary>Fila que ocupa las dos columnas, para textos y avisos.</summary>
@@ -67,26 +80,27 @@ namespace GestorFinancieroApp.UI
             return new Label { Text = text, AutoSize = true, MaximumSize = new Size(width, 0), ForeColor = color, Margin = new Padding(3, 8, 3, 8) };
         }
 
+        /// <summary>El botón más importante. Uno por pantalla o cuadro.</summary>
         public static Button PrimaryButton(string text)
         {
-            var b = new Button
-            {
-                Text = text,
-                AutoSize = true,
-                Padding = new Padding(10, 3, 10, 3),
-                FlatStyle = FlatStyle.Flat,
-                BackColor = Theme.Current.Primary,
-                ForeColor = Theme.Current.PrimaryText,
-                UseVisualStyleBackColor = false
-            };
-            b.FlatAppearance.BorderSize = 0;
-            b.FlatAppearance.MouseOverBackColor = b.FlatAppearance.MouseDownBackColor = Theme.Current.PrimaryHover;
-            return b;
+            return new AppButton(ButtonKind.Primary, text);
         }
 
         public static Button SecondaryButton(string text)
         {
-            return new Button { Text = text, AutoSize = true, Padding = new Padding(10, 3, 10, 3) };
+            return new AppButton(ButtonKind.Secondary, text);
+        }
+
+        /// <summary>Solo texto, para acciones menores.</summary>
+        public static Button TextButton(string text)
+        {
+            return new AppButton(ButtonKind.Text, text);
+        }
+
+        /// <summary>Para eliminar. La acción debe pedir siempre confirmación.</summary>
+        public static Button DangerButton(string text)
+        {
+            return new AppButton(ButtonKind.Danger, text);
         }
 
         /// <summary>Barra inferior de botones alineados a la derecha.</summary>
@@ -103,30 +117,29 @@ namespace GestorFinancieroApp.UI
             return p;
         }
 
-        /// <summary>Tarjeta con un título pequeño y una cifra grande.</summary>
-        public static Control Card(string caption, Label value, Color accent)
+        /// <summary>Tarjeta con una etiqueta pequeña y la cifra debajo.</summary>
+        public static Control Card(string caption, Label value, Color color)
         {
-            var card = new Panel
+            var card = new CardPanel
             {
                 Dock = DockStyle.Fill,
-                BackColor = Theme.Current.Card,
-                Margin = new Padding(0, 8, 8, 8),
-                Padding = new Padding(16, 10, 10, 6)
+                Margin = new Padding(0, 8, 12, 8),
+                Padding = new Padding(16, 12, 8, 12)
             };
-            var strip = new Panel { Dock = DockStyle.Left, Width = 5, BackColor = accent };
             value.Dock = DockStyle.Fill;
-            value.Font = new Font("Segoe UI", 14f, FontStyle.Bold);
+            value.Font = CardFigure;
+            value.ForeColor = color;
             value.TextAlign = ContentAlignment.MiddleLeft;
             var cap = new Label
             {
                 Text = caption,
                 Dock = DockStyle.Top,
-                Height = 24,
+                Height = 20,
+                Font = Small,
                 ForeColor = Theme.Current.MutedText
             };
             card.Controls.Add(value);
             card.Controls.Add(cap);
-            card.Controls.Add(strip);
             return card;
         }
 
@@ -157,18 +170,22 @@ namespace GestorFinancieroApp.UI
                 BackgroundColor = Theme.Current.Card,
                 GridColor = Theme.Current.Line,
                 BorderStyle = BorderStyle.None,
+                CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal,
+                ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
                 EnableHeadersVisualStyles = false,
-                RowTemplate = { Height = 30 }
+                RowTemplate = { Height = 36 }
             };
-            g.ColumnHeadersDefaultCellStyle.BackColor = Theme.Current.Background;
-            g.ColumnHeadersDefaultCellStyle.SelectionBackColor = Theme.Current.Background;
-            g.ColumnHeadersDefaultCellStyle.ForeColor = g.ColumnHeadersDefaultCellStyle.SelectionForeColor = Theme.Current.Text;
+            DataGridViewCellStyle header = g.ColumnHeadersDefaultCellStyle;
+            header.Font = Small;
+            header.BackColor = header.SelectionBackColor = Theme.Current.Card;
+            header.ForeColor = header.SelectionForeColor = Theme.Current.MutedText;
             g.DefaultCellStyle.BackColor = Theme.Current.Card;
             g.DefaultCellStyle.ForeColor = g.DefaultCellStyle.SelectionForeColor = Theme.Current.Text;
             g.DefaultCellStyle.SelectionBackColor = Theme.Current.Selection;
             g.ColumnHeadersHeight = 32;
             g.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            g.CellPainting += PaintCell;
             return g;
         }
 
@@ -178,10 +195,42 @@ namespace GestorFinancieroApp.UI
             {
                 var col = new DataGridViewTextBoxColumn { HeaderText = h, SortMode = DataGridViewColumnSortMode.NotSortable };
                 bool numeric = h == "Presupuesto" || h == "Gastado" || h == "Restante" || h == "Uso" || h == "Importe" || h == "A ahorros";
-                if (numeric) col.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                if (numeric) col.DefaultCellStyle.Alignment = col.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleRight;
+                if (h == "Estado") col.HeaderCell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
                 if (h == "Descripción" || h == "Destino") col.FillWeight = 160;
                 g.Columns.Add(col);
             }
+        }
+
+        /// <summary>Muestra el texto de una celda como etiqueta de estado, con fondo Bien, Aviso o Mal.</summary>
+        public static void SetTag(DataGridViewCell cell, Color color)
+        {
+            cell.Tag = color;
+        }
+
+        private static void PaintCell(object sender, DataGridViewCellPaintingEventArgs e)
+        {
+            var g = (DataGridView)sender;
+            if (e.ColumnIndex < 0) return;
+            if (e.RowIndex < 0)
+            {
+                // Una línea fina también debajo de los títulos, sin líneas verticales.
+                e.Paint(e.ClipBounds, DataGridViewPaintParts.All);
+                using (var pen = new Pen(Theme.Current.Line))
+                    e.Graphics.DrawLine(pen, e.CellBounds.Left, e.CellBounds.Bottom - 1, e.CellBounds.Right, e.CellBounds.Bottom - 1);
+                e.Handled = true;
+                return;
+            }
+
+            object tag = g.Rows[e.RowIndex].Cells[e.ColumnIndex].Tag;
+            if (!(tag is Color)) return;
+            e.Paint(e.ClipBounds, DataGridViewPaintParts.All & ~DataGridViewPaintParts.ContentForeground & ~DataGridViewPaintParts.Focus);
+            Rectangle pill = Rectangle.Inflate(e.CellBounds, -8, -7);
+            Shapes.Fill(e.Graphics, pill, 5, (Color)tag);
+            TextRenderer.DrawText(e.Graphics, Convert.ToString(e.FormattedValue), Small, pill, Theme.Current.TagText,
+                TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter | TextFormatFlags.SingleLine |
+                TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
+            e.Handled = true;
         }
 
         /// <summary>Color del texto de una celda, que se mantiene al elegir la fila.</summary>
@@ -219,39 +268,6 @@ namespace GestorFinancieroApp.UI
         public static void ShowError(IWin32Window owner, Exception ex)
         {
             MessageBox.Show(owner, ErrorMessages.For(ex), "Gestor Financiero", MessageBoxButtons.OK, MessageBoxIcon.Error);
-        }
-    }
-
-    /// <summary>Barra de progreso con color propio y una marca con el ritmo esperado del mes.</summary>
-    internal sealed class ColorBar : Control
-    {
-        private double _ratio, _expected = -1;
-        private Color _fill = Theme.Current.MutedText;
-
-        public ColorBar()
-        {
-            DoubleBuffered = true;
-            Height = 18;
-        }
-
-        public void Set(double ratio, double expected, Color fill)
-        {
-            _ratio = Math.Max(0, ratio);
-            _expected = expected;
-            _fill = fill;
-            Invalidate();
-        }
-
-        protected override void OnPaint(PaintEventArgs e)
-        {
-            e.Graphics.Clear(Theme.Current.Line);
-            int w = (int)Math.Round(Math.Min(_ratio, 1.0) * Width);
-            using (var b = new SolidBrush(_fill)) e.Graphics.FillRectangle(b, 0, 0, w, Height);
-            if (_expected > 0 && _expected < 1)
-            {
-                int x = (int)Math.Round(_expected * Width);
-                using (var p = new Pen(Theme.Current.Text, 2)) e.Graphics.DrawLine(p, x, 0, x, Height);
-            }
         }
     }
 }

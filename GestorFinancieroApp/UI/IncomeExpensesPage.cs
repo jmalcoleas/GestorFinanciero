@@ -53,12 +53,13 @@ namespace GestorFinancieroApp.UI
         {
             // La primera tarjeta acumula todos los meses; las demás son del mes que estás viendo.
             var t = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 5, RowCount = 1 };
+            t.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             for (int i = 0; i < 5; i++) t.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100f / 5));
-            t.Controls.Add(Ui.Card("Cuenta (total)", _lblAccount, Theme.Current.Primary), 0, 0);
+            t.Controls.Add(Ui.Card("Cuenta (total)", _lblAccount, Theme.Current.Text), 0, 0);
             t.Controls.Add(Ui.Card("Ingresos del mes", _lblIncome, Theme.Current.Good), 1, 0);
             t.Controls.Add(Ui.Card("A ahorros este mes", _lblMonthSavings, Theme.Current.Savings), 2, 0);
             t.Controls.Add(Ui.Card("Gastos del mes", _lblExpenses, Theme.Current.Bad), 3, 0);
-            t.Controls.Add(Ui.Card("Disponible del mes", _lblAvailable, Theme.Current.Primary), 4, 0);
+            t.Controls.Add(Ui.Card("Disponible del mes", _lblAvailable, Theme.Current.Text), 4, 0);
             return t;
         }
 
@@ -77,7 +78,7 @@ namespace GestorFinancieroApp.UI
             panel.RowStyles.Add(new RowStyle(SizeType.Absolute, 24));
             panel.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
 
-            _lblStatusTitle.Font = new Font("Segoe UI", 12f, FontStyle.Bold);
+            _lblStatusTitle.Font = Ui.CardFigure;
             _lblStatusTitle.Dock = DockStyle.Fill;
             _bar.Dock = DockStyle.Fill;
             _bar.Margin = new Padding(0, 3, 0, 3);
@@ -98,7 +99,7 @@ namespace GestorFinancieroApp.UI
             var addIncome = Ui.PrimaryButton("Nuevo ingreso");
             var addExpense = Ui.PrimaryButton("Nuevo gasto");
             var editTx = Ui.SecondaryButton("Editar");
-            var deleteTx = Ui.SecondaryButton("Eliminar");
+            var deleteTx = Ui.DangerButton("Eliminar");
             addIncome.Click += (s, e) => AddTransaction(true, null);
             addExpense.Click += (s, e) => AddTransaction(false, null);
             editTx.Click += (s, e) => EditTransaction();
@@ -111,7 +112,7 @@ namespace GestorFinancieroApp.UI
             var budgetsTab = new TabPage("Presupuestos") { BackColor = Theme.Current.Card };
             var addBudget = Ui.PrimaryButton("Nuevo presupuesto");
             var editBudget = Ui.SecondaryButton("Editar");
-            var deleteBudget = Ui.SecondaryButton("Eliminar");
+            var deleteBudget = Ui.DangerButton("Eliminar");
             var spend = Ui.SecondaryButton("Apuntar gasto");
             var copy = Ui.SecondaryButton("Copiar del mes anterior");
             addBudget.Click += (s, e) => AddBudget();
@@ -173,11 +174,7 @@ namespace GestorFinancieroApp.UI
                 DataGridViewRow row = _gridBudgets.Rows[i];
                 row.Tag = b;
                 if (b.Remaining < 0) Ui.ColorText(row.Cells[3], Theme.Current.Bad);
-                DataGridViewCell cell = row.Cells[5];
-                Color c = Theme.Current.OfLevel(level);
-                cell.Style.BackColor = cell.Style.SelectionBackColor = c;
-                cell.Style.ForeColor = cell.Style.SelectionForeColor = Theme.Current.TagText;
-                cell.Style.Alignment = DataGridViewContentAlignment.MiddleCenter;
+                Ui.SetTag(row.Cells[5], Theme.Current.OfLevel(level));
             }
             _gridBudgets.ClearSelection();
         }
@@ -231,7 +228,8 @@ namespace GestorFinancieroApp.UI
             string detail = string.Format("Has gastado {0} de {1} presupuestados ({2}). ",
                 Money.Format(spent), Money.Format(totalBudget), ratio.ToString("P0", Money.Es));
             if (!closed)
-                detail += string.Format("Llevas {0} del mes (marca oscura en la barra).", expected.ToString("P0", Money.Es));
+                detail += string.Format("Llevas {0} del mes{1}.", expected.ToString("P0", Money.Es),
+                    expected > 0 && expected < 1 ? " (la marca de la barra)" : ""); // en los extremos no hay marca
             _lblStatusDetail.Text = detail;
         }
 

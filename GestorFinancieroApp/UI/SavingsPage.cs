@@ -21,6 +21,7 @@ namespace GestorFinancieroApp.UI
             var cards = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1 };
             cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
             cards.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50));
+            cards.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
             cards.Controls.Add(Ui.Card("Ahorros (total)", _lblTotal, Theme.Current.Savings), 0, 0);
             cards.Controls.Add(Ui.Card("A ahorros este mes", _lblMonth, Theme.Current.Savings), 1, 0);
 

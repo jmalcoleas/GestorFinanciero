@@ -52,11 +52,11 @@ namespace GestorFinancieroApp.UI
             _pass2Label = Ui.AddRow(grid, "Repite contraseña", _pass2);
             _balanceLabel = Ui.AddRow(grid, "Dinero en la cuenta (€)", _balance);
             _savingsLabel = Ui.AddRow(grid, "Dinero ahorrado (€)", _savings);
-            _forgot = LinkButton("He olvidado mi correo o mi contraseña");
+            _forgot = Ui.TextButton("He olvidado mi correo o mi contraseña");
             Ui.AddWide(grid, _error);
 
             _submit = Ui.PrimaryButton("Entrar");
-            _toggle = LinkButton("¿No tienes cuenta? Crear una");
+            _toggle = Ui.TextButton("¿No tienes cuenta? Crear una");
             _submit.Click += (s, e) => Submit();
             _toggle.Click += (s, e) => SetMode(!_registerMode);
             _forgot.Click += (s, e) => RecoverAccount();
@@ -81,20 +81,13 @@ namespace GestorFinancieroApp.UI
             SetMode(false);
         }
 
-        private static Button LinkButton(string text)
-        {
-            var b = new Button { Text = text, AutoSize = true, FlatStyle = FlatStyle.Flat, ForeColor = Theme.Current.Primary };
-            b.FlatAppearance.BorderSize = 0;
-            return b;
-        }
-
         private void SetMode(bool register)
         {
             _registerMode = register;
-            _name.Visible = _nameLabel.Visible = register;
-            _pass2.Visible = _pass2Label.Visible = register;
-            _balance.Visible = _balanceLabel.Visible = register;
-            _savings.Visible = _savingsLabel.Visible = register;
+            Ui.ShowRow(_nameLabel, _name, register);
+            Ui.ShowRow(_pass2Label, _pass2, register);
+            Ui.ShowRow(_balanceLabel, _balance, register);
+            Ui.ShowRow(_savingsLabel, _savings, register);
             _forgot.Visible = !register;
             _submit.Text = register ? "Crear cuenta" : "Entrar";
             _toggle.Text = register ? "Ya tengo cuenta" : "¿No tienes cuenta? Crear una";

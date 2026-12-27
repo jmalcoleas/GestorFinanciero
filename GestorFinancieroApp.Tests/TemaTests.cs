@@ -90,7 +90,110 @@ namespace GestorFinancieroApp.Tests
 
                 Assert.AreEqual(Theme.Current.Bad, celda.InheritedStyle.ForeColor);
                 Assert.AreEqual(Theme.Current.Bad, celda.InheritedStyle.SelectionForeColor);
-                Assert.AreEqual(Theme.Current.Text, tabla.ColumnHeadersDefaultCellStyle.SelectionForeColor);
+                Assert.AreEqual(Theme.Current.MutedText, tabla.ColumnHeadersDefaultCellStyle.SelectionForeColor);
+            }
+        }
+
+        [TestMethod]
+        public void OcultarUnaFila_OcultaTambienElContornoDelCampo()
+        {
+            using (var cuadro = new Form { StartPosition = FormStartPosition.Manual, Location = new Point(-4000, 0), ShowInTaskbar = false })
+            using (var campo = new TextBox())
+            {
+                TableLayoutPanel filas = Ui.NewFormGrid(200);
+                Label etiqueta = Ui.AddRow(filas, "Correo", campo);
+                cuadro.Controls.Add(filas);
+                Assert.IsInstanceOfType(campo.Parent, typeof(FieldFrame));
+                Assert.AreEqual("Correo", campo.AccessibilityObject.Name, "El lector de pantalla debe decir qué campo es.");
+                cuadro.Show();
+                Assert.IsTrue(campo.Visible);
+
+                Ui.ShowRow(etiqueta, campo, false);
+                Assert.IsFalse(etiqueta.Visible);
+                Assert.IsFalse(campo.Parent.Visible);
+
+                Ui.ShowRow(etiqueta, campo, true);
+                Assert.IsTrue(etiqueta.Visible);
+                Assert.IsTrue(campo.Visible);
+            }
+        }
+
+        [TestMethod]
+        [DataRow(true, true)]
+        [DataRow(false, false)]
+        public void BotonPrincipal_SeDistingueSiEstaDesactivado(bool activo, bool principal)
+        {
+            using (var cuadro = new Form { BackColor = Theme.Current.Card })
+            using (Button boton = Ui.PrimaryButton("Guardar"))
+            {
+                cuadro.Controls.Add(boton);
+                boton.Size = boton.GetPreferredSize(Size.Empty);
+                boton.Enabled = activo;
+                Assert.AreEqual((principal ? Theme.Current.Primary : Theme.Current.Selection).ToArgb(), Pixel(boton, 8, boton.Height / 2));
+            }
+        }
+
+        [TestMethod]
+        public void Barra_LlenaLaParteGastadaSinPasarseDelAncho()
+        {
+            using (var cuadro = new Form { BackColor = Theme.Current.Card })
+            using (var barra = new ColorBar { Width = 100, Height = 18 })
+            {
+                cuadro.Controls.Add(barra);
+                barra.Set(0.5, -1, Theme.Current.Good);
+                Assert.AreEqual(Theme.Current.Good.ToArgb(), Pixel(barra, 40, 9));
+                Assert.AreEqual(Theme.Current.Line.ToArgb(), Pixel(barra, 60, 9));
+
+                barra.Set(1.7, -1, Theme.Current.Bad);
+                Assert.AreEqual(Theme.Current.Bad.ToArgb(), Pixel(barra, 90, 9));
+
+                barra.Set(0, -1, Theme.Current.Good);
+                Assert.AreEqual(Theme.Current.Line.ToArgb(), Pixel(barra, 5, 9));
+            }
+        }
+
+        [TestMethod]
+        [DataRow("campo")]
+        [DataRow("secundario")]
+        [DataRow("eliminar")]
+        public void ElContorno_SePintaConSuColorEnLosCuatroLados(string cual)
+        {
+            using (var cuadro = new Form { BackColor = Theme.Current.Card })
+            using (Control pieza = cual == "campo" ? new FieldFrame(new TextBox())
+                : cual == "secundario" ? (Control)Ui.SecondaryButton("Editar") : Ui.DangerButton("Eliminar"))
+            {
+                cuadro.Controls.Add(pieza);
+                pieza.Size = new Size(120, 34);
+                int borde = Theme.Current.Border.ToArgb(), dentro = Theme.Current.Card.ToArgb();
+                int w = pieza.Width, h = pieza.Height;
+                foreach (Point p in new[] { new Point(0, h / 2), new Point(w - 1, h / 2), new Point(w / 2, 0), new Point(w / 2, h - 1) })
+                    Assert.AreEqual(borde, Pixel(pieza, p.X, p.Y), "Borde en " + p);
+                foreach (Point p in new[] { new Point(1, h / 2), new Point(w - 2, h / 2), new Point(w / 2, 1), new Point(w / 2, h - 2) })
+                    Assert.AreEqual(dentro, Pixel(pieza, p.X, p.Y), "Dentro en " + p);
+            }
+        }
+
+        [TestMethod]
+        public void Barra_MideOchoPixelesYNoParaElTabulador()
+        {
+            using (var cuadro = new Form { BackColor = Theme.Current.Card })
+            using (var barra = new ColorBar { Width = 100, Height = 18 })
+            {
+                cuadro.Controls.Add(barra);
+                barra.Set(1, -1, Theme.Current.Good);
+                Assert.AreEqual(8, Enumerable.Range(0, 18).Count(y => Pixel(barra, 50, y) == Theme.Current.Good.ToArgb()));
+                Assert.AreEqual(10, Enumerable.Range(0, 18).Count(y => Pixel(barra, 50, y) == Theme.Current.Card.ToArgb()));
+                Assert.IsFalse(barra.TabStop);
+                Assert.IsFalse(barra.CanSelect);
+            }
+        }
+
+        private static int Pixel(Control pieza, int x, int y)
+        {
+            using (var imagen = new Bitmap(pieza.Width, pieza.Height))
+            {
+                pieza.DrawToBitmap(imagen, new Rectangle(Point.Empty, pieza.Size));
+                return imagen.GetPixel(x, y).ToArgb();
             }
         }
 

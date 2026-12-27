@@ -70,8 +70,9 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | `CurrentPasswordDialog.cs` | Pide la contraseña actual antes de un cambio delicado |
 | `AttemptLabel.cs` | Aviso en rojo y cuenta atrás de la espera, comunes a las pantallas que piden contraseña o código |
 | `CelebrationForm.cs` | Felicitación por mes cumplido |
+| `Pieces.cs` | Piezas dibujadas por la app: botón, contorno de campo, tarjeta y barra de progreso |
 | `Theme.cs` | Los colores de los dos temas |
-| `Ui.cs` | Botones, tarjetas, tablas y avisos comunes |
+| `Ui.cs` | Letras, cuadros, filas de campos, tablas y avisos comunes |
 | **database** | |
 | `schema.sql` | Tablas de la versión 1. No se modifica |
 | `GestionFinanciera2.sql` | Prototipo antiguo de SQL Server, solo histórico |
@@ -148,11 +149,12 @@ La app no se conecta a internet, así que no necesita cifrado de comunicaciones.
 
 ## Pruebas
 
-Hay 107 pruebas automáticas. Cubren:
+Hay 115 pruebas automáticas. Cubren:
 
 - Migraciones: base nueva, base existente, fallo a mitad, versión más nueva y segundo arranque.
 - Semáforo y mes cumplido.
 - Colores: los dos temas completos y con el contraste mínimo de la guía de estilo.
+- Piezas: botón desactivado, campos que se ocultan y barra de progreso.
 - Lectura de importes escritos por el usuario.
 - Contraseñas: comprobación, renovación de las antiguas y datos manipulados.
 - Código de recuperación: formato, código incorrecto, guardado protegido y actualización de datos anteriores.

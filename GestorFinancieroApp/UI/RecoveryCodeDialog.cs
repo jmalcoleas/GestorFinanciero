@@ -33,13 +33,11 @@ namespace GestorFinancieroApp.UI
             {
                 Text = code,
                 ReadOnly = true,
-                BackColor = Theme.Current.Card,
-                ForeColor = Theme.Current.Text,
-                Font = new Font("Segoe UI", 16f, FontStyle.Bold),
-                TextAlign = HorizontalAlignment.Center,
-                Width = TextWidth,
-                Margin = new Padding(3, 8, 3, 8)
+                AccessibleName = "Código de recuperación",
+                Font = Ui.Title,
+                TextAlign = HorizontalAlignment.Center
             };
+            var frame = new FieldFrame(box, 48) { Width = TextWidth, Margin = new Padding(3, 8, 3, 8) };
 
             var body = new FlowLayoutPanel
             {
@@ -50,7 +48,7 @@ namespace GestorFinancieroApp.UI
                 Padding = new Padding(16, 12, 16, 4)
             };
             body.Controls.Add(Ui.Paragraph("Sirve para volver a entrar si olvidas tu correo o tu contraseña.", Theme.Current.Text, TextWidth));
-            body.Controls.Add(box);
+            body.Controls.Add(frame);
             body.Controls.Add(_copy);
             body.Controls.Add(Ui.Paragraph("Guárdalo fuera de este ordenador, por ejemplo en un papel. No volverá a mostrarse, " +
                                         "y quien lo tenga puede entrar en tu cuenta.", Theme.Current.Text, TextWidth));
