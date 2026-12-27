@@ -86,6 +86,7 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 - En el código se usa siempre `decimal`. En la base de datos se guarda como `REAL`.
 - Lo que escribe el usuario y lo que se lee de la base de datos se redondea a 2 decimales, con el 5 hacia arriba (`MidpointRounding.AwayFromZero`).
 - El importe máximo es 99.999.999,99 €.
+- Al escribir un importe, la coma separa los decimales. Los puntos separan miles si delante hay de una a tres cifras, sin empezar por 0, y detrás grupos de tres: `1.200` son mil doscientos. Si no, un punto solo separa decimales: `55.5` son 55,50, y `0.500`, 0,50. Cualquier otra mezcla de puntos y comas se rechaza, como `1,200.50` o `1.200.00`.
 
 **Fechas:** se guardan como texto `aaaa-mm-dd`.
 
@@ -155,7 +156,7 @@ La app no se conecta a internet, así que no necesita cifrado de comunicaciones.
 
 ## Pruebas
 
-Hay 179 pruebas automáticas. Cubren:
+Hay 190 pruebas automáticas. Cubren:
 
 - Migraciones: base nueva, base existente, fallo a mitad, versión más nueva y segundo arranque.
 - Semáforo, con palabras y con el orden del resumen, y mes cumplido.
@@ -163,7 +164,7 @@ Hay 179 pruebas automáticas. Cubren:
 - Piezas: botones, contornos, campos que se ocultan, errores debajo del campo, avisos y barra de progreso.
 - Navegación: la barra lateral abre una sola página, y Ajustes muestra el perfil y cierra la sesión.
 - Mi mes: un solo botón principal, Editar y Eliminar solo con una fila elegida, frase cuando no hay datos, importes grandes sin cortar, teclas Intro y Supr, y fila elegida y foco después de cada cambio.
-- Lectura de importes escritos por el usuario.
+- Lectura de importes escritos por el usuario, con miles y decimales.
 - Contraseñas: comprobación, renovación de las antiguas y datos manipulados.
 - Código de recuperación: formato, código incorrecto, guardado protegido y actualización de datos anteriores.
 - Recuperar la cuenta: cambia la contraseña, conserva los datos y gasta el código. Crear otro sin la contraseña actual se rechaza.

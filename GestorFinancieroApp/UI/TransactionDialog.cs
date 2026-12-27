@@ -135,10 +135,10 @@ namespace GestorFinancieroApp.UI
                 _grid.ShowError(_date, "La fecha debe estar entre " + Validation.MinDate.Year + " y " + Validation.MaxDate.Year + ".");
                 return;
             }
-            if (!Ui.ReadAmount(_grid, _amount, "El importe debe ser mayor que 0, por ejemplo 12,50.", out amount)) return;
+            if (!Ui.ReadAmount(_grid, _amount, "El importe debe ser mayor que 0, por ejemplo 1.200,50.", out amount)) return;
             if (IsIncome && (!Money.TryParse(_savings.Text, out savings) || savings < 0 || savings > amount))
             {
-                _grid.ShowError(_savings, "Debe ser un número entre 0 y el importe del ingreso.");
+                _grid.ShowError(_savings, "Debe ser un número entre 0 y el importe del ingreso, escrito como 1.200,50.");
                 return;
             }
 

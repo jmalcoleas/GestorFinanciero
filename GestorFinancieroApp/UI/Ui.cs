@@ -67,7 +67,7 @@ namespace GestorFinancieroApp.UI
         public static bool ReadBalance(FormGrid grid, TextBox box, out decimal value)
         {
             bool valid = Money.TryParse(box.Text, out value) && value >= 0;
-            return CheckAmount(grid, box, value, valid, "Escribe un número de 0 o más, por ejemplo 1500,00.");
+            return CheckAmount(grid, box, value, valid, "Escribe un número de 0 o más, por ejemplo 1.200,50.");
         }
 
         /// <summary>Lee un importe mayor que 0. Si no vale, lo explica debajo del campo.</summary>

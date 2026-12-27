@@ -107,7 +107,7 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 ## Cómo habla la app
 
 - De tú, con frases cortas y sin palabras técnicas.
-- Los avisos dicen cómo arreglarlo: "El importe debe ser mayor que 0, por ejemplo 12,50".
+- Los avisos dicen cómo arreglarlo: "El importe debe ser mayor que 0, por ejemplo 1.200,50".
 - Los botones dicen lo que hacen: "Eliminar gasto", no "Aceptar".
 - Anima, pero no riñe: "Te has pasado 7,00 € en Cenas", no "¡Has gastado demasiado!".
 

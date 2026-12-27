@@ -61,7 +61,7 @@ namespace GestorFinancieroApp.UI
             string category = _category.Text.Trim();
             decimal amount;
             if (category.Length == 0) { _grid.ShowError(_category, "Elige o escribe a qué quieres destinar el dinero."); return; }
-            if (!Ui.ReadAmount(_grid, _amount, "La cantidad debe ser mayor que 0, por ejemplo 55.", out amount)) return;
+            if (!Ui.ReadAmount(_grid, _amount, "La cantidad debe ser mayor que 0, por ejemplo 1.200,50.", out amount)) return;
 
             int categoryId = 0;
             if (!Ui.Guard(this, () => categoryId = Repository.GetOrCreateCategory(_userId, category, "expense"))) return;

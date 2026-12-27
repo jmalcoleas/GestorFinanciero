@@ -66,7 +66,7 @@ namespace GestorFinancieroApp.Logic
         public static void Amount(decimal amount)
         {
             if (amount <= 0 || amount > Money.Max || !HasTwoDecimals(amount))
-                throw new UserException("El importe debe ser mayor que 0, por ejemplo 12,50.");
+                throw new UserException("El importe debe ser mayor que 0, por ejemplo 1.200,50.");
         }
 
         /// <summary>Saldo de partida: 0 o más.</summary>

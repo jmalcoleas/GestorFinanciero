@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 using GestorFinancieroApp.Data;
 
 namespace GestorFinancieroApp.Logic
@@ -91,6 +92,9 @@ namespace GestorFinancieroApp.Logic
         public static readonly CultureInfo Es = new CultureInfo("es-ES");
         public const decimal Max = 99999999.99m; // límite de DECIMAL(10,2)
 
+        // Miles bien puestos: grupos de tres cifras, como en 1.200 o 1.200.000,50.
+        private static readonly Regex Thousands = new Regex(@"^[1-9][0-9]{0,2}(\.[0-9]{3})+(,[0-9]*)?$");
+
         public static string Format(decimal v) { return v.ToString("C2", Es); }
 
         public static string MonthName(DateTime d)
@@ -99,11 +103,17 @@ namespace GestorFinancieroApp.Logic
             return char.ToUpper(s[0], Es) + s.Substring(1);
         }
 
-        /// <summary>Acepta "55", "55,5", "55.5" y "1.200,50".</summary>
+        /// <summary>
+        /// Acepta "55", "55,5", "55.5", "1.200" (mil doscientos) y "1.200,50". Con puntos y coma a la vez, los puntos
+        /// tienen que separar miles: "1,200.50" se rechaza, para no guardar 1,20 sin avisar.
+        /// </summary>
         public static bool TryParse(string text, out decimal value)
         {
             string s = (text ?? "").Replace("€", "").Trim();
-            s = s.Contains(",") ? s.Replace(".", "") : s.Replace('.', ',');
+            value = 0;
+            if (Thousands.IsMatch(s)) s = s.Replace(".", "");
+            else if (s.Contains(".") && s.Contains(",")) return false;
+            else s = s.Replace('.', ',');
             if (decimal.TryParse(s, NumberStyles.AllowDecimalPoint, Es, out value))
             {
                 value = Math.Round(value, 2, MidpointRounding.AwayFromZero);

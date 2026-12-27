@@ -104,6 +104,14 @@ namespace GestorFinancieroApp.Tests
         [DataRow("55,5", 55.5)]
         [DataRow("55.5", 55.5)]
         [DataRow("1.200,50", 1200.5)]
+        [DataRow("1.200", 1200.0)]
+        [DataRow("1.200 €", 1200.0)]
+        [DataRow("12.345", 12345.0)]
+        [DataRow("1.200.000", 1200000.0)]
+        [DataRow("99.999.999,99", 99999999.99)]
+        [DataRow("0.500", 0.5)]
+        [DataRow("1200.50", 1200.5)]
+        [DataRow("1200.500", 1200.5)]
         [DataRow("12,345", 12.35)]
         [DataRow("20 €", 20.0)]
         public void TryParse_AceptaLosFormatosHabituales(string texto, double esperado)
@@ -117,6 +125,9 @@ namespace GestorFinancieroApp.Tests
         [DataRow("")]
         [DataRow("abc")]
         [DataRow("-5")]
+        [DataRow("1,200.50")]
+        [DataRow("1.20,50")]
+        [DataRow("1.200.00")]
         public void TryParse_RechazaLoQueNoEsUnImporte(string texto)
         {
             decimal valor;
