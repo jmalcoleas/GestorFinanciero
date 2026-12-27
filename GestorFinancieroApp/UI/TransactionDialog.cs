@@ -15,9 +15,9 @@ namespace GestorFinancieroApp.UI
     {
         private readonly int _userId;
         private readonly FormGrid _grid = new FormGrid(280);
-        private readonly ComboBox _type = new ComboBox { DropDownStyle = ComboBoxStyle.DropDownList };
-        private readonly ComboBox _category = new ComboBox { DropDownStyle = ComboBoxStyle.DropDown, MaxLength = 100 };
-        private readonly DateTimePicker _date = new DateTimePicker { Format = DateTimePickerFormat.Short };
+        private readonly DropList _type = new DropList(false);
+        private readonly DropList _category = new DropList(true) { MaxLength = 100 };
+        private readonly DateBox _date = new DateBox();
         private readonly TextBox _amount = new TextBox();
         private readonly TextBox _savings = new TextBox { Text = "0" };
         private readonly Label _split = new Label { AutoSize = false, Height = 22, ForeColor = Theme.Current.MutedText };
@@ -87,7 +87,7 @@ namespace GestorFinancieroApp.UI
             if (existing != null)
             {
                 _category.Text = existing.CategoryName;
-                _date.Value = existing.Date;
+                _date.SetDate(existing.Date);
                 _amount.Text = existing.Amount.ToString("0.00", Money.Es);
                 _savings.Text = existing.Savings.ToString("0.00", Money.Es);
                 _description.Text = existing.Description;
@@ -95,7 +95,7 @@ namespace GestorFinancieroApp.UI
             else
             {
                 _category.Text = categoryName ?? (monthPrompt.HasValue ? "Salario" : "");
-                _date.Value = date;
+                _date.SetDate(date);
             }
             UpdateSavingsVisibility();
         }
@@ -128,9 +128,11 @@ namespace GestorFinancieroApp.UI
         private void Save()
         {
             string category = _category.Text.Trim();
+            DateTime date;
             decimal amount, savings = 0;
             if (category.Length == 0) { _grid.ShowError(_category, "Elige o escribe una categoría."); return; }
-            if (!Validation.IsDate(_date.Value))
+            if (!_date.TryRead(out date)) { _grid.ShowError(_date, "Escribe una fecha que exista, con día, mes y año, por ejemplo 27/12/2026."); return; }
+            if (!Validation.IsDate(date))
             {
                 _grid.ShowError(_date, "La fecha debe estar entre " + Validation.MinDate.Year + " y " + Validation.MaxDate.Year + ".");
                 return;
@@ -147,7 +149,7 @@ namespace GestorFinancieroApp.UI
             if (!Ui.Guard(this, () => categoryId = Repository.GetOrCreateCategory(_userId, category, type))) return;
 
             CategoryId = categoryId;
-            Date = _date.Value.Date;
+            Date = date;
             Amount = amount;
             Savings = IsIncome ? savings : 0;
             Description = _description.Text.Trim();

@@ -18,6 +18,9 @@ namespace GestorFinancieroApp.UI
         public static readonly Font Title = new Font("Segoe UI Semibold", 15f);
         public static readonly Font MainFigure = new Font("Segoe UI Semibold", 24f);
 
+        /// <summary>Iconos de Windows 10 y 11, que se escriben como letras.</summary>
+        public static readonly Font Icons = new Font("Segoe MDL2 Assets", 9f);
+
         /// <summary>Icono del ejecutable, para la barra de título y la barra de tareas.</summary>
         public static readonly Icon AppIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
 
@@ -32,6 +35,7 @@ namespace GestorFinancieroApp.UI
             f.MaximizeBox = f.MinimizeBox = f.ShowInTaskbar = false;
             f.AutoSize = true;
             f.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            WindowsTheme.FollowTitleBar(f);
         }
 
         /// <summary>Texto de ayuda que pasa a la línea siguiente al llegar al ancho indicado.</summary>
@@ -222,6 +226,7 @@ namespace GestorFinancieroApp.UI
             g.ColumnHeadersHeight = 32;
             g.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             g.CellPainting += PaintCell;
+            WindowsTheme.FollowScrollBars(g);
             return g;
         }
 

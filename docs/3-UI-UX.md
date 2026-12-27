@@ -6,7 +6,7 @@
 
 **Estados:** ✅ funciona · 🕓 planeado · 💡 propuesta o idea, sin aprobar
 
-El estilo de este documento está aprobado y se está programando en la fase [Nuevo diseño](6-Plan-Implementacion.md#nuevo-diseño). Ya están los colores, los botones, las tarjetas, los campos de texto, las tablas, los avisos, los errores debajo de cada campo, el login, la barra lateral, la página Ajustes, Mi mes y la tarjeta de Ahorros ✅. El resto, todavía no 🕓. La app actual se describe [al final](#cómo-es-la-app-ahora-).
+El estilo de este documento está aprobado y se está programando en la fase [Nuevo diseño](6-Plan-Implementacion.md#nuevo-diseño). Ya están los colores, los botones, las tarjetas, los campos de texto, las listas, la fecha y su calendario, las tablas, los avisos, los errores debajo de cada campo, el login, la barra lateral, la página Ajustes, Mi mes y la tarjeta de Ahorros ✅. El resto, todavía no 🕓. La app actual se describe [al final](#cómo-es-la-app-ahora-).
 
 Si un boceto y este documento no coinciden, manda este documento.
 
@@ -86,7 +86,10 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 | **Botón de texto** | Solo texto en color Principal, para acciones menores |
 | **Botón de eliminar** | Como el secundario, con el texto en color Mal. Eliminar siempre pide confirmación. También se usa para cerrar sesión, que no la pide |
 | **Campo** | Fondo Tarjeta y Borde de campo. Si no se puede cambiar, fondo Fondo. Al escribir en él, el borde pasa a Principal y se hace más grueso |
-| **Error en un campo** | Borde en color Mal y, justo debajo del campo, el mensaje del mismo color. En las listas y la fecha, de momento solo el mensaje |
+| **Error en un campo** | Borde en color Mal y, justo debajo del campo, el mensaje del mismo color. Igual en las listas y la fecha |
+| **Lista desplegable** | Como un campo, con una flecha a la derecha. Al abrirla, la opción elegida va en Selección. Si no se puede cambiar, sin flecha |
+| **Fecha** | Como un campo, con el icono de un calendario a la derecha. Se puede escribir, cambiar de día con las flechas arriba y abajo, o elegir en el calendario con el icono, F4 o Alt+flecha abajo |
+| **Calendario** | Fondo Tarjeta y Borde de campo. La semana empieza en lunes. El día elegido va en Principal y los de otros meses, en Texto suave. Abajo, **Hoy** |
 | **Tarjeta destacada** | Fondo Lateral, cifra en Destacado. Una por página |
 | **Tarjeta** | Etiqueta en Texto suave y la cifra debajo |
 | **Etiqueta de estado** | Fondo Bien, Aviso o Mal, con su palabra |
@@ -259,4 +262,4 @@ Hasta que se termine el nuevo diseño:
 - Mi mes, con Resumen, Movimientos y Presupuestos, como se describe arriba. Faltan los gráficos.
 - Ahorros, con el total ahorrado y lo aportado este mes.
 - Colores del tema Ciruela, todavía sin modo oscuro.
-- Las listas desplegables y la fecha aún tienen el aspecto de Windows.
+- Listas, fecha y calendario propios.

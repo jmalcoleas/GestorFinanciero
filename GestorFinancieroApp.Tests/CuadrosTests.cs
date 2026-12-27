@@ -46,13 +46,34 @@ namespace GestorFinancieroApp.Tests
                 Boton(cuadro, "Guardar").PerformClick();
 
                 FormGrid filas = Todos(cuadro).OfType<FormGrid>().Single();
-                var fecha = Todos(cuadro).OfType<DateTimePicker>().Single();
+                var fecha = Todos(cuadro).OfType<DateBox>().Single();
                 Assert.AreEqual("La fecha debe estar entre 2000 y 2100.", filas.ErrorOf(fecha));
                 Assert.AreEqual(DialogResult.None, cuadro.DialogResult);
                 Assert.AreEqual(antes, Repository.GetCategories(ana.Id, "expense").Count);
 
-                fecha.Value = new DateTime(2026, 5, 4);
+                fecha.SetDate(new DateTime(2026, 5, 4));
                 Assert.AreEqual("", filas.ErrorOf(fecha));
+            }
+        }
+
+        [TestMethod]
+        [DataRow("")]
+        [DataRow("31/4/2026")]
+        [DataRow("mañana")]
+        public void UnaFechaQueNoExiste_SeAvisaEnSuCampoYNoGuarda(string texto)
+        {
+            User ana = NuevoUsuario("ana@test.local");
+            int antes = Repository.GetCategories(ana.Id, "expense").Count;
+            using (var cuadro = new TransactionDialog(ana.Id, null, false, "Categoría inventada", DateTime.Today))
+            {
+                Mostrar(cuadro);
+                Campo(cuadro, "Importe (€)").Text = "12";
+                var fecha = Todos(cuadro).OfType<DateBox>().Single();
+                fecha.Text = texto;
+                Boton(cuadro, "Guardar").PerformClick();
+                StringAssert.StartsWith(Todos(cuadro).OfType<FormGrid>().Single().ErrorOf(fecha), "Escribe una fecha que exista");
+                Assert.AreEqual(DialogResult.None, cuadro.DialogResult);
+                Assert.AreEqual(antes, Repository.GetCategories(ana.Id, "expense").Count);
             }
         }
 
@@ -181,7 +202,7 @@ namespace GestorFinancieroApp.Tests
                         Assert.AreEqual("Ingreso", listas.Single(l => l.AccessibleName == "Tipo").Text);
                         listas.Single(l => l.AccessibleName == "Tipo").Text = tipo;
                         listas.Single(l => l.AccessibleName == "Categoría").Text = "Varios";
-                        Todos(abierto).OfType<DateTimePicker>().Single().Value = mesPasado;
+                        Todos(abierto).OfType<DateBox>().Single().SetDate(mesPasado);
                         Campo(abierto, "Importe (€)").Text = "1.200";
                         Campo(abierto, "De ello a ahorros (€)").Text = aAhorros;
                         Boton(abierto, "Guardar").PerformClick();

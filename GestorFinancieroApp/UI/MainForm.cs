@@ -31,6 +31,7 @@ namespace GestorFinancieroApp.UI
             StartPosition = FormStartPosition.CenterScreen;
             BackColor = Theme.Current.Background;
             ForeColor = Theme.Current.Text;
+            WindowsTheme.FollowTitleBar(this);
 
             _incomePage = new IncomeExpensesPage(user);
             _savingsPage = new SavingsPage(user);

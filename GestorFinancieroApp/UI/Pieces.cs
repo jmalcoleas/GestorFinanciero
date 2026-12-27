@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Text;
 using System.Globalization;
 using System.Windows.Forms;
 
@@ -36,6 +37,16 @@ namespace GestorFinancieroApp.UI
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.PixelOffsetMode = PixelOffsetMode.Half;
             return before;
+        }
+
+        /// <summary>Icono centrado, escrito con la letra de iconos de Windows.</summary>
+        public static void Icon(Graphics g, string icon, Rectangle r, Color color)
+        {
+            GraphicsState before = g.Save();
+            g.TextRenderingHint = TextRenderingHint.AntiAlias; // el suavizado normal del texto deja bordes de colores en trazos tan finos
+            using (var format = new StringFormat(StringFormat.GenericTypographic) { Alignment = StringAlignment.Center, LineAlignment = StringAlignment.Center })
+            using (var brush = new SolidBrush(color)) g.DrawString(icon, Ui.Icons, brush, r, format);
+            g.Restore(before);
         }
 
         /// <summary>Color que hay detrás de una pieza, para pintar lo que queda fuera de sus esquinas.</summary>
@@ -315,29 +326,93 @@ namespace GestorFinancieroApp.UI
         }
     }
 
-    /// <summary>Contorno redondeado de un campo de texto. Al escribir en él pasa a Principal y se hace más grueso.</summary>
+    /// <summary>Botón pequeño de un campo, solo con un icono. Con el teclado no se para en él: el campo tiene su propia tecla.</summary>
+    internal sealed class FieldButton : Button
+    {
+        private readonly string _icon;
+        private bool _hover;
+
+        public FieldButton(string icon, string name)
+        {
+            _icon = icon;
+            AccessibleName = name;
+            SetStyle(ControlStyles.OptimizedDoubleBuffer, true);
+            SetStyle(ControlStyles.Selectable, false);
+            TabStop = false;
+            Cursor = Cursors.Hand;
+        }
+
+        protected override void OnMouseEnter(EventArgs e)
+        {
+            _hover = true;
+            base.OnMouseEnter(e);
+            Invalidate();
+        }
+
+        protected override void OnMouseLeave(EventArgs e)
+        {
+            _hover = false;
+            base.OnMouseLeave(e);
+            Invalidate();
+        }
+
+        protected override void OnPaint(PaintEventArgs e)
+        {
+            e.Graphics.Clear(BackColor);
+            if (_hover) Shapes.Fill(e.Graphics, ClientRectangle, 4, Theme.Current.Selection);
+            Shapes.Icon(e.Graphics, _icon, ClientRectangle, _hover ? Theme.Current.Text : Theme.Current.MutedText);
+        }
+    }
+
+    /// <summary>
+    /// Contorno redondeado de un campo de texto, una lista o una fecha. Al estar en él pasa a Principal y se hace más grueso.
+    /// </summary>
     internal sealed class FieldFrame : Panel
     {
         private const int Radius = 6;
         private const int SidePadding = 10;
+        private const int ButtonWidth = 28;
 
-        private readonly TextBox _box;
+        private readonly Control _field;
+        private readonly FieldButton _button; // solo en las fechas
         private bool _hasError;
 
-        public FieldFrame(TextBox box, int height = 34)
+        public FieldFrame(Control field, int height = 34)
         {
-            _box = box;
+            _field = field;
             DoubleBuffered = true;
             ResizeRedraw = true;
             Height = height;
-            Cursor = Cursors.IBeam;
 
-            box.BorderStyle = BorderStyle.None;
-            box.ForeColor = Theme.Current.Text;
-            box.BackColor = Fill;
-            box.GotFocus += (s, e) => Invalidate();
-            box.LostFocus += (s, e) => Invalidate();
-            Controls.Add(box);
+            var box = field as TextBox;
+            if (box != null)
+            {
+                box.BorderStyle = BorderStyle.None;
+                Cursor = Cursors.IBeam;
+            }
+            field.ForeColor = Theme.Current.Text;
+            field.BackColor = Fill;
+            field.GotFocus += (s, e) => Invalidate();
+            field.LostFocus += (s, e) => Invalidate();
+            field.EnabledChanged += (s, e) =>
+            {
+                field.BackColor = Fill;
+                Invalidate();
+            };
+            Controls.Add(field);
+
+            var date = field as DateBox;
+            if (date == null) return;
+            _button = new FieldButton("\uE787", "Abrir el calendario") { BackColor = Fill };
+            // Al pulsar el botón con el calendario abierto, Windows lo cierra antes: soltarlo no debe volver a abrirlo.
+            bool closing = false;
+            _button.MouseDown += (s, e) => closing = date.CalendarJustClosed;
+            _button.Click += (s, e) =>
+            {
+                if (!closing) date.OpenCalendar();
+                closing = false;
+            };
+            Controls.Add(_button);
         }
 
         /// <summary>Pinta el contorno en color Mal.</summary>
@@ -352,19 +427,38 @@ namespace GestorFinancieroApp.UI
         }
 
         // Un campo que no se puede cambiar toma el color del fondo de la ventana.
-        private Color Fill { get { return _box.ReadOnly ? Theme.Current.Background : Theme.Current.Card; } }
+        private Color Fill
+        {
+            get
+            {
+                var box = _field as TextBox;
+                return !_field.Enabled || box != null && box.ReadOnly ? Theme.Current.Background : Theme.Current.Card;
+            }
+        }
 
         protected override void OnLayout(LayoutEventArgs e)
         {
             base.OnLayout(e);
-            int height = _box.PreferredHeight;
-            _box.SetBounds(SidePadding, (Height - height) / 2, Math.Max(0, Width - 2 * SidePadding), height);
+            var box = _field as TextBox;
+            if (box == null)
+            {
+                // La lista llega casi al borde, para que al abrirse mida lo mismo que el campo. Su texto ya deja el margen.
+                _field.SetBounds(2, (Height - _field.Height) / 2, Math.Max(0, Width - 4), _field.Height);
+                return;
+            }
+            int height = box.PreferredHeight;
+            int right = _button == null ? SidePadding : ButtonWidth + 4;
+            box.SetBounds(SidePadding, (Height - height) / 2, Math.Max(0, Width - SidePadding - right), height);
+            if (_button != null) _button.SetBounds(Width - ButtonWidth - 3, 3, ButtonWidth, Height - 6);
         }
 
         protected override void OnMouseDown(MouseEventArgs e)
         {
             base.OnMouseDown(e);
-            _box.Focus();
+            if (!_field.Enabled) return; // Windows entrega aquí los clics sobre un campo desactivado
+            _field.Focus();
+            var list = _field as DropList;
+            if (list != null) list.DroppedDown = true;
         }
 
         protected override void OnPaint(PaintEventArgs e)
@@ -372,7 +466,7 @@ namespace GestorFinancieroApp.UI
             e.Graphics.Clear(Shapes.Behind(this));
             Shapes.Fill(e.Graphics, ClientRectangle, Radius, Fill);
             Shapes.Outline(e.Graphics, ClientRectangle, Radius,
-                _hasError ? Theme.Current.Bad : _box.Focused ? Theme.Current.Primary : Theme.Current.Border, _box.Focused ? 2 : 1);
+                _hasError ? Theme.Current.Bad : _field.Focused ? Theme.Current.Primary : Theme.Current.Border, _field.Focused ? 2 : 1);
         }
     }
 

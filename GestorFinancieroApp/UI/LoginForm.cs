@@ -34,6 +34,7 @@ namespace GestorFinancieroApp.UI
             MaximizeBox = false;
             AutoSize = true;
             AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            WindowsTheme.FollowTitleBar(this);
 
             var title = new Label
             {

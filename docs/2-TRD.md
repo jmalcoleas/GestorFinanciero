@@ -50,6 +50,7 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | `Models.cs` | Usuario, categoría, movimiento y presupuesto |
 | `Repository.cs` | Todas las consultas |
 | **Logic** | |
+| `Dates.cs` | Lee las fechas escritas y dice con qué día empieza la hoja del calendario |
 | `Indicator.cs` | Semáforo (`Indicator`) y formato del dinero (`Money`) |
 | `Validation.cs` | Reglas que cumplen los datos antes de guardarse, y `UserException`, el error con mensaje para el usuario |
 | **Security** | |
@@ -73,6 +74,9 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 | `NoticeDialog.cs` | Avisos y preguntas de la app |
 | `FormGrid.cs` | Filas de campos de los cuadros, con su error debajo |
 | `CelebrationForm.cs` | Felicitación por mes cumplido |
+| `DropList.cs` | Lista desplegable con los colores de la app |
+| `DateBox.cs` | Campo de fecha y su calendario |
+| `WindowsTheme.cs` | Pide a Windows que oscurezca las barras de título y de desplazamiento |
 | `Pieces.cs` | Piezas dibujadas por la app: botón, contorno de campo, tarjeta, barra de progreso, opción de la barra lateral, selector de apartados, frase para las listas vacías e inicial del perfil |
 | `Theme.cs` | Los colores de los dos temas |
 | `Ui.cs` | Letras, cuadros, botones, tablas y formas de abrir un aviso |
@@ -88,7 +92,7 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 - El importe máximo es 99.999.999,99 €.
 - Al escribir un importe, la coma separa los decimales. Los puntos separan miles si delante hay de una a tres cifras, sin empezar por 0, y detrás grupos de tres: `1.200` son mil doscientos. Si no, un punto solo separa decimales: `55.5` son 55,50, y `0.500`, 0,50. Cualquier otra mezcla de puntos y comas se rechaza, como `1,200.50` o `1.200.00`.
 
-**Fechas:** se guardan como texto `aaaa-mm-dd`.
+**Fechas:** se guardan como texto `aaaa-mm-dd`. Al escribirlas va primero el día, separado por `/`, `-` o `.`, o todo seguido: `27122026`. Un año de dos cifras es de este siglo.
 
 **Consultas**
 - Los valores van siempre como parámetros, nunca pegados al texto del SQL.
@@ -112,14 +116,18 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 - `UI\Theme.cs` guarda los colores de los dos temas, con las mismas piezas que la [guía de estilo](3-UI-UX.md#colores) ✅. Las pantallas los piden por su nombre a `Theme.Current` y nunca escriben un código de color. Las reglas de `Logic` no saben de colores.
 - De momento siempre se usa Ciruela.
 - El cambio de tema se aplicará sin reiniciar 🕓.
-- Windows dibuja en claro algunas piezas: barra de título, barras de desplazamiento, listas desplegables y calendario. Hay que adaptarlas o sustituirlas por piezas propias 🕓. Es la parte más delicada del modo oscuro.
+- Lo que Windows dibuja en claro ya sigue el tema ✅:
+  - Las listas son las de Windows, con su teclado y su lector de pantalla, pero las dibuja la app. Solo el borde fino de la lista abierta es de Windows.
+  - La fecha y su calendario son piezas propias, porque los de Windows no admiten colores.
+  - Las barras de título y de desplazamiento usan la versión oscura de Windows. Las de desplazamiento son grises, no azuladas. El color exacto de la barra de título necesita Windows 11.
+  - Siguen con el aspecto de Windows el menú del botón derecho en los campos y las ventanas para elegir un archivo.
 
 **Escalado de Windows** 🕓
 - Hoy la app no declara que admite el escalado. Al 125 % o 150 %, Windows la amplía como una imagen y se ve borrosa.
 - Hay que declararlo y hacer que las medidas escritas en píxeles crezcan con la pantalla. Las piezas nuevas no deben añadir medidas que no se puedan ampliar.
 - Se comprueba al 100 %, 125 % y 150 %.
 
-**Iconos** 🕓: los de la letra `Segoe MDL2 Assets`, que viene con Windows 10 y 11. No hace falta añadir imágenes.
+**Iconos:** los de la letra `Segoe MDL2 Assets`, que viene con Windows 10 y 11. No hace falta añadir imágenes. Ya los usan las listas, la fecha y el calendario ✅. Faltan los de la barra lateral 🕓.
 
 **Mascotas** 🕓
 - Las imágenes van dentro del programa, reducidas para que no ocupe de más. No se aceptan imágenes del usuario.
@@ -163,7 +171,7 @@ La app no se conecta a internet, así que no necesita cifrado de comunicaciones.
 
 ## Pruebas
 
-Hay 197 pruebas automáticas. Cubren:
+Hay 241 pruebas automáticas. Cubren:
 
 - Migraciones: base nueva, base existente, fallo a mitad, versión más nueva y segundo arranque.
 - Semáforo, con palabras y con el orden del resumen, y mes cumplido.
@@ -173,6 +181,7 @@ Hay 197 pruebas automáticas. Cubren:
 - Mi mes: un solo botón principal, Editar y Eliminar solo con una fila elegida, frase cuando no hay datos, importes grandes sin cortar, teclas Intro y Supr, y fila elegida y foco después de cada cambio.
 - Ahorros: el total y lo aportado este mes, frase cuando no hay ahorros, apuntar desde ella un ingreso e importes grandes sin cortar.
 - Lectura de importes escritos por el usuario, con miles y decimales.
+- Lectura de fechas escritas, calendario con el teclado y el ratón, y listas sin partes claras en el modo oscuro.
 - Contraseñas: comprobación, renovación de las antiguas y datos manipulados.
 - Código de recuperación: formato, código incorrecto, guardado protegido y actualización de datos anteriores.
 - Recuperar la cuenta: cambia la contraseña, conserva los datos y gasta el código. Crear otro sin la contraseña actual se rechaza.

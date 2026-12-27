@@ -44,6 +44,7 @@ namespace GestorFinancieroApp.UI
                 Setting("Copias de seguridad", Help("Guarda tus datos en un archivo o recupera una copia anterior."), backups));
             AddBlock(blocks, "Sesión", Setting("Cerrar sesión", Help("Vuelve a la pantalla de entrada. Tus datos se quedan guardados."), logout));
             var scroll = new Panel { Dock = DockStyle.Fill, AutoScroll = true };
+            WindowsTheme.FollowScrollBars(scroll);
             scroll.Controls.Add(blocks);
             Controls.Add(scroll);
             Controls.Add(Ui.Header(Ui.PageTitle("Ajustes")));

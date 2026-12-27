@@ -11,7 +11,7 @@ namespace GestorFinancieroApp.UI
     {
         private readonly int _userId;
         private readonly FormGrid _grid = new FormGrid(260);
-        private readonly ComboBox _category = new ComboBox { DropDownStyle = ComboBoxStyle.DropDown, MaxLength = 100 };
+        private readonly DropList _category = new DropList(true) { MaxLength = 100 };
         private readonly TextBox _amount = new TextBox();
 
         public int CategoryId { get; private set; }

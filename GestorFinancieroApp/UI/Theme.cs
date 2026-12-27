@@ -56,13 +56,23 @@ namespace GestorFinancieroApp.UI
             TagText = Hex(0x191833),
             Line = Hex(0x3C3968),
             Border = Hex(0x7E7AB0),
-            Selection = Hex(0x35326A)
+            Selection = Hex(0x35326A),
+            IsDark = true
         };
+
+        private static Theme _current = Ciruela;
 
         private Theme() { }
 
-        /// <summary>Tema en uso. El modo oscuro aún no se puede activar.</summary>
-        public static Theme Current { get { return Ciruela; } }
+        /// <summary>Tema en uso. De momento solo lo cambian las pruebas: el modo oscuro aún no se puede activar.</summary>
+        public static Theme Current
+        {
+            get { return _current; }
+            internal set { _current = value; }
+        }
+
+        /// <summary>Para lo que dibuja Windows, que solo distingue entre claro y oscuro.</summary>
+        public bool IsDark { get; private set; }
 
         /// <summary>Barra lateral y tarjeta destacada.</summary>
         public Color Sidebar { get; private set; }
