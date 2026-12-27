@@ -66,13 +66,13 @@ Not yet available in the download.
 
 **Planned, in this order**
 - [ ] New minimalist design with an optional dark mode
-- [ ] Settings page: profile with an optional photo, appearance, password and starting balances
+- [ ] Settings page: profile with a choice of mascots, appearance, password and starting balances
 - [ ] Charts: income versus expenses, and spending by category
 - [ ] Savings account with interest accrued daily and paid monthly
 - [ ] Moving money from savings back to the account for emergencies
 - [ ] Investment tracking with recurring monthly contributions
 - [ ] Guided start of the month
-- [ ] Savings goals with an original dog mascot, also used as the app icon
+- [ ] Savings goals path with the chosen mascot, and a new app icon
 
 ## How the money works
 

@@ -2,7 +2,7 @@
 
 > **En una frase:** todo está en un archivo con 6 tablas, y casi todas cuelgan del usuario.
 
-Última actualización: 2026-12-26 · Documentos: [PRD](1-PRD.md) · [TRD](2-TRD.md) · [UI/UX](3-UI-UX.md) · [AppFlow](4-AppFlow.md) · **Backend Schema** · [Plan](6-Plan-Implementacion.md)
+Última actualización: 2026-12-27 · Documentos: [PRD](1-PRD.md) · [TRD](2-TRD.md) · [UI/UX](3-UI-UX.md) · [AppFlow](4-AppFlow.md) · **Backend Schema** · [Plan](6-Plan-Implementacion.md)
 
 **Estados:** ✅ funciona · 🕓 planeado · 💡 propuesta o idea, sin aprobar
 
@@ -109,7 +109,7 @@ Los nombres y columnas pueden ajustarse al programar cada fase.
 
 Es un ajuste de la app y no de cada usuario, porque el login ya debe salir con el tema elegido antes de saber quién entra.
 
-- `users` gana la columna `photo`, con una copia reducida de la foto de perfil. Queda vacía si no hay foto.
+- `users` gana la columna `mascot`, con el nombre interno de la mascota elegida. Queda vacía si no se ha elegido ninguna. El recorrido de la fase 6 usará la misma.
 - El nombre, el correo y la contraseña usan las columnas que ya existen.
 
 ### Fase 3: ahorros
@@ -141,7 +141,7 @@ Cada aportación será una fila de tipo `investment` en `savings_movements`. Si 
 
 | Tabla | Qué guardará |
 |---|---|
-| `savings_goal_settings` | Usuario, objetivo final y mascota elegida |
+| `savings_goal_settings` | Usuario y objetivo final |
 | `savings_goal_reached` | Usuario, importe de la meta, fecha y si ya se celebró |
 
 Las metas no se guardan una a una: se calculan con la fórmula del [plan](6-Plan-Implementacion.md#fase-6-mascota-y-recorrido).

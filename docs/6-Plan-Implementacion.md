@@ -2,7 +2,7 @@
 
 > **En una frase:** una fase cada vez, y no se pasa a la siguiente hasta revisar la anterior.
 
-Última actualización: 2026-12-26 · Documentos: [PRD](1-PRD.md) · [TRD](2-TRD.md) · [UI/UX](3-UI-UX.md) · [AppFlow](4-AppFlow.md) · [Backend Schema](5-Backend-Schema.md) · **Plan**
+Última actualización: 2026-12-27 · Documentos: [PRD](1-PRD.md) · [TRD](2-TRD.md) · [UI/UX](3-UI-UX.md) · [AppFlow](4-AppFlow.md) · [Backend Schema](5-Backend-Schema.md) · **Plan**
 
 **Estados:** ✅ terminado · 🕓 planeado · 💡 propuesta, sin aprobar
 
@@ -67,9 +67,11 @@ El aspecto está definido en la [guía de estilo](3-UI-UX.md). Se hace en cuatro
 1. **Colores y piezas.** `UI\Theme.cs` con los dos temas, y botones, tarjetas, campos, tablas y avisos nuevos en `Ui.cs`. Todas las pantallas dejan de usar colores escritos a mano.
 2. **Mi mes, Ahorros y Ajustes.** Tarjeta destacada, resumen con presupuestos y los selectores de cada página. Ajustes empieza con los saldos de partida, el código de recuperación, las copias de seguridad y cerrar sesión. No se pierde ninguna función actual.
 3. **Modo oscuro.** Interruptor en Ajustes, tema recordado y adaptación de las piezas que Windows dibuja en claro.
-4. **Perfil.** Foto y cambio de nombre, correo y contraseña. Necesita un cambio en la base de datos, con copia previa.
+4. **Perfil.** Elegir mascota y cambiar el nombre, el correo y la contraseña.
 
-**Pruebas:** que los dos temas tengan todos los colores, que cumplan el contraste mínimo que el tema se recuerde, que no se cambie el correo ni la contraseña sin la contraseña actual, que no se repita un correo y que una foto no válida se rechace. A mano: todas las pantallas y cuadros en los dos temas, con la ventana al tamaño mínimo.
+Los pasos 3 y 4 cambian la base de datos, cada uno con su copia previa: uno guarda el tema y el otro, la mascota elegida.
+
+**Pruebas:** que los dos temas tengan todos los colores, que cumplan el contraste mínimo, que el tema se recuerde, que no se cambie el correo ni la contraseña sin la contraseña actual, que no se repita un correo y que una mascota desconocida se rechace al guardar y no dé error al abrir. A mano: todas las pantallas y cuadros en los dos temas, con la ventana al tamaño mínimo.
 
 ## Fase 2: gráficos
 
@@ -118,9 +120,9 @@ El aspecto está definido en la [guía de estilo](3-UI-UX.md). Se hace en cuatro
 ## Fase 6: mascota y recorrido
 
 **Mascota e icono**
-- El diseño del perro ya está elegido: cuerpo entero para el recorrido y cabeza para el icono. Hay que pasar las imágenes a PNG, porque .NET Framework no abre WebP.
-- Se puede elegir otra mascota en Ajustes cuando haya más de una. Se programa de forma que añadir una sea añadir sus dos imágenes.
-- El mismo personaje es el icono de la app y sustituye al actual.
+- Las imágenes de las cinco mascotas ya están elegidas: cuerpo entero para el recorrido y cabeza para el perfil y el icono. Las cabezas se añaden en Nuevo diseño y los cuerpos, en esta fase.
+- El recorrido usa la mascota elegida en Ajustes o, si no hay ninguna, el yorky.
+- El yorky es el icono de la app y sustituye al actual.
 
 **Fórmula de las metas** (`Logic`, con pruebas)
 1. Si el objetivo es de 1.000 € o menos, la única meta es el objetivo.

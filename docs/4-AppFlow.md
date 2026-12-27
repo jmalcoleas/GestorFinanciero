@@ -2,7 +2,7 @@
 
 > **En una frase:** entras, la app te pide el ingreso del mes si falta, y a partir de ahí apuntas gastos y vigilas el semáforo.
 
-Última actualización: 2026-12-26 · Documentos: [PRD](1-PRD.md) · [TRD](2-TRD.md) · [UI/UX](3-UI-UX.md) · **AppFlow** · [Backend Schema](5-Backend-Schema.md) · [Plan](6-Plan-Implementacion.md)
+Última actualización: 2026-12-27 · Documentos: [PRD](1-PRD.md) · [TRD](2-TRD.md) · [UI/UX](3-UI-UX.md) · **AppFlow** · [Backend Schema](5-Backend-Schema.md) · [Plan](6-Plan-Implementacion.md)
 
 **Estados:** ✅ funciona · 🕓 planeado · 💡 propuesta o idea, sin aprobar
 
@@ -109,7 +109,7 @@ La app empieza en modo claro.
 ## Cambiar tus datos en Ajustes 🕓 Nuevo diseño
 
 1. En la barra lateral, abres **Ajustes**.
-2. **Foto:** eliges una imagen y la app guarda una copia pequeña. Se puede quitar, y entonces vuelve a salir tu inicial.
+2. **Mascota:** eliges una de las cinco y sale en tu perfil. Se puede quitar, y entonces vuelve a salir tu inicial.
 3. **Nombre:** se cambia directamente.
 4. **Correo o contraseña:** la app pide antes la contraseña actual. Si no es correcta, no cambia nada. El correo nuevo no puede ser el de otra cuenta.
 5. **Saldos de partida:** se corrigen igual que ahora.
@@ -198,6 +198,6 @@ También se podrá omitir el mes entero.
 ## 9. Recorrido de metas 🕓 Fase 6
 
 1. Escribes tu objetivo final y la app calcula las metas.
-2. La mascota avanza según tus ahorros. Lo invertido no cuenta.
+2. La mascota que elegiste en Ajustes avanza según tus ahorros. Si no elegiste ninguna, sale el yorky. Lo invertido no cuenta.
 3. Al llegar a una meta, mensaje de ánimo. Al llegar al final, celebración especial. Cada mensaje sale una sola vez.
 4. Si retiras o inviertes, la mascota retrocede, pero las metas conseguidas no se pierden.

@@ -2,7 +2,7 @@
 
 > **En una frase:** un programa de Windows en C#, dividido en tres capas (pantallas, reglas y datos), que guarda todo en un único archivo.
 
-Última actualización: 2026-12-26 · Documentos: [PRD](1-PRD.md) · **TRD** · [UI/UX](3-UI-UX.md) · [AppFlow](4-AppFlow.md) · [Backend Schema](5-Backend-Schema.md) · [Plan](6-Plan-Implementacion.md)
+Última actualización: 2026-12-27 · Documentos: [PRD](1-PRD.md) · **TRD** · [UI/UX](3-UI-UX.md) · [AppFlow](4-AppFlow.md) · [Backend Schema](5-Backend-Schema.md) · [Plan](6-Plan-Implementacion.md)
 
 **Estados:** ✅ funciona · 🕓 planeado · 💡 propuesta o idea, sin aprobar
 
@@ -105,10 +105,11 @@ Hoy parte de los cálculos sigue en las consultas y en las páginas. **Los cálc
 - El cambio de tema se aplica sin reiniciar.
 - Windows dibuja en claro algunas piezas: barra de título, barras de desplazamiento, listas desplegables, calendario y avisos. Hay que adaptarlas o sustituirlas por piezas propias. Es la parte más delicada del modo oscuro.
 
-**Foto de perfil** 🕓
-- Se guarda una copia reducida dentro de la base de datos, no la ruta del archivo. Así no se pierde al mover la app o borrar la original.
-- Solo se aceptan imágenes JPG y PNG, con un límite de tamaño. Si el archivo no es una imagen válida, se avisa y no se guarda.
-- Al guardar la copia se quitan los datos ocultos de la foto, como la ubicación.
+**Mascotas** 🕓
+- Las imágenes van dentro del programa, reducidas para que no ocupe de más. No se aceptan imágenes del usuario.
+- La base de datos guarda solo el nombre interno de la mascota elegida, no la imagen.
+- Si no hay ninguna elegida, o la guardada no existe en esa versión de la app, se muestra la inicial del nombre.
+- Todas están en una única lista. Añadir una consiste en añadir sus imágenes y apuntarla ahí.
 
 **Código**
 - El proyecto es de estilo antiguo: cada `.cs` nuevo se añade a mano en `GestorFinancieroApp.csproj`.

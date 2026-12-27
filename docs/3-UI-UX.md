@@ -2,7 +2,7 @@
 
 > **En una frase:** una app minimalista, con identidad propia: Ciruela de día, Noche si el usuario activa el modo oscuro, y lo que te queda este mes siempre en primer plano.
 
-Última actualización: 2026-12-26 · Documentos: [PRD](1-PRD.md) · [TRD](2-TRD.md) · **UI/UX** · [AppFlow](4-AppFlow.md) · [Backend Schema](5-Backend-Schema.md) · [Plan](6-Plan-Implementacion.md)
+Última actualización: 2026-12-27 · Documentos: [PRD](1-PRD.md) · [TRD](2-TRD.md) · **UI/UX** · [AppFlow](4-AppFlow.md) · [Backend Schema](5-Backend-Schema.md) · [Plan](6-Plan-Implementacion.md)
 
 **Estados:** ✅ funciona · 🕓 planeado · 💡 propuesta o idea, sin aprobar
 
@@ -106,20 +106,22 @@ Hay dos temas con las mismas piezas. **Ciruela** es el de inicio y **Noche** es 
 
 ## Mascota e icono
 
-- Un perro original, creado para esta app, con líneas finas y colores planos. Su diseño ya está elegido: cuerpo entero para el recorrido y cabeza para el icono.
+- Hay cinco mascotas originales, creadas con IA para esta app: yorky, ardilla, mapache, toro y zorro. Tienen líneas finas y colores planos.
+- La principal es el yorky. El icono de la app será siempre él.
 - El icono lleva la cabeza sobre el color Lateral de Ciruela. En los tamaños pequeños se acerca a la cara para que se distinga.
-- Se podrán añadir más mascotas y elegir una en Ajustes. El icono de la app será siempre el perro.
+- En Ajustes se elige una, y la misma sirve para el perfil y para el recorrido. Sin elegir ninguna, el perfil muestra la inicial del nombre y el recorrido, el yorky.
+- Se podrán añadir más en el futuro.
 - Cada mascota necesita dos imágenes cuadradas con fondo transparente, de 1024 píxeles: cuerpo entero mirando a la derecha y cabeza de frente.
-- Debe verse bien sobre los fondos de los dos temas.
-- Aparece en el icono, el recorrido y las celebraciones. En el resto de pantallas no, para no distraer.
-- No se parecerá a personajes de series ni llevará elementos de ellas.
+- Deben verse bien sobre los fondos de los dos temas.
+- Aparecen en el icono, la barra lateral, Ajustes, el recorrido y las celebraciones. En el resto de pantallas no, para no distraer.
+- No se parecerán a personajes de series ni llevarán elementos de ellas.
 
 # Parte 2. Pantallas nuevas 🕓
 
 ## Navegación
 
 - La barra lateral tiene **Mi mes** (antes "Ingresos y gastos") y **Ahorros**. Abajo, **Ajustes**.
-- Arriba aparece la foto de perfil, o la inicial del nombre si no hay foto.
+- Arriba aparece la cabeza de la mascota elegida, o la inicial del nombre si no se ha elegido ninguna.
 
 ## Mi mes
 
@@ -171,7 +173,7 @@ La posición de las listas y los botones se ajustará al verlo funcionando.
 └──────────────┴────────────────────────────────────────────────────┘
 ```
 
-Se divide en **Resumen**, **Cuenta de ahorro** e **Inversiones**. Cada tarjeta aparece cuando exista su función.
+Se divide en **Resumen**, **Cuenta de ahorro** e **Inversiones**. Cada tarjeta, apartado y botón aparece cuando exista su función. Hasta la fase 3 solo está el Resumen, sin selector.
 
 - **Resumen:** tarjeta destacada con el total ahorrado y lo aportado este mes, cuatro tarjetas y el recorrido.
 - **Cuenta de ahorro** (fase 3): interés estimado del mes, intereses acumulados, tipo de interés e historial. Botón principal: Aportar. Secundarios: Retirar y Cambiar el tipo.
@@ -186,13 +188,13 @@ Una sola página, sin apartados. De arriba abajo:
 
 | Bloque | Contenido |
 |---|---|
-| **Perfil** | Foto o inicial, nombre y correo. Botones: Cambiar foto y Editar |
-| **Aspecto** | Interruptor de modo oscuro. El cambio es inmediato y se recuerda, también en el login. Desde la fase 6, también la mascota, si hay más de una |
+| **Perfil** | Mascota o inicial, nombre y correo. Botones: Elegir mascota y Editar |
+| **Aspecto** | Interruptor de modo oscuro. El cambio es inmediato y se recuerda, también en el login |
 | **Dinero y seguridad** | Saldos de partida, contraseña, código de recuperación y copias de seguridad, cada uno con su botón |
 | **Sesión** | Cerrar sesión, con el texto en color Mal |
 
 - No tiene botón principal: nada aquí es urgente.
-- Junto a la foto se explica que solo se guarda en este ordenador.
+- Al elegir mascota se ven las cinco cabezas y la opción de volver a la inicial.
 - Para cambiar el correo o la contraseña se pide antes la contraseña actual.
 
 ## Cuadros y login

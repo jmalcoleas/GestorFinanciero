@@ -2,7 +2,7 @@
 
 > **En una frase:** una app de Windows que ayuda a repartir el dinero de cada mes entre gastar y ahorrar, y a saber en todo momento si el mes va bien.
 
-Última actualización: 2026-12-26 · Documentos: **PRD** · [TRD](2-TRD.md) · [UI/UX](3-UI-UX.md) · [AppFlow](4-AppFlow.md) · [Backend Schema](5-Backend-Schema.md) · [Plan](6-Plan-Implementacion.md)
+Última actualización: 2026-12-27 · Documentos: **PRD** · [TRD](2-TRD.md) · [UI/UX](3-UI-UX.md) · [AppFlow](4-AppFlow.md) · [Backend Schema](5-Backend-Schema.md) · [Plan](6-Plan-Implementacion.md)
 
 **Cómo leer los estados:** ✅ funciona en la rama `version-2` · 🕓 planeado y aprobado · 💡 propuesta o idea, sin aprobar
 
@@ -41,7 +41,7 @@ En un mismo ordenador puede haber varias cuentas de usuario, y cada una solo ve 
 | U3 | Corregir los saldos de partida | ✅ |
 | U4 | Esperar un poco tras varios intentos fallidos de contraseña o de código | ✅ |
 | U5 | Cambiar el nombre, el correo y la contraseña | 🕓 Nuevo diseño |
-| U6 | Poner una foto de perfil, opcional | 🕓 Nuevo diseño |
+| U6 | Elegir una mascota como imagen de perfil, opcional | 🕓 Nuevo diseño |
 | U7 | Recibir un código de recuperación al crear la cuenta o, si ya existía, al entrar | ✅ |
 | U8 | Volver a entrar con ese código si se olvida el correo o la contraseña | ✅ |
 | U9 | Crear otro código, con la contraseña actual | ✅ |
@@ -86,7 +86,7 @@ En un mismo ordenador puede haber varias cuentas de usuario, y cada una solo ve 
 | A4 | Registrar una inversión mensual automática, que se puede saltar un mes | 🕓 Fase 4 |
 | A5 | Ver lo invertido, su valor actual y la ganancia o pérdida | 🕓 Fase 4 |
 | A6 | Recorrido de metas de ahorro con una mascota | 🕓 Fase 6 |
-| A7 | Elegir entre varias mascotas para el recorrido | 🕓 Fase 6 |
+| A7 | Ver en el recorrido la mascota elegida en el perfil | 🕓 Fase 6 |
 
 ### Datos
 
@@ -118,7 +118,7 @@ Ejemplo del ritmo: si ha pasado el 50 % del mes y se ha gastado el 65 %, va 15 p
 ## Qué debe cumplir siempre
 
 - **Exacta:** los importes cuadran al céntimo.
-- **Privada:** funciona sin internet y no envía datos. El correo solo sirve para entrar, y la foto de perfil no sale del ordenador.
+- **Privada:** funciona sin internet y no envía datos. El correo solo sirve para entrar.
 - **Portable:** se copia la carpeta y funciona en otro Windows 10 u 11.
 - **Sin sustos:** actualizar la app no puede perder datos.
 - **Clara:** textos en español y sin palabras técnicas.
@@ -142,6 +142,6 @@ Ejemplo del ritmo: si ha pasado el 50 % del mes y se ha gastado el 65 %, va 15 p
 
 | Decisión | Cuándo hace falta |
 |---|---|
-| Nombre de la mascota y cuáles habrá además del perro | Fase 6 |
+| Nombre de la mascota principal | Fase 6 |
 | Licencia del código | Fase 7 |
 | 💡 Versión para móvil | Después de publicar la versión 2 |
